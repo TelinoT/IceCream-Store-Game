@@ -31,7 +31,10 @@ public class VIPEncounter
     public IceCreamRecipe specificOrder; 
     
     [Tooltip("The lifetime task assigned to the player after this conversation finishes.")]
-    public TaskData taskToAssign; 
+    public TaskData taskToAssign;
+
+    [Tooltip("The game day (DayManager.currentDay) that must be reached before this encounter can trigger. 1 = no restriction, available from the first day.")]
+    public int minDayRequired = 1;
 }
 
 [CreateAssetMenu(fileName = "NewVIP", menuName = "Shop/VIP Character")]

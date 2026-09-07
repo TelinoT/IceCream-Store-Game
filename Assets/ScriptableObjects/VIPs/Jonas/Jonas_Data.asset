@@ -34,3 +34,97 @@ MonoBehaviour:
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 63ed99c9379014d1db7983825c0c40b4, type: 2}
+    minDayRequired: 1
+  - introLines:
+    - Hey again! I've been back a few times now, just... watching. Don't mind me.
+    - I started doing something a little crazy on my lunch breaks, running numbers.
+      Rent, ingredients, margins.
+    - Turns out small food businesses have way better margins than I expected. Better
+      than my current job's stock options, honestly.
+    optionA_Text: Careful, you're starting to sound like a business owner.
+    optionB_Text: Numbers are one thing. Actually doing it is another.
+    responseA_Lines:
+    - Ha! Maybe I am. Let me keep watching a bit longer, though. I want to see real
+      money move through this place before I trust the spreadsheet.
+    responseB_Lines:
+    - Yeah... fair. Talk is cheap. Let me actually watch some real money come in
+      before I get ahead of myself.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 78d47c5006b84d2bafa48aff50e823a7, type: 2}
+    minDayRequired: 5
+  - introLines:
+    - So. I did something today.
+    - I handed in my two weeks' notice.
+    - My manager asked what I was doing instead and I just said 'baking' and walked
+      out before he could talk me out of it.
+    - I have no idea if this was smart. But watching this place actually make money,
+      day after day, it made the leap feel possible.
+    optionA_Text: That's terrifying and amazing. Good for you.
+    optionB_Text: That's a huge risk. Are you sure about this?
+    responseA_Lines:
+    - Terrifying is right! But I'd rather regret trying than regret never finding
+      out. Now I really need to see this place print money, for my own confidence
+      as much as anything.
+    responseB_Lines:
+    - No, not even a little. But staying was starting to feel like the bigger risk.
+      Help me prove myself right. Let me keep watching the register run hot.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 095166469c0c4ff99f7dbda8d80b8ea7, type: 2}
+    minDayRequired: 10
+  - introLines:
+    - I found a spot. A tiny, ugly little storefront two blocks from here, with a
+      leaky roof and a landlord who overpriced it.
+    - But it's got a window facing the street, and I keep picturing bread cooling
+      on racks in it.
+    - The bank wants to see 'proof of concept' before they'll even talk to me. So...
+      I'm basically asking your shop to be my business plan.
+    optionA_Text: Then let's give them the best proof of concept they've ever seen.
+    optionB_Text: A leaky roof and a rude landlord? Sounds perfect, honestly.
+    responseA_Lines:
+    - That's the spirit I needed. Let's make this place's numbers so good the bank
+      can't say no.
+    responseB_Lines:
+    - Ha, exactly. Nothing says 'small business' quite like that. Let's give the
+      bank a reason to say yes.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 5217d59326eb4b2b9c47a68184b066b8, type: 2}
+    minDayRequired: 16
+  - introLines:
+    - I signed the lease this morning. It's official. I own a leaky, overpriced storefront
+      now.
+    - And I have never wanted to throw up more in my entire life.
+    - Every worst-case scenario is playing on a loop in my head. What if nobody comes?
+      What if I made the biggest mistake of my life?
+    optionA_Text: Every business owner feels this. You keep opening the doors anyway.
+    optionB_Text: You already made the scariest decision. The rest is just showing
+      up.
+    responseA_Lines:
+    - ...Yeah. Yeah, okay. One more stretch behind your counter, then. Let me borrow
+      some more of your confidence before I use up all of mine.
+    responseB_Lines:
+    - That actually helps. The scary part's done. I just have to keep doing the next
+      thing. Let me watch you do 'the next thing' a bit more first.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: eae505c9a6ea4095b24788a7eb8ee7ed, type: 2}
+    minDayRequired: 23
+  - introLines:
+    - I need you to come see something. Well, you can't, you're stuck running a shop.
+      So I brought a picture instead.
+    - It's a menu board. In a window. With my handwriting on it, and a name I'm still
+      not sure sounds professional enough. It just says 'The Breadwinner'.
+    - We open Saturday. I wouldn't be doing this without a stranger who let me linger
+      at his counter for a month straight and never once complained.
+    - So, thank you. Genuinely. Whatever you're doing here, keep doing it. It changes
+      people's lives more than you know. Mine, for one.
+    optionA_Text: 
+    optionB_Text: 
+    responseA_Lines: []
+    responseB_Lines: []
+    requiresOrder: 0
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 0}
+    minDayRequired: 30

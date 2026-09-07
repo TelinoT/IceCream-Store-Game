@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   taskID: jonas_task1
   taskType: 1
-  goalType: 0
-  targetAmount: 25
+  goalType: 1
+  targetAmount: 150
   coinReward: 100
   xpReward: 50

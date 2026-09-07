@@ -50,17 +50,17 @@ public class VIPManager : MonoBehaviour
                     PlayerPrefs.SetInt("VIP_WaitingForTask_" + vip.characterName, 0);
                     PlayerPrefs.Save();
 
-                    if (encounterIndex < vip.encounters.Count)
+                    if (encounterIndex < vip.encounters.Count && DayManager.Instance.currentDay >= vip.encounters[encounterIndex].minDayRequired)
                     {
                         vipSpawnedToday = true;
-                        return vip; 
+                        return vip;
                     }
                 }
             }
-            else
+            else if (DayManager.Instance.currentDay >= currentEncounter.minDayRequired)
             {
                 vipSpawnedToday = true;
-                return vip; 
+                return vip;
             }
         }
         return null;
