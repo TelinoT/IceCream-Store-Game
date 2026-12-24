@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 
 public class UpgradeUIManager : MonoBehaviour
@@ -28,6 +29,8 @@ public class UpgradeUIManager : MonoBehaviour
     private Vector2 originalUIPosition;
     private Coroutine currentAnim;
     private bool isAnimating = false;
+
+    private readonly List<System.Action> buttonRefreshers = new List<System.Action>();
 
     private UpgradeCategory currentCategory = UpgradeCategory.Perk;
     
@@ -202,6 +205,8 @@ public class UpgradeUIManager : MonoBehaviour
     
     private void PopulateUpgrades()
     {
+        buttonRefreshers.Clear();
+        
         foreach (Transform child in scrollViewContent)
         {
             Destroy(child.gameObject);
@@ -229,6 +234,8 @@ public class UpgradeUIManager : MonoBehaviour
                 }
             }
 
+            buttonRefreshers.Add(() => UpdateButtonUI(upgrade, levelText, costText, buyBtn));
+
             nameText.text = upgrade.displayName;
             descText.text = upgrade.description;
 
@@ -245,7 +252,9 @@ public class UpgradeUIManager : MonoBehaviour
             {
                 if (UpgradeManager.Instance.TryBuyUpgrade(upgrade))
                 {
-                    UpdateButtonUI(upgrade, levelText, costText, buyBtn);
+                    // Refresh every card, since the others may be too expensive now
+                    foreach (System.Action refresh in buttonRefreshers) refresh();
+                    if (PurchaseEffects.Instance != null) PurchaseEffects.Instance.Play((RectTransform)buyBtn.transform, child.transform);
                     
                     // Force the previewed item to stay forever now that it's owned
                     if (currentlyPreviewedDispenser != null && currentlyPreviewedDispenser.ingredient.unlockID == upgrade.upgradeID)

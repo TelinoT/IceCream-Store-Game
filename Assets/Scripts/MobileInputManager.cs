@@ -14,7 +14,8 @@ public class MobileInputManager : MonoBehaviour
     public float edgeBoundary = 100f;
 
     [Header("Carving Settings (Flavors Only)")]
-    public float carveThreshold = 150f; 
+    [Tooltip("How far to scrape for a full scoop, as a share of the screen's short side. Feels the same on every device.")]
+    public float carveDistance = 0.6f; 
     
     [Tooltip("How thick the 'fat finger' raycast is in 3D space. 0.5 is a good starting point.")]
     public float colliderForgivenessRadius = 0.5f;
@@ -76,6 +77,8 @@ public class MobileInputManager : MonoBehaviour
             return; 
         }
 
+        lastTouchPos = screenPos;
+
         Ray ray = mainCam.ScreenPointToRay(screenPos);
         RaycastHit hit;
 
@@ -86,6 +89,14 @@ public class MobileInputManager : MonoBehaviour
             if (dispenser != null)
             {
                 if (dispenser.IsEmpty || dispenser.IsRefilling) return;
+                
+                // Each topping goes on once, no order ever asks for the same one twice
+                if (dispenser.ingredient.type == IngredientType.Topping &&
+                    IceCreamStack.Instance.addedIngredients.Contains(dispenser.ingredient))
+                {
+                    AudioManager.Instance.Play("Fail");
+                    return;
+                }
                 
                 bool needsBase = !IceCreamStack.Instance.HasBase();
                 bool isBase = dispenser.ingredient.type == IngredientType.Base;
@@ -139,7 +150,7 @@ public class MobileInputManager : MonoBehaviour
             }
 
             currentCarveDistance += Vector2.Distance(lastTouchPos, screenPos);
-            float progress = Mathf.Clamp01(currentCarveDistance / carveThreshold);
+            float progress = Mathf.Clamp01(currentCarveDistance / (carveDistance * Mathf.Min(Screen.width, Screen.height)));
 
             currentItem.SetCarveProgress(progress);
             currentItem.MoveTo(screenPos); 

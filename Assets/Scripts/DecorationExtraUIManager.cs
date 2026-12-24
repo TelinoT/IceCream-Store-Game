@@ -20,6 +20,7 @@ public class DecorationExtraUIManager : MonoBehaviour
     
     private Coroutine activePopCoroutine = null;
     private DecorationObject lastAnimatedDeco = null;
+    private readonly List<System.Action> priceRefreshers = new List<System.Action>();
     
     public void Setup()
     {
@@ -49,6 +50,7 @@ public class DecorationExtraUIManager : MonoBehaviour
         currentCategory = category;
         currentlySelected = null;
         ClearScrollView();
+        priceRefreshers.Clear();
 
         foreach (var deco in allDecorations)
         {
@@ -89,8 +91,9 @@ public class DecorationExtraUIManager : MonoBehaviour
                 toggleBtnText.text = deco.IsActive() ? "Deactivate" : "Activate";
             }
             
-            int coins = PlayerPrefs.GetInt("Coins", 0); 
-            buyBtn.interactable = coins >= actualPrice;
+            System.Action refresh = () => buyBtn.interactable = EconomyManager.Instance.coins >= actualPrice;
+            priceRefreshers.Add(refresh);
+            refresh();
 
             // Clicking the main card now ONLY handles previewing and the 3D popping animation
             btn.onClick.AddListener(() =>
@@ -126,6 +129,10 @@ public class DecorationExtraUIManager : MonoBehaviour
                     toggleBtn.gameObject.SetActive(true);
                     toggleBtnText.text = "Deactivate";
                     AudioManager.Instance.Play("BuyButton");
+                    
+                    // Refresh every card, since the others may be too expensive now
+                    foreach (System.Action r in priceRefreshers) r();
+                    if (PurchaseEffects.Instance != null) PurchaseEffects.Instance.Play((RectTransform)buyBtn.transform, btn.transform);
                 }
                 else
                 {

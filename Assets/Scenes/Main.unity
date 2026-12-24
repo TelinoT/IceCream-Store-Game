@@ -1650,7 +1650,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 12
   category: 0
   uiIcon: {fileID: 21300000, guid: ad6c5df310a994040979aef9472b987b, type: 3}
   DecorationID: 
@@ -9129,8 +9129,8 @@ MonoBehaviour:
   - ' Plus '
   - ' And finish it with '
   - ' Oh, and I also want '
-  chanceOneScoop: 0.6
-  chanceTwoScoops: 0.3
+  chanceOneScoop: 0.45
+  chanceTwoScoops: 0.38
 --- !u!4 &416896710
 Transform:
   m_ObjectHideFlags: 0
@@ -11141,7 +11141,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 12
   category: 1
   uiIcon: {fileID: 21300000, guid: 6617b6e9c8a324ceeb027631d6167c85, type: 3}
   DecorationID: 
@@ -16115,7 +16115,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 25
   category: 2
   uiIcon: {fileID: -1344700814, guid: f7695586fe69048ce89c0993f18ad401, type: 3}
   DecorationID: 
@@ -17269,7 +17269,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 30
   category: 0
   uiIcon: {fileID: 21300000, guid: d5f5cc08996b84c9ea2008cc0a862c32, type: 3}
   DecorationID: 
@@ -18333,7 +18333,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 60
   category: 5
   uiIcon: {fileID: 21300000, guid: 54cd5812dceea40459f794a420689cdc, type: 3}
   DecorationID: 
@@ -19534,7 +19534,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 40
   category: 0
   uiIcon: {fileID: 21300000, guid: e27451c5d0c5943ae94da7ac52a70d02, type: 3}
   DecorationID: 
@@ -22320,7 +22320,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 35
   category: 1
   uiIcon: {fileID: 21300000, guid: d5925b0038fa94cb88c465d8e10b7670, type: 3}
   DecorationID: 
@@ -24635,7 +24635,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 50
   category: 1
   uiIcon: {fileID: 21300000, guid: 9b8968b6b93674c458477c79f459dbcb, type: 3}
   DecorationID: 
@@ -30930,7 +30930,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 25
   category: 1
   uiIcon: {fileID: 21300000, guid: d5f5cc08996b84c9ea2008cc0a862c32, type: 3}
   DecorationID: 
@@ -31479,6 +31479,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1378584523}
   - component: {fileID: 1378584522}
+  - component: {fileID: 1378584524}
   m_Layer: 5
   m_Name: Upgrades
   m_TagString: Untagged
@@ -31528,6 +31529,27 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1378584524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1378584521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cc34359c441948c7aeee4052e1767cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  coinSprite: {fileID: 21300000, guid: dc27f14146958413bbf07ac39ff58311, type: 3}
+  starSprite: {fileID: 21300000, guid: e878bb38ae51e4ebb903a9530f67b526, type: 3}
+  pieceCount: 16
+  pieceSize: 55
+  burstSpeed: 750
+  gravity: 1900
+  lifetime: 0.9
+  bounceScale: 1.12
+  bounceDuration: 0.35
 --- !u!1 &1380515894
 GameObject:
   m_ObjectHideFlags: 0
@@ -31616,7 +31638,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 15
   category: 2
   uiIcon: {fileID: 21300000, guid: ad6c5df310a994040979aef9472b987b, type: 3}
   DecorationID: 
@@ -34626,7 +34648,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 18
   category: 4
   uiIcon: {fileID: 21300000, guid: f8738f50ddb574d2fbe609f16a4f26e7, type: 3}
   DecorationID: 
@@ -36183,7 +36205,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 30
   category: 3
   uiIcon: {fileID: 21300000, guid: d5f5cc08996b84c9ea2008cc0a862c32, type: 3}
   DecorationID: 
@@ -37538,7 +37560,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 45
   category: 3
   uiIcon: {fileID: 21300000, guid: e27451c5d0c5943ae94da7ac52a70d02, type: 3}
   DecorationID: 
@@ -38443,7 +38465,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 15
   category: 1
   uiIcon: {fileID: 21300000, guid: f8738f50ddb574d2fbe609f16a4f26e7, type: 3}
   DecorationID: 
@@ -39041,7 +39063,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   edgeScrollSpeed: 10
   edgeBoundary: 100
-  carveThreshold: 450
+  carveDistance: 0.6
   colliderForgivenessRadius: 0.01
 --- !u!114 &1680594185
 MonoBehaviour:
@@ -39070,6 +39092,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d69cfdd7ea37945698a98bb39da1ba00, type: 2}
   - {fileID: 11400000, guid: 061ba85cca82243808cea7195336aac2, type: 2}
   - {fileID: 11400000, guid: 8517248ad3fdf46529224a224da8aa2c, type: 2}
+  - {fileID: 11400000, guid: 4be7eeda6f96240e784d2c3e0d570abc, type: 2}
 --- !u!114 &1680594186
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39126,8 +39149,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   xpCircleFill: {fileID: 1661494258}
   levelText: {fileID: 368890605}
-  baseXPRequired: 100
-  xpMultiplierPerLevel: 1.2
+  baseXPRequired: 120
+  xpMultiplierPerLevel: 1.3
 --- !u!1 &1692276165
 GameObject:
   m_ObjectHideFlags: 0
@@ -40631,7 +40654,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 18
   category: 3
   uiIcon: {fileID: 21300000, guid: ad6c5df310a994040979aef9472b987b, type: 3}
   DecorationID: 
@@ -40808,7 +40831,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 10
   category: 2
   uiIcon: {fileID: 21300000, guid: c3b7ef905a4e94aba93bece8ce0a2880, type: 3}
   DecorationID: 
@@ -43154,7 +43177,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 10
   category: 4
   uiIcon: {fileID: 21300000, guid: db08509832c79478fb8eaecf3784166a, type: 3}
   DecorationID: 
@@ -47169,6 +47192,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   flipDuration: 0.4
+  tapPadding: 0.3
 --- !u!65 &2029515964
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -49771,6 +49795,7 @@ MonoBehaviour:
   transitionDuration: 2.5
   isWaitingToOpen: 0
   isWaitingToClose: 0
+  isGlidingToSign: 0
   daySkyColor: {r: 0.44705883, g: 0.5686275, b: 0.81960785, a: 1}
   dayEquatorColor: {r: 0.9529412, g: 0.80784315, b: 0.73333335, a: 1}
   dayGroundColor: {r: 0.35686275, g: 0.32941177, b: 0.26666668, a: 1}
@@ -485867,7 +485892,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 20
   category: 2
   uiIcon: {fileID: -1344700814, guid: f7695586fe69048ce89c0993f18ad401, type: 3}
   DecorationID: 
@@ -544866,7 +544891,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e42b2599846540eb92e71d22e71f461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  price: 5
+  price: 20
   category: 3
   uiIcon: {fileID: -1344700814, guid: f7695586fe69048ce89c0993f18ad401, type: 3}
   DecorationID: 

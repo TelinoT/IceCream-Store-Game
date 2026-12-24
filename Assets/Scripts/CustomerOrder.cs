@@ -80,9 +80,10 @@ public class CustomerOrder : MonoBehaviour
     private IEnumerator PlayVIPDialogue()
     {
         // 1. Play Intro lines sequentially
-        foreach (string line in currentEncounter.introLines)
+        bool hasOptions = !string.IsNullOrEmpty(currentEncounter.optionA_Text);
+        for (int i = 0; i < currentEncounter.introLines.Count; i++)
         {
-            typewriter.ShowDialogue(line);
+            typewriter.ShowDialogue(currentEncounter.introLines[i]);
             
             // Wait for typing to finish OR for a screen tap to skip it
             while (typewriter.isTyping)
@@ -96,12 +97,16 @@ public class CustomerOrder : MonoBehaviour
                 yield return null;
             }
 
+            // The choices follow the last line right away, no extra tap needed
+            if (hasOptions && i == currentEncounter.introLines.Count - 1) break;
+
             // Wait until the player clicks anywhere to proceed to the next line
             yield return new WaitUntil(() => Input.GetMouseButtonDown(0));
+            yield return null; // Wait one frame so this tap doesn't skip the next line's typing
         }
 
         // 2. Show Options with a Smooth Fade
-        if (!string.IsNullOrEmpty(currentEncounter.optionA_Text))
+        if (hasOptions)
         {
             optionsContainer.SetActive(true);
             
@@ -113,8 +118,6 @@ public class CustomerOrder : MonoBehaviour
             optionA_Text.text = currentEncounter.optionA_Text;
             optionB_Text.text = currentEncounter.optionB_Text;
 
-            yield return StartCoroutine(FadeCanvasGroup(cg, 0f, 1f, 0.4f));
-
             bool choiceMade = false;
             bool choseA = false;
 
@@ -123,6 +126,8 @@ public class CustomerOrder : MonoBehaviour
 
             optionB_Button.onClick.RemoveAllListeners();
             optionB_Button.onClick.AddListener(() => { choiceMade = true; choseA = false; });
+
+            yield return StartCoroutine(FadeCanvasGroup(cg, 0f, 1f, 0.4f));
 
             // Wait for the player to click a UI button
             yield return new WaitUntil(() => choiceMade);
@@ -155,6 +160,7 @@ public class CustomerOrder : MonoBehaviour
 
                 // Wait until the player clicks anywhere to proceed to the next line
                 yield return new WaitUntil(() => Input.GetMouseButtonDown(0));
+                yield return null; // Same here: don't skip the next line's typing
             }
         }
 

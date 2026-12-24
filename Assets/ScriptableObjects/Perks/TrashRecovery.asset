@@ -16,8 +16,11 @@ MonoBehaviour:
   displayName: Smooth Recovery
   description: Trashing restores some patience
   icon: {fileID: 21300000, guid: 96471879ad70241618ebf066607968be, type: 3}
+  category: 0
+  requiredLevel: 1
+  isOneTimeUnlock: 0
   maxLevel: 4
-  baseCost: 15
+  baseCost: 20
   costMultiplier: 1.5
   baseStatValue: 0
   statIncreasePerLevel: 1

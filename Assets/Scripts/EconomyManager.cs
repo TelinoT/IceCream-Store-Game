@@ -95,7 +95,7 @@ public class EconomyManager : MonoBehaviour
         if (coinText != null) coinText.text = displayedCoins + " $$";
     }
 
-    public void AddReward(int coinAmount, int xpAmount, Vector3 popupPosition)
+    public void AddReward(int coinAmount, int xpAmount, Vector3 popupPosition, bool showPopup = true)
     {
         coins = PlayerPrefs.GetInt("Coins", 0) ;
         
@@ -111,7 +111,7 @@ public class EconomyManager : MonoBehaviour
         //Debug.Log($"💰 +{coinAmount} coins | ⭐ +{xpAmount} XP");
         UpdateCoinText();
         
-        if (floatingTextPrefab != null)
+        if (showPopup && floatingTextPrefab != null)
         {
             Vector3 randomOffset = Random.insideUnitSphere * radius;
             

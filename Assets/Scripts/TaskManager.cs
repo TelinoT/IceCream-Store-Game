@@ -99,7 +99,7 @@ public class TaskManager : MonoBehaviour
     private List<ActiveTask> GetRandomTasks(int amount)
     {
         List<ActiveTask> newTasks = new List<ActiveTask>();
-        List<TaskData> shuffledPool = new List<TaskData>(allDailyTasksPool);
+        List<TaskData> shuffledPool = allDailyTasksPool.FindAll(CanBeDone);
         
         for (int i = 0; i < shuffledPool.Count; i++)
         {
@@ -115,6 +115,17 @@ public class TaskManager : MonoBehaviour
         }
 
         return newTasks;
+    }
+
+    // Don't ask for sprinkles before the player owns a topping that counts towards that task
+    private bool CanBeDone(TaskData task)
+    {
+        if (task.goalType != TaskGoalType.AddSprinkles) return true;
+
+        CustomerSpawner spawner = FindFirstObjectByType<CustomerSpawner>();
+        return spawner != null && spawner.availableToppings.Exists(t =>
+            (t.interactionType == ToppingInteraction.Shaker || t.interactionType == ToppingInteraction.HoldToGrow) &&
+            (string.IsNullOrEmpty(t.unlockID) || UpgradeManager.Instance.GetUpgradeLevel(t.unlockID) >= 1));
     }
 
     // --- LIFETIME TASK MANAGEMENT ---
@@ -210,7 +221,7 @@ public class TaskManager : MonoBehaviour
         if (task.isCompleted && !task.isRewardClaimed)
         {
             task.isRewardClaimed = true;
-            EconomyManager.Instance.AddReward(task.data.coinReward, task.data.xpReward, Vector3.zero);
+            EconomyManager.Instance.AddReward(task.data.coinReward, task.data.xpReward, Vector3.zero, false); // No customer here, so no compliment popup
             
             if (AudioManager.Instance != null) AudioManager.Instance.Play("BuyButton"); 
             

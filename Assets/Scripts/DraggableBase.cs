@@ -36,6 +36,7 @@ public class DraggableBase : MonoBehaviour
     
     public float yOffsetCup = 0.01f; // small height above surface
     public float yOffsetCone = 0.01f; // small height above surface
+    public float thirdScoopHeight = 0.06f; // how far the third scoop sits above the first two
     
     private float nudgeX = 0f;
     private float nudgeZ = 0f;
@@ -86,7 +87,7 @@ public class DraggableBase : MonoBehaviour
             else if (flavorCount >= 2)
             {
                 // 3rd Scoop: Push the drag plane up so it sits on top
-                yOffset += (ingredient.stackHeight * 0.5f);
+                yOffset += thirdScoopHeight;
             }
         }
         
@@ -233,7 +234,7 @@ public class DraggableBase : MonoBehaviour
 
         if (ingredient.type == IngredientType.Flavor)
         {
-            if (onTopBase)
+            if (onTopBase || IsAboveBase())
             {
                 PlaceOnPlate();
                 return;
@@ -274,6 +275,27 @@ public class DraggableBase : MonoBehaviour
 
         // Destroy if not placed on plate
         Destroy(gameObject);
+    }
+
+    // The third scoop is held too high to touch the cone or cup, so being above it counts too
+    private bool IsAboveBase()
+    {
+        if (activeYOffset != yOffset) return false; // Still carving
+
+        Bounds scoop = GetComponentInChildren<Collider>().bounds;
+        foreach (GameObject obj in stack.addedObjects)
+        {
+            if (obj == null) continue;
+            foreach (Collider col in obj.GetComponentsInChildren<Collider>())
+            {
+                if (!col.CompareTag("Base")) continue;
+
+                Bounds area = col.bounds;
+                if (scoop.min.x <= area.max.x && scoop.max.x >= area.min.x &&
+                    scoop.min.z <= area.max.z && scoop.max.z >= area.min.z) return true;
+            }
+        }
+        return false;
     }
 
     private void OnTriggerEnter(Collider other)

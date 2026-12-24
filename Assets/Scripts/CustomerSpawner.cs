@@ -102,7 +102,7 @@ public class CustomerSpawner : MonoBehaviour
         int scoopCount = forceScoopCount > 0 ? forceScoopCount : 1;
         if (forceScoopCount == 0)
         {
-            float roll = Random.value;
+            float roll = Random.value + UpgradeManager.Instance.GetCurrentStatValueByID("flavor_craze") / 100f;
             if (roll <= chanceOneScoop) scoopCount = 1;
             else if (roll <= chanceOneScoop + chanceTwoScoops) scoopCount = 2;
             else scoopCount = 3;

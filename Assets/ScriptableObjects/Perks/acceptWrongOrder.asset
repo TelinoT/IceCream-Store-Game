@@ -16,8 +16,11 @@ MonoBehaviour:
   displayName: Sweet Talker
   description: Chance that the customer accepts the wrong order
   icon: {fileID: 21300000, guid: d2c9c06ece2f840749f80de6a5d4b1f0, type: 3}
+  category: 0
+  requiredLevel: 2
+  isOneTimeUnlock: 0
   maxLevel: 4
-  baseCost: 35
+  baseCost: 40
   costMultiplier: 1.7
   baseStatValue: 0
   statIncreasePerLevel: 3

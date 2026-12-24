@@ -17,10 +17,10 @@ MonoBehaviour:
   description: Increases the chance of customers asking for extra toppings.
   icon: {fileID: 21300000, guid: f9b50a40c5ca347aea4a4190af800274, type: 3}
   category: 0
-  requiredLevel: 1
+  requiredLevel: 2
   isOneTimeUnlock: 0
   maxLevel: 5
-  baseCost: 45
+  baseCost: 50
   costMultiplier: 1.5
   baseStatValue: 2.5
   statIncreasePerLevel: 2.5

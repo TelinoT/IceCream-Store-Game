@@ -37,7 +37,7 @@ public class FloatingText : MonoBehaviour
 
     void Update()
     {
-        timer += Time.deltaTime;
+        timer += Time.unscaledDeltaTime; // Finish even when the game pauses at the end of the day
         float progress = timer / lifetime;
 
         if (progress >= 1f)

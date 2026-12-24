@@ -16,5 +16,5 @@ MonoBehaviour:
   taskType: 0
   goalType: 4
   targetAmount: 4
-  coinReward: 10
+  coinReward: 8
   xpReward: 0

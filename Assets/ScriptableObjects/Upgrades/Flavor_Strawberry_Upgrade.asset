@@ -22,7 +22,7 @@ MonoBehaviour:
   requiredLevel: 2
   isOneTimeUnlock: 1
   maxLevel: 1
-  baseCost: 100
+  baseCost: 110
   costMultiplier: 1
   baseStatValue: 0
   statIncreasePerLevel: 0

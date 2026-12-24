@@ -12,6 +12,7 @@ public class DayManager : MonoBehaviour
     
     [HideInInspector] public bool isWaitingToOpen = false;
     [HideInInspector] public bool isWaitingToClose = false;
+    [HideInInspector] public bool isGlidingToSign = false; // Lets the sign remember a tap made while the camera is still moving
     
     [Header("Ambient Lighting: Day")]
     public Color daySkyColor = new Color32(114, 145, 209, 255); 
@@ -177,8 +178,8 @@ public class DayManager : MonoBehaviour
         }
         else
         {
-            // --- FIX: Only wait to open if it's Day 2+ ---
-            isWaitingToOpen = true;
+            // GlideCameraToDay sets this once the camera has reached the sign
+            isWaitingToOpen = false;
         }
         
         dayImage.SetActive(true);
@@ -227,6 +228,11 @@ public class DayManager : MonoBehaviour
         DayTimeUI.SetActive(false); 
         AudioManager.Instance.Play("Success"); 
         
+        // The day is done and saved from here on, even if the game is closed before the sign is flipped
+        currentDay++;
+        SaveDay();
+        TaskManager.Instance.GenerateTomorrowTasks();
+        
         // Start gliding to the window!
         StartCoroutine(GlideToSignForClose());
     }
@@ -240,10 +246,7 @@ public class DayManager : MonoBehaviour
         int dailyXP = EconomyManager.Instance.xp - xpAtStartOfDay;
         int totalBank = EconomyManager.Instance.coins;
 
-        if (summaryDayText != null) summaryDayText.text = "Day " + currentDay;
-
-        currentDay++;
-        SaveDay();
+        if (summaryDayText != null) summaryDayText.text = "Day " + (currentDay - 1); // EndShift already moved on to the next day
         
         if (summaryPanel != null) 
         {
@@ -252,8 +255,6 @@ public class DayManager : MonoBehaviour
             
             StartCoroutine(TickUpStats(dailyCoins, dailyXP, totalBank));
         }
-        
-        TaskManager.Instance.GenerateTomorrowTasks();
     }
 
     private IEnumerator TickUpStats(int targetCoins, int targetXP, int finalBank)
@@ -432,7 +433,6 @@ public class DayManager : MonoBehaviour
         AudioManager.Instance.Play("ButtonPop");
         
         if (nightHubPanel != null) nightHubPanel.SetActive(false);
-        DayTimeUI.SetActive(true);
 
         IceCreamStack.Instance.ResetStack(); 
         
@@ -492,6 +492,8 @@ public class DayManager : MonoBehaviour
     {
         if (gameplayCamera == null || signCameraTarget == null) yield break;
         
+        isGlidingToSign = true;
+        
         if (CameraSwipeMover.Instance != null) 
             CameraSwipeMover.Instance.enabled = false;
         if (MobileInputManager.Instance != null) 
@@ -520,6 +522,7 @@ public class DayManager : MonoBehaviour
         gameplayCamera.transform.rotation = signCameraTarget.transform.rotation;
         gameplayCamera.fieldOfView = signCameraTarget.fieldOfView;
         
+        isGlidingToSign = false;
         isWaitingToOpen = true; 
     }
 
@@ -606,6 +609,8 @@ public class DayManager : MonoBehaviour
         if (MobileInputManager.Instance != null) 
             MobileInputManager.Instance.enabled = true;
 
+        DayTimeUI.SetActive(true); // Hidden while looking at the sign
+
         Time.timeScale = 1f;
         yield return new WaitForSeconds(1f); // 1-second breather before rush!
 
@@ -621,6 +626,8 @@ public class DayManager : MonoBehaviour
         if (MobileInputManager.Instance != null) 
             MobileInputManager.Instance.enabled = false;
 
+        isGlidingToSign = true;
+
         // Start from wherever the camera currently is
         Vector3 startPos = gameplayCamera.transform.position;
         Quaternion startRot = gameplayCamera.transform.rotation;
@@ -630,7 +637,7 @@ public class DayManager : MonoBehaviour
             CameraSwipeMover.Instance.enabled = false;
 
         float elapsed = 0f;
-        while (elapsed < cameraTransitionDuration + 1f)
+        while (elapsed < cameraTransitionDuration)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = elapsed / cameraTransitionDuration;
@@ -647,6 +654,7 @@ public class DayManager : MonoBehaviour
         gameplayCamera.transform.rotation = signCameraTarget.transform.rotation;
         gameplayCamera.fieldOfView = signCameraTarget.fieldOfView;
 
+        isGlidingToSign = false;
         isWaitingToClose = true;
     }
 }
