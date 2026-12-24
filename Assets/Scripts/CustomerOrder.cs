@@ -37,6 +37,11 @@ public class CustomerOrder : MonoBehaviour
 
     private float currentPatience;
     private bool orderHandled = false;
+    private bool vipReadyToOrder = false;
+    
+    // VIPs can only be served once their conversation is over and they have actually ordered
+    public bool CanBeServed => !orderHandled && (!isVIP || vipReadyToOrder);
+    
     private bool isTimerActive = false;
     [HideInInspector] public bool isTimerPaused = false;
     private DialogueTypewriter typewriter;
@@ -190,6 +195,9 @@ public class CustomerOrder : MonoBehaviour
         {
             speechText.transform.parent.gameObject.SetActive(true);
             
+            vipReadyToOrder = true;
+            if (Buttons.Instance != null) Buttons.Instance.UpdateServeUI();
+            
             string line = desiredRecipe.orderLines.Length > 0 ? desiredRecipe.orderLines[Random.Range(0, desiredRecipe.orderLines.Length)] : "I'll take my usual!";
             
             // Use the new skippable routine instead of just showing the text!
@@ -241,7 +249,7 @@ public class CustomerOrder : MonoBehaviour
 
     public void ReceiveOrder(IceCreamStack stack)
     {
-        if (orderHandled) return;
+        if (!CanBeServed) return;
         orderHandled = true;
         
         if (Buttons.Instance != null)
@@ -329,13 +337,10 @@ public class CustomerOrder : MonoBehaviour
     {
         orderHandled = true;
         
-        if (Buttons.Instance != null && Camera.main != null)
+        if (Buttons.Instance != null && Buttons.Instance.IsAtPrepStation)
         {
-            if (Vector3.Distance(Camera.main.transform.position, Buttons.Instance.targetPosition) < 0.1f)
-            {
-                Buttons.Instance.RotateCamera180(); 
-                yield return new WaitForSeconds(0.3f);
-            }
+            Buttons.Instance.RotateCamera180(); 
+            yield return new WaitForSeconds(0.3f);
         }
 
         if (PatienceUIManager.Instance != null) 

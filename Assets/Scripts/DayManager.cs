@@ -221,6 +221,9 @@ public class DayManager : MonoBehaviour
         isBetweenDays = true; 
         Time.timeScale = 0f; 
         
+        // The player may still be standing at the prep station when the last customer leaves
+        if (Buttons.Instance != null) Buttons.Instance.ReturnToCounter();
+        
         DayTimeUI.SetActive(false); 
         AudioManager.Instance.Play("Success"); 
         

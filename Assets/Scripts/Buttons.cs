@@ -17,6 +17,7 @@ public class Buttons : MonoBehaviour
     private Vector3 originalPosition;
     private Vector3 originalRotationEuler;
     private bool isRotated = false;
+    public bool IsAtPrepStation => isRotated;
 
     void Awake()
     {
@@ -28,7 +29,7 @@ public class Buttons : MonoBehaviour
         if (serveUICanvas != null)
         {
             // Only show the button if there is a customer AND the plate is not empty
-            bool hasCustomer = currentCustomer != null;
+            bool hasCustomer = currentCustomer != null && currentCustomer.CanBeServed;
             bool hasIceCream = IceCreamStack.Instance != null && IceCreamStack.Instance.addedIngredients.Count > 0;
             
             serveUICanvas.SetActive(hasCustomer && hasIceCream);
@@ -80,6 +81,15 @@ public class Buttons : MonoBehaviour
             
             PersistentUIController.Instance.ShowUI();
         }
+    }
+    
+    // Brings the player back to the counter and swaps the buttons to match
+    public void ReturnToCounter()
+    {
+        if (!isRotated) return;
+
+        RotateCamera180();
+        if (PatienceUIManager.Instance != null) PatienceUIManager.Instance.SwitchServeUI();
     }
     
     public void TrashIceCream()

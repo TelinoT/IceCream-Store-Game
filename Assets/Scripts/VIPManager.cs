@@ -39,11 +39,13 @@ public class VIPManager : MonoBehaviour
 
             if (waiting == 1)
             {
-                // Check if the task is still sitting in the active lifetime task list
-                bool taskStillActive = TaskManager.Instance.currentLifetimeTasks.Exists(t => t.data == currentEncounter.taskToAssign);
-                
-                // If it's no longer in the list, the player finished and claimed it! Move to next chapter.
-                if (!taskStillActive)
+                // Only move to the next chapter once the task was really finished and claimed
+                if (currentEncounter.taskToAssign != null && !TaskManager.Instance.IsLifetimeTaskFinished(currentEncounter.taskToAssign))
+                {
+                    // Puts the task back if an older save lost it (does nothing if it's still active)
+                    TaskManager.Instance.AddLifetimeTask(currentEncounter.taskToAssign);
+                }
+                else
                 {
                     encounterIndex++;
                     PlayerPrefs.SetInt("VIP_Encounter_" + vip.characterName, encounterIndex);
@@ -73,8 +75,7 @@ public class VIPManager : MonoBehaviour
 
         if (currentEncounter.taskToAssign != null)
         {
-            ActiveTask newTask = new ActiveTask(currentEncounter.taskToAssign);
-            TaskManager.Instance.currentLifetimeTasks.Add(newTask);
+            TaskManager.Instance.AddLifetimeTask(currentEncounter.taskToAssign);
 
             PlayerPrefs.SetInt("VIP_WaitingForTask_" + vip.characterName, 1);
             PlayerPrefs.Save();

@@ -45,6 +45,14 @@ public class TaskManager : MonoBehaviour
         }
         else
         {
+            // Tomorrow's tasks only exist at night. If they are saved, the game was closed
+            // before "Next Day" was pressed, so finish the switch to the new day now.
+            if (tomorrowTasks.Count > 0)
+            {
+                foreach (ActiveTask task in todayTasks) ClaimReward(task);
+                RolloverToNewDay();
+            }
+
             // --- NEW FAILSAFE ---
             // If the game loaded, but today's list is empty for any reason, fix it immediately!
             if (todayTasks.Count == 0)
@@ -115,6 +123,19 @@ public class TaskManager : MonoBehaviour
     {
         currentLifetimeTasks.Clear();
         RefillLifetimeTasks();
+    }
+
+    public void AddLifetimeTask(TaskData task)
+    {
+        if (task == null || currentLifetimeTasks.Exists(t => t.data == task)) return;
+
+        currentLifetimeTasks.Add(new ActiveTask(task));
+        SaveTasks();
+    }
+
+    public bool IsLifetimeTaskFinished(TaskData task)
+    {
+        return completedLifetimeTasks.Contains(task);
     }
 
     private void RefillLifetimeTasks()
@@ -294,6 +315,21 @@ public class TaskManager : MonoBehaviour
         {
             string safeID = string.IsNullOrEmpty(data.taskID) ? data.name : data.taskID;
             if (safeID == id) return data;
+        }
+        // VIP story tasks aren't in the random pools, so look them up in the storylines
+        if (VIPManager.Instance != null)
+        {
+            foreach (VIPCharacterData vip in VIPManager.Instance.allVIPs)
+            {
+                foreach (VIPEncounter encounter in vip.encounters)
+                {
+                    TaskData data = encounter.taskToAssign;
+                    if (data == null) continue;
+                    
+                    string safeID = string.IsNullOrEmpty(data.taskID) ? data.name : data.taskID;
+                    if (safeID == id) return data;
+                }
+            }
         }
         Debug.LogWarning($"TaskData with ID '{id}' not found! Ensure it is in the Manager's pools.");
         return null;

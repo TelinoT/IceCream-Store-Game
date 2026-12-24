@@ -59,12 +59,12 @@ public class TaskNotificationManager : MonoBehaviour
             yield return StartCoroutine(SlideBanner(offScreenPos, onScreenPos));
 
             // 2. Wait
-            yield return new WaitForSeconds(displayDuration);
+            yield return new WaitForSecondsRealtime(displayDuration);
 
             // 3. Slide Out
             yield return StartCoroutine(SlideBanner(onScreenPos, offScreenPos));
             
-            yield return new WaitForSeconds(0.2f);
+            yield return new WaitForSecondsRealtime(0.2f);
         }
 
         isAnimating = false;
@@ -75,7 +75,7 @@ public class TaskNotificationManager : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < slideDuration)
         {
-            elapsed += Time.deltaTime; 
+            elapsed += Time.unscaledDeltaTime; // Keep moving while the game is paused at night
             float t = elapsed / slideDuration;
             float easeT = 1f - Mathf.Pow(1f - t, 3f); 
 

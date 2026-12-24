@@ -344,7 +344,6 @@ public class DraggableBase : MonoBehaviour
     private void EnterShakerMode()
     {
         isShakingMode = true;
-        CameraSwipeMover.Instance.currentInput = 1; // Release the camera lock
         
         // 1. Calculate how tall the current ice cream stack is 
         // (Assuming each flavor scoop adds roughly 0.45f in height)

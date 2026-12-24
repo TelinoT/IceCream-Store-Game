@@ -193,7 +193,7 @@ public class SyrupManager : MonoBehaviour
 
         // Restore Inputs
         MobileInputManager.Instance.enabled = true;
-        CameraSwipeMover.Instance.currentInput = 1;
+        CameraSwipeMover.Instance.currentInput = -1; // We are still at the prep station, where swiping is flipped
 
         // Unpause Patience
         if (Buttons.Instance != null && Buttons.Instance.currentCustomer != null)

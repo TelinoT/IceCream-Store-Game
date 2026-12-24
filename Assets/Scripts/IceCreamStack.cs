@@ -156,6 +156,9 @@ public class IceCreamStack : MonoBehaviour
             if (addedIngredients[i].type == IngredientType.Base) continue;
 
             GameObject element = addedObjects[i];
+            // Used-up toppings (like the sprinkle jar) destroy themselves but stay in this list
+            if (element == null) continue;
+
             if (element.transform.childCount > 0)
             {
                 Transform firstChild = element.transform.GetChild(0);
