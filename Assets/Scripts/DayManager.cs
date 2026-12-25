@@ -31,6 +31,7 @@ public class DayManager : MonoBehaviour
     
     private int targetCustomersToday;
     private int customersServedToday;
+    public int CustomersServedToday => customersServedToday;
 
     public GameObject dayImage;
     public GameObject nightImage;
@@ -146,6 +147,11 @@ public class DayManager : MonoBehaviour
         targetCustomersToday = baseCustomersPerDay + Random.Range(-customerVariance, customerVariance + 1);
         if (targetCustomersToday < 1) targetCustomersToday = 1; 
         
+        if (TutorialManager.Instance != null && TutorialManager.Instance.TryBegin(currentDay)) targetCustomersToday = TutorialManager.Instance.customersOnFirstDay;
+        
+        if (DaySummary.Instance != null) DaySummary.Instance.BeginDay();
+        if (TipJar.Instance != null) TipJar.Instance.Empty();
+        
         customersServedToday = 0;
         currentTimeOfDay = openingHour; 
         
@@ -241,6 +247,7 @@ public class DayManager : MonoBehaviour
     public void ConfirmShopClosed()
     {
         isWaitingToClose = false;
+        if (GuestManager.Instance != null) GuestManager.Instance.SendEveryoneHome();
         
         int dailyCoins = EconomyManager.Instance.coins - coinsAtStartOfDay;
         int dailyXP = EconomyManager.Instance.xp - xpAtStartOfDay;
@@ -254,6 +261,7 @@ public class DayManager : MonoBehaviour
             if (summaryPanelRect != null) StartCoroutine(SlidePanelIn(summaryPanelRect, offScreenTop, summaryOriginalPos));
             
             StartCoroutine(TickUpStats(dailyCoins, dailyXP, totalBank));
+            if (DaySummary.Instance != null) DaySummary.Instance.Show();
         }
     }
 
@@ -297,6 +305,7 @@ public class DayManager : MonoBehaviour
         AudioManager.Instance.Play("ButtonPop");
         
         if (summaryPanel != null) summaryPanel.SetActive(false);
+        if (DaySummary.Instance != null) DaySummary.Instance.Hide();
         
         GameObject[] leftoverTexts = GameObject.FindGameObjectsWithTag("FloatingText");
         foreach (GameObject textObj in leftoverTexts)

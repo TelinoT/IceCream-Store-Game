@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 896f5039bb6d44370a5d30df024e3c15, type: 3}
+  m_Name: Nora_Recipe2
+  m_EditorClassIdentifier: 
+  recipeName: Nora_Recipe2
+  baseCone: {fileID: 11400000, guid: aea70e79325584089bfadca0379301b5, type: 2}
+  flavors:
+  - {fileID: 11400000, guid: d5ae678c53d294717ab3554c13dbea74, type: 2}
+  - {fileID: 11400000, guid: 0ac8d77aad4a84960bcdce2da8f14895, type: 2}
+  toppings: []
+  price: 4
+  orderLines:
+  - '"Two scoops in a cup. What Grandpa drinks every morning, and the darkest chocolate
+    we have."'
+  correctResponseLines:
+  - Ha! Bitter and sweet. That's exactly him.
+  wrongResponseLines:
+  - No, I don't think he would have liked that. Morning drink, dark chocolate...

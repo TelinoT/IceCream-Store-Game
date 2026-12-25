@@ -14,6 +14,12 @@ public class DraggableBase : MonoBehaviour
     public bool isSqueezingMode = false;
     private float currentGrowTime = 0f;
     private GameObject spawnedWhippedCream;
+    private CreamSwirl creamSwirl;
+    private Vector3 squeezePosition;
+    private int lastSqueezeFrame = -1;
+    
+    private ScoopCurl scoopCurl; // Only there while the scoop is still being scraped
+    private int carveTicks = 0;
     
     public bool isShakingMode = false;
     private int shakeCount = 0;
@@ -38,6 +44,33 @@ public class DraggableBase : MonoBehaviour
     public float yOffsetCone = 0.01f; // small height above surface
     public float thirdScoopHeight = 0.06f; // how far the third scoop sits above the first two
     
+    [Header("Single Pieces")]
+    public LayerMask iceCreamLayer = 1 << 10;
+    [Tooltip("How far a piece sits above the ice cream's surface (negative = pushed in)")]
+    public float surfaceOffset = 0f;
+    [Tooltip("0 = follows the surface's direction, 1 = always stands upright")]
+    [Range(0f, 1f)] public float uprightness = 0f;
+    private bool isOnIceCream = false;
+    
+    // --- Grinding ---
+    [HideInInspector] public bool isGrindingMode = false;
+    private CookieGrinder grinder;
+    
+    // --- Dipping ---
+    private const float ConeHeight = 0.144f;
+    private const float ConeRimRadius = 0.045f;
+    private ChocolateCoat coat;
+    private bool isInChocolate = false;
+    private float nextRippleTime = 0f;
+    public bool IsFullyDipped => coat != null && coat.Progress >= 1f;
+    
+    public IceCreamIngredient Ingredient => ingredient;
+    
+    // Single pieces can always be moved again, a cone or cup only while it's still empty
+    public bool CanPickUp => placed && (ingredient.interactionType == ToppingInteraction.PlaceFree && ingredient.type == IngredientType.Topping ||
+                                        ingredient.type == IngredientType.Base && !stack.addedIngredients.Exists(i => 
+                                            i.type != IngredientType.Base && i.interactionType != ToppingInteraction.DipBase));
+    
     private float nudgeX = 0f;
     private float nudgeZ = 0f;
 
@@ -49,8 +82,6 @@ public class DraggableBase : MonoBehaviour
     
     private Vector3 originalScale;
     
-    private Vector3 targetWhippedCreamScale;
-    
     public void Initialize(IceCreamIngredient ingredient)
     {
         this.ingredient = ingredient;
@@ -60,6 +91,13 @@ public class DraggableBase : MonoBehaviour
         CameraSwipeMover.Instance.currentInput = 1;
         
         originalScale = transform.localScale;
+        
+        if (ingredient.interactionType == ToppingInteraction.PlaceFree && ingredient.type == IngredientType.Topping)
+        {
+            // Small toppings stick exactly where the finger is, so the ice cream has to hold still
+            stack.Settle();
+            Physics.SyncTransforms();
+        }
         
         onTopBase = false;
 
@@ -98,8 +136,10 @@ public class DraggableBase : MonoBehaviour
     
     public void SetCarveProgress(float percentage)
     {
-        // Smoothly scale from 0 to its true original scale based on drag distance
-        transform.localScale = Vector3.Lerp(Vector3.zero, originalScale, percentage);
+        if (ingredient.type == IngredientType.Flavor)
+        {
+            CurlUp(percentage);
+        }
         
         // --- NEW: Height Logic ---
         if (percentage >= 1f)
@@ -114,11 +154,34 @@ public class DraggableBase : MonoBehaviour
         }
     }
 
+    // The ice cream rolls up under the scoop and turns into a ball at the end
+    private void CurlUp(float percentage)
+    {
+        if (percentage < 1f)
+        {
+            if (scoopCurl == null) scoopCurl = ScoopCurl.Create(transform, ingredient.paletteUV);
+            if (scoopCurl != null) scoopCurl.SetProgress(percentage);
+            
+            int ticks = Mathf.FloorToInt(percentage * 8f);
+            if (ticks > carveTicks) Haptics.Tick();
+            carveTicks = ticks;
+        }
+        else if (scoopCurl != null)
+        {
+            scoopCurl.ShowBall();
+            scoopCurl = null;
+            Haptics.Light();
+        }
+    }
+
     public void MoveTo(Vector2 screenPosition)
     {
         if (placed) return;
 
         Ray ray = Camera.main.ScreenPointToRay(screenPosition);
+        
+        if (isCone && TryDip(ray)) return;
+        if (ingredient.interactionType == ToppingInteraction.PlaceFree && ingredient.type == IngredientType.Topping && TryStickToIceCream(ray)) return;
         
         // --- CHANGED: We now use the dynamic activeYOffset instead of the static yOffset ---
         Plane dragPlane = new Plane(Vector3.up, new Vector3(0, activeYOffset, 0));
@@ -138,8 +201,99 @@ public class DraggableBase : MonoBehaviour
 
             // 3. Update Position
             transform.position = new Vector3(finalX, finalY, finalZ);
-            transform.rotation = Quaternion.identity;
+            // A cone coming out of the chocolate turns upright smoothly
+            transform.rotation = isCone ? Quaternion.Slerp(transform.rotation, Quaternion.identity, 15f * Time.deltaTime) : Quaternion.identity;
         }
+    }
+    
+    private bool TryStickToIceCream(Ray ray)
+    {
+        isOnIceCream = Physics.Raycast(ray, out RaycastHit hit, 10f, iceCreamLayer) && hit.transform.IsChildOf(stack.visualParent);
+        if (!isOnIceCream) return false;
+
+        Vector3 direction = Vector3.Slerp(hit.normal, Vector3.up, uprightness);
+        transform.rotation = Quaternion.FromToRotation(Vector3.up, direction);
+        transform.position = hit.point + direction * surfaceOffset;
+        return true;
+    }
+    
+    // Held over the bowl, the cone flips over and sinks in until its rim is coated
+    private bool TryDip(Ray ray)
+    {
+        ChocolateBowl bowl = ChocolateBowl.Instance;
+        Plane dragPlane = new Plane(Vector3.up, new Vector3(0, yOffset, 0));
+        
+        bool isAbove = bowl != null && bowl.isActiveAndEnabled && dragPlane.Raycast(ray, out float enter) && bowl.IsAbove(ray.GetPoint(enter));
+        if (isAbove && !isInChocolate)
+        {
+            AudioManager.Instance.Play("Dip");
+            Haptics.Soft();
+            nextRippleTime = Time.time + 0.15f;
+        }
+        else if (!isAbove && isInChocolate)
+        {
+            bowl.ripples.Splash(transform.position, 0.8f);
+            if (coat != null && coat.Progress > 0.1f) StartCoroutine(DripOff(bowl.ripples));
+        }
+        isInChocolate = isAbove;
+        if (!isAbove) return false;
+
+        if (coat == null) coat = ChocolateCoat.Create(transform, bowl.chocolateMaterial);
+
+        float depth = Mathf.Lerp(0.015f, 0.05f, coat.Progress);
+        Vector3 target = bowl.surface.position + Vector3.up * (ConeHeight - depth);
+        transform.position = Vector3.Lerp(transform.position, target, 14f * Time.deltaTime);
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(180f, 0f, 0f), 14f * Time.deltaTime);
+
+        if (Time.time >= nextRippleTime)
+        {
+            Vector2 wiggle = UnityEngine.Random.insideUnitCircle * 0.02f;
+            bowl.ripples.Splash(bowl.surface.position + new Vector3(wiggle.x, 0f, wiggle.y), IsFullyDipped ? 0.4f : 1f);
+            nextRippleTime = Time.time + 0.45f;
+        }
+
+        if (!IsFullyDipped && Vector3.Distance(transform.position, target) < 0.03f)
+        {
+            coat.SetProgress(coat.Progress + Time.deltaTime / bowl.dipDuration);
+            if (IsFullyDipped) 
+            {
+                AudioManager.Instance.Play("ButtonPop");
+                Haptics.Light();
+                JellyBounce jelly = bowl.GetComponentInChildren<JellyBounce>();
+                if (jelly != null) jelly.PlayBounce();
+            }
+        }
+        return true;
+    }
+    
+    // A few drops run off the rim after the cone was lifted out
+    private IEnumerator DripOff(ChocolateRipples ripples)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            yield return new WaitForSeconds(Random.Range(0.08f, 0.2f));
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            Vector3 rim = new Vector3(Mathf.Cos(angle) * ConeRimRadius, ConeHeight - 0.03f, Mathf.Sin(angle) * ConeRimRadius);
+            ripples.Drip(transform.TransformPoint(Vector3.Scale(rim, Inverse(transform.lossyScale))));
+        }
+    }
+
+    private static Vector3 Inverse(Vector3 v) => new Vector3(1f / v.x, 1f / v.y, 1f / v.z);
+    
+    public void PickUp()
+    {
+        stack.Settle();
+        
+        if (ingredient.type == IngredientType.Base)
+        {
+            if (coat != null) stack.RemoveIngredient(coat.gameObject);
+            if (isCone) IceCreamStack.hasCone = false;
+        }
+        stack.RemoveIngredient(gameObject);
+
+        placed = false;
+        transform.SetParent(null);
+        CameraSwipeMover.Instance.currentInput = 1;
     }
     
     /*
@@ -224,7 +378,7 @@ public class DraggableBase : MonoBehaviour
             if (plateTransform != null)
             {
                 float distance = Vector3.Distance(transform.position, plateTransform.position);
-                if (distance < 0.5f)
+                if (distance < 0.5f && !isInChocolate)
                 {
                     PlaceOnPlate();
                     return;
@@ -234,14 +388,23 @@ public class DraggableBase : MonoBehaviour
 
         if (ingredient.type == IngredientType.Flavor)
         {
-            if (onTopBase || IsAboveBase())
+            // A scoop that wasn't scraped to the end doesn't count
+            if (scoopCurl == null && (onTopBase || IsAboveBase()))
             {
                 PlaceOnPlate();
                 return;
             }
         }
 
-        if (ingredient.type == IngredientType.Topping)
+        if (ingredient.type == IngredientType.Topping && ingredient.interactionType == ToppingInteraction.PlaceFree)
+        {
+            if (isOnIceCream)
+            {
+                PlaceOnPlate();
+                return;
+            }
+        }
+        else if (ingredient.type == IngredientType.Topping)
         {
             if (plateTransform != null)
             {
@@ -265,6 +428,10 @@ public class DraggableBase : MonoBehaviour
                             
                         case ToppingInteraction.HoldToGrow:
                             EnterSqueezeMode();
+                            break;
+                            
+                        case ToppingInteraction.Grind:
+                            EnterGrindMode();
                             break;
                     }
                 
@@ -320,7 +487,7 @@ public class DraggableBase : MonoBehaviour
 
         if (IceCreamStack.Instance != null)
         {
-            IceCreamStack.Instance.RevealSprinkles(1f);
+            IceCreamStack.Instance.RevealSprinkles(1f, transform.position);
         }
 
         transform.SetParent(stack.visualParent);
@@ -341,9 +508,11 @@ public class DraggableBase : MonoBehaviour
         if (ingredient.type == IngredientType.Base)
         {
             AudioManager.Instance.Play("BaseDrop");
+            transform.rotation = Quaternion.identity;
         }
         
         placed = true;
+        stack.Settle();
 
         // Snap exactly to plate position
         //transform.position = plateTransform.position + Vector3.up * yOffset;
@@ -354,15 +523,73 @@ public class DraggableBase : MonoBehaviour
 
         stack.AddIngredient(ingredient, this.gameObject);
 
-        if (ingredient.type == IngredientType.Flavor)
+        if (isCone && IsFullyDipped)
+        {
+            stack.AddIngredient(ChocolateBowl.Instance.Ingredient, coat.gameObject);
+        }
+
+        if (ingredient.type != IngredientType.Base)
         {
             AudioManager.Instance.Play("ScoopPlace");
         }
         
         JellyBounce jelly = GetComponent<JellyBounce>();
         if (jelly != null) jelly.PlayBounce();
+        
+        if (ingredient.type == IngredientType.Flavor) stack.Land(1f);
+        else if (ingredient.type == IngredientType.Topping) stack.Land(0.35f);
+        
+        if (ingredient.type == IngredientType.Topping) Haptics.Light();
+        else Haptics.Medium();
     }
     
+    private void EnterGrindMode()
+    {
+        isGrindingMode = true;
+        stack.Settle();
+
+        // Float right above the highest point of the ice cream
+        Vector3 center = stack.addedObjects[0].transform.position;
+        float top = center.y;
+        foreach (Renderer r in stack.visualParent.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, r.bounds.max.y);
+        transform.position = new Vector3(center.x, top + 0.06f, center.z);
+        
+        grinder = GetComponent<CookieGrinder>();
+        grinder.Begin(stack.visualParent);
+    }
+
+    public void StartGrindStroke() => grinder.StartStroke();
+
+    public void PerformGrind(Vector2 movement)
+    {
+        if (isFinishing) return;
+
+        grinder.Turn(movement);
+        if (grinder.IsDone)
+        {
+            isFinishing = true;
+            Invoke(nameof(FinishGrinding), 0.3f);
+        }
+    }
+
+    private void FinishGrinding()
+    {
+        placed = true;
+        stack.AddIngredient(ingredient, grinder.CrumbParent);
+        AudioManager.Instance.Play("SprinklesDrop");
+        Destroy(gameObject);
+    }
+
+    // Puts a tool away before it's finished, e.g. when the ice cream is thrown away
+    public void CancelInteraction()
+    {
+        CancelInvoke();
+        if (isShakingMode) stack.RemoveIngredient(gameObject);
+        if (spawnedWhippedCream != null) Destroy(spawnedWhippedCream);
+        if (grinder != null) Destroy(grinder.CrumbParent);
+        Destroy(gameObject);
+    }
+
     private void EnterShakerMode()
     {
         isShakingMode = true;
@@ -397,7 +624,8 @@ public class DraggableBase : MonoBehaviour
         shakeCount++;
         float progress = (float)shakeCount / requiredShakes;
 
-        IceCreamStack.Instance.RevealSprinkles(progress);
+        IceCreamStack.Instance.RevealSprinkles(progress, transform.position);
+        Haptics.Light();
         AudioManager.Instance.Play("SprinklesTake"); 
 
         // --- CHANGED: Trigger the smooth shake animation ---
@@ -456,6 +684,7 @@ public class DraggableBase : MonoBehaviour
 private void EnterSqueezeMode()
     {
         isSqueezingMode = true;
+        stack.Settle();
         
         float currentIceCreamHeight = 0f;
         float centerX = 0f;
@@ -513,8 +742,10 @@ private void EnterSqueezeMode()
         Vector3 creamLocalPos = new Vector3(centerX, currentIceCreamHeight, centerZ);
         spawnedWhippedCream.transform.localPosition = creamLocalPos;
         
-        targetWhippedCreamScale = ingredient.prefab.transform.localScale;
-        spawnedWhippedCream.transform.localScale = Vector3.zero;
+        // The swirl takes the place of the finished model
+        MeshRenderer creamModel = spawnedWhippedCream.GetComponentInChildren<MeshRenderer>();
+        creamModel.enabled = false;
+        creamSwirl = CreamSwirl.Create(spawnedWhippedCream.transform, creamModel.sharedMaterial, ingredient.paletteUV, creamModel.gameObject.layer);
         
         // --- THE FIX: Closer Placement & Auto-Aiming ---
         Vector3 viewRight = Camera.main.transform.right;
@@ -532,22 +763,38 @@ private void EnterSqueezeMode()
         transform.rotation = Quaternion.LookRotation(-viewForward, directionToCream);
         
         transform.rotation = Quaternion.Euler(transform.rotation.eulerAngles.x, 135, transform.rotation.eulerAngles.z);
+        squeezePosition = transform.position;
+    }
+
+    void Update()
+    {
+        if (!isSqueezingMode) return;
+        
+        // Hisses and shakes only while the finger is down
+        bool isSpraying = !isFinishing && Time.frameCount - lastSqueezeFrame <= 1;
+        AudioManager.Instance.SetLoop("CreamHiss", isSpraying);
+        if (!isSpraying) transform.position = squeezePosition;
+    }
+
+    void OnDestroy()
+    {
+        if (isSqueezingMode && AudioManager.Instance != null) AudioManager.Instance.SetLoop("CreamHiss", false);
     }
 
     public void PerformSqueeze(float deltaTime)
     {
         if (isFinishing || !isSqueezingMode) return;
 
+        lastSqueezeFrame = Time.frameCount;
+        int tick = Mathf.FloorToInt(currentGrowTime / 0.12f);
         currentGrowTime += deltaTime;
+        if (Mathf.FloorToInt(currentGrowTime / 0.12f) > tick) Haptics.Tick();
+        
         float progress = Mathf.Clamp01(currentGrowTime / timeToFullGrow);
-
-        if (spawnedWhippedCream != null)
-        {
-            float easeT = progress * progress * (3f - 2f * progress); 
-            
-            // --- CHANGED: Lerp to its natural target scale ---
-            spawnedWhippedCream.transform.localScale = Vector3.Lerp(Vector3.zero, targetWhippedCreamScale, easeT);
-        }
+        creamSwirl.SetProgress(progress);
+        
+        // The can circles along with the cream and trembles
+        transform.position = squeezePosition + creamSwirl.Tip + Random.insideUnitSphere * 0.004f;
 
         if (progress >= 1f)
         {
@@ -564,6 +811,8 @@ private void EnterSqueezeMode()
         stack.AddIngredient(ingredient, spawnedWhippedCream);
         
         AudioManager.Instance.Play("BaseDrop"); 
+        stack.Land(0.4f);
+        Haptics.Light();
         TaskManager.Instance.ReportProgress(TaskGoalType.AddSprinkles, 1); 
         
         // Delete the spray can model

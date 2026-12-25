@@ -34,7 +34,7 @@ MonoBehaviour:
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 63ed99c9379014d1db7983825c0c40b4, type: 2}
-    minDayRequired: 1
+    minDayRequired: 2
   - introLines:
     - Hey again! I've been back a few times now, just... watching. Don't mind me.
     - I started doing something a little crazy on my lunch breaks, running numbers.
@@ -96,7 +96,7 @@ MonoBehaviour:
     - I signed the lease this morning. It's official. I own a leaky, overpriced storefront
       now.
     - And I have never wanted to throw up more in my entire life.
-    - Every worst-case scenario is playing on a loop in my head. What if nobody comes?
+    - Every worst case scenario is playing on a loop in my head. What if nobody comes?
       What if I made the biggest mistake of my life?
     optionA_Text: Every business owner feels this. You keep opening the doors anyway.
     optionB_Text: You already made the scariest decision. The rest is just showing

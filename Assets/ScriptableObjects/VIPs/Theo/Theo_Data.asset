@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b760dc1ea6914a94a79c1e8374132d0, type: 3}
+  m_Name: Theo_Data
+  m_EditorClassIdentifier: 
+  characterName: Theo
+  vipPrefab: {fileID: 1978958919777931134, guid: baa1faf8fa8284409a00225fe57da497,
+    type: 3}
+  encounters:
+  - introLines:
+    - Hi. Um. One ice cream, please. And just ignore the guitar. Everybody does.
+    - I'm Theo. I write songs. I've just never played one in front of another human
+      being.
+    - I've been stuck on the first line of this one for two months. Which one do
+      you like better?
+    optionA_Text: The summer tastes like raspberry
+    optionB_Text: The street wakes up in yellow light
+    responseA_Lines:
+    - '"{0}." Oh. I can already hear the melody. Can I sit here for a while and write?
+      When it''s busy, nobody notices me humming.'
+    responseB_Lines:
+    - '"{0}." That''s this street, isn''t it? Can I sit here for a while and write?
+      When it''s busy, nobody notices me humming.'
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: e7f99459d342c4f5588c521706e12f16, type: 2}
+    minDayRequired: 7
+  - introLines:
+    - I played it for my neighbour's dog. He stayed until the end. Best audience
+      I ever had.
+    - Okay, the end came pretty fast. It's one line long.
+    - '"{0}..." And then what?'
+    optionA_Text: and no one here is ever alone
+    optionB_Text: with melting stars on every cone
+    responseA_Lines:
+    - That's what it feels like in here. I want to practise outside your window next.
+      People with a cone walk slower, so maybe they'll listen.
+    responseB_Lines:
+    - Melting stars! I'm stealing that. I want to practise outside your window next.
+      People with a cone walk slower, so maybe they'll listen.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: c0c39fde8cfd744249cabbb8db5e690a, type: 2}
+    minDayRequired: 11
+  - introLines:
+    - I did it. I played outside. My hands were shaking so much that I dropped the
+      pick into the guitar.
+    - But a little girl stopped and danced. With ice cream all over her chin. She
+      didn't mind the mistakes at all.
+    - Now I need the part where the song opens up. Help me out?
+    optionA_Text: So if your hands are shaking too
+    optionB_Text: So when the music stops too soon
+    responseA_Lines:
+    - You were watching me through the window, weren't you? Fine. It stays in. Keep
+      the shop full, I play better when there's a crowd to hide in.
+    responseB_Lines:
+    - Like when I dropped the pick. Fine, it stays in. Keep the shop full, I play
+      better when there's a crowd to hide in.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: dc6a7900360474ed5b5617e4cf1784ae, type: 2}
+    minDayRequired: 17
+  - introLines:
+    - So there's a street festival coming up. They had one free spot on the list.
+    - I wrote my name on it. Then I walked around the block and came back to cross
+      it out. Then I didn't.
+    - Which means I need a last line. "{2}..."
+    optionA_Text: come in, this place can be your home
+    optionB_Text: just sing it in a braver tone
+    responseA_Lines:
+    - Wow. Okay. That one is about your shop now, you know that? I'll be outside
+      your window every day until it sounds right.
+    responseB_Lines:
+    - Wow. Okay. I think you wrote that one for me. I'll be outside your window every
+      day until it sounds right.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 0aa1597e614dc44308837ab050103b24, type: 2}
+    minDayRequired: 24
+  - introLines:
+    - The festival is almost here. I haven't slept. I ate toast for dinner three
+      days in a row.
+    - What if I forget the words? What if everybody just keeps talking?
+    - You talk to strangers all day long. How do you do it?
+    optionA_Text: Find one friendly face and sing to that.
+    optionB_Text: I get nervous too. I open the door anyway.
+    responseA_Lines:
+    - One friendly face. Okay. I can do one. If anybody asks, tell your customers
+      there's a guy with a guitar who really hopes they'll come.
+    responseB_Lines:
+    - You? Nervous? That helps more than you think. Tell your customers there's a
+      guy with a guitar who really hopes they'll come.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 0e50a169cac9244778f66c3e38e222ee, type: 2}
+    minDayRequired: 31
+  - introLines:
+    - I played the festival! Half your customers were there. Somebody was holding
+      up a cone like a lighter.
+    - And you missed it because you were working. So I brought it to you. Ready?
+    - '"{0}, {1}."'
+    - '"{2}, {3}."'
+    - They sang the last line with me. All of them. You wrote that with me, you know.
+    - I'm playing again next month. And nobody ignores the guitar anymore.
+    optionA_Text: 
+    optionB_Text: 
+    responseA_Lines: []
+    responseB_Lines: []
+    requiresOrder: 0
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 0}
+    minDayRequired: 38
+  reviewLines: []

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 896f5039bb6d44370a5d30df024e3c15, type: 3}
+  m_Name: Nora_Recipe1
+  m_EditorClassIdentifier: 
+  recipeName: Nora_Recipe1
+  baseCone: {fileID: 11400000, guid: aea70e79325584089bfadca0379301b5, type: 2}
+  flavors:
+  - {fileID: 11400000, guid: aad91707b8976476c9dfdb2c3f6686a3, type: 2}
+  toppings: []
+  price: 2
+  orderLines:
+  - 'First clue: "One scoop in a cup, green like our shutters." Can you make that?'
+  correctResponseLines:
+  - Green like the shutters! That has to be it!
+  wrongResponseLines:
+  - Hmm, no. Her shutters were green. But thank you for trying.

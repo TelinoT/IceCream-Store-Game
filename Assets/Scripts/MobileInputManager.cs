@@ -20,15 +20,21 @@ public class MobileInputManager : MonoBehaviour
     [Tooltip("How thick the 'fat finger' raycast is in 3D space. 0.5 is a good starting point.")]
     public float colliderForgivenessRadius = 0.5f;
 
+    private const int MaxSinglePieces = 6;
+
     private DraggableBase currentItem;
     private bool isDraggingItem = false;
     private bool isCarving = false; 
+    private bool isPettingCat = false;
     private Vector2 lastTouchPos;
     
     private float currentCarveDistance = 0f;  
     
     // --- RESTORED: We remember the exact 3D collider we are carving ---
     private Collider activeDispenserCollider; 
+
+    public DraggableBase CurrentItem => currentItem;
+    public bool IsCarving => isCarving;
 
     void Awake()
     {
@@ -43,6 +49,13 @@ public class MobileInputManager : MonoBehaviour
 
     void Update()
     {
+        // A tool that finished its work is back on the counter right away
+        if (currentItem == null && activeDispenserCollider != null)
+        {
+            ShowActiveDispenser();
+            activeDispenserCollider = null;
+        }
+        
         if (Input.GetMouseButtonDown(0))
         {
             HandleTouchStart(Input.mousePosition);
@@ -78,9 +91,18 @@ public class MobileInputManager : MonoBehaviour
         }
 
         lastTouchPos = screenPos;
+        
+        if (currentItem != null && currentItem.isGrindingMode)
+        {
+            currentItem.StartGrindStroke();
+            return;
+        }
 
         Ray ray = mainCam.ScreenPointToRay(screenPos);
         RaycastHit hit;
+
+        isPettingCat = currentItem == null && ShopCat.Instance != null && ShopCat.Instance.TryStartPetting(ray, screenPos);
+        if (isPettingCat) return;
 
         // The initial click can still be a precise, thin raycast
         if (Physics.Raycast(ray, out hit, 100f, dispenserLayer))
@@ -90,9 +112,13 @@ public class MobileInputManager : MonoBehaviour
             {
                 if (dispenser.IsEmpty || dispenser.IsRefilling) return;
                 
-                // Each topping goes on once, no order ever asks for the same one twice
+                // The chocolate bowl isn't picked up, cones get dipped into it
+                if (dispenser.ingredient.interactionType == ToppingInteraction.DipBase) return;
+                
+                // Each topping goes on once, only single pieces can be added several times
+                int maxAmount = dispenser.ingredient.interactionType == ToppingInteraction.PlaceFree ? MaxSinglePieces : 1;
                 if (dispenser.ingredient.type == IngredientType.Topping &&
-                    IceCreamStack.Instance.addedIngredients.Contains(dispenser.ingredient))
+                    IceCreamStack.Instance.CountOf(dispenser.ingredient) >= maxAmount)
                 {
                     AudioManager.Instance.Play("Fail");
                     return;
@@ -114,6 +140,19 @@ public class MobileInputManager : MonoBehaviour
                     return; 
                 }
             }
+            
+            // Something that was already put down can be moved again
+            DraggableBase placedItem = hit.collider.GetComponentInParent<DraggableBase>();
+            if (placedItem != null && placedItem.CanPickUp)
+            {
+                placedItem.PickUp();
+                currentItem = placedItem;
+                isDraggingItem = true;
+                isCarving = false;
+                activeDispenserCollider = null;
+                currentItem.MoveTo(screenPos);
+                return;
+            }
         }
 
         isDraggingItem = false;
@@ -123,9 +162,26 @@ public class MobileInputManager : MonoBehaviour
 
     void HandleTouchMove(Vector2 screenPos)
     {
+        if (isPettingCat)
+        {
+            ShopCat.Instance.Stroke(mainCam.ScreenPointToRay(screenPos), screenPos);
+            lastTouchPos = screenPos;
+            return;
+        }
+        
         // 1. Lock movement entirely if we are using a tool (Shaker or Spray Can)
         if (currentItem != null && currentItem.isShakingMode) return;
         if (currentItem != null && currentItem.isSqueezingMode) return; 
+        if (currentItem != null && currentItem.isGrindingMode)
+        {
+            // Wait for a small distance, so the direction of the movement is reliable
+            Vector2 movement = screenPos - lastTouchPos;
+            if (movement.magnitude < Mathf.Min(Screen.width, Screen.height) * 0.015f) return;
+            
+            currentItem.PerformGrind(movement);
+            lastTouchPos = screenPos;
+            return;
+        }
         
         // 2. Handle Carving
         if (isCarving && currentItem != null)
@@ -192,13 +248,20 @@ public class MobileInputManager : MonoBehaviour
 
     void HandleTouchEnd()
     {
+        if (isPettingCat)
+        {
+            isPettingCat = false;
+            ShopCat.Instance.StopPetting();
+            return;
+        }
+        
         // 1. If we are shaking or squeezing, return early so we don't clear the item!
         if (currentItem != null && currentItem.isShakingMode)
         {
             return; 
         }
         
-        if (currentItem != null && currentItem.isSqueezingMode)
+        if (currentItem != null && (currentItem.isSqueezingMode || currentItem.isGrindingMode))
         {
             return; 
         }
@@ -210,7 +273,7 @@ public class MobileInputManager : MonoBehaviour
         }
         
         // 3. Stop here if it entered a special mode
-        if (currentItem != null && (currentItem.isSqueezingMode || currentItem.isShakingMode))
+        if (currentItem != null && (currentItem.isSqueezingMode || currentItem.isShakingMode || currentItem.isGrindingMode))
         {
             isDraggingItem = false;
             isCarving = false;
@@ -218,11 +281,7 @@ public class MobileInputManager : MonoBehaviour
         }
 
         // 4. Cleanup
-        if (activeDispenserCollider != null)
-        {
-            IngredientDispenser activeDisp = activeDispenserCollider.GetComponent<IngredientDispenser>();
-            if (activeDisp != null) activeDisp.SetVisuals(true);
-        }
+        ShowActiveDispenser();
         
         isDraggingItem = false;
         isCarving = false;
@@ -288,6 +347,26 @@ public class MobileInputManager : MonoBehaviour
         }
     }
 
+    private void ShowActiveDispenser()
+    {
+        if (activeDispenserCollider == null) return;
+
+        IngredientDispenser activeDisp = activeDispenserCollider.GetComponent<IngredientDispenser>();
+        if (activeDisp != null) activeDisp.SetVisuals(true);
+    }
+
+    // Puts away a tool that floats above the ice cream
+    public void CancelTool(bool includeShaker)
+    {
+        if (currentItem == null) return;
+        if (!currentItem.isSqueezingMode && !currentItem.isGrindingMode && !(includeShaker && currentItem.isShakingMode)) return;
+
+        currentItem.CancelInteraction();
+        currentItem = null;
+        isDraggingItem = false;
+        isCarving = false;
+    }
+
     public void CancelDrag()
     {
         if ((isDraggingItem || isCarving) && currentItem != null)
@@ -295,11 +374,7 @@ public class MobileInputManager : MonoBehaviour
             currentItem.TryPlace(); 
             
             // --- FIX: Turn the dispenser visuals back on if the drag is canceled ---
-            if (activeDispenserCollider != null)
-            {
-                IngredientDispenser activeDisp = activeDispenserCollider.GetComponent<IngredientDispenser>();
-                if (activeDisp != null) activeDisp.SetVisuals(true);
-            }
+            ShowActiveDispenser();
 
             currentItem = null;
             isDraggingItem = false;

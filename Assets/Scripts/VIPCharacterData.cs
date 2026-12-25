@@ -49,4 +49,8 @@ public class VIPCharacterData : ScriptableObject
     [Header("The Storyline")]
     [Tooltip("Encounter 0 happens first. Once its task is done, Encounter 1 happens next time they visit.")]
     public List<VIPEncounter> encounters;
+
+    [Tooltip("Optional. {review} in a line becomes one of these: the first if no order was right, the next for one good order, and so on.")]
+    [TextArea(2, 4)]
+    public List<string> reviewLines;
 }

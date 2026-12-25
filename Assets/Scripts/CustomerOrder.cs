@@ -38,11 +38,16 @@ public class CustomerOrder : MonoBehaviour
     private float currentPatience;
     private bool orderHandled = false;
     private bool vipReadyToOrder = false;
+    private bool hasArrived = false;
+    private GameObject speechBubble;
     
     // VIPs can only be served once their conversation is over and they have actually ordered
-    public bool CanBeServed => !orderHandled && (!isVIP || vipReadyToOrder);
+    public bool CanBeServed => hasArrived && !orderHandled && (!isVIP || vipReadyToOrder);
+    
+    public bool IsTalking => !hasArrived || typewriter == null || typewriter.isTyping;
     
     private bool isTimerActive = false;
+    public bool IsTimerActive => isTimerActive;
     [HideInInspector] public bool isTimerPaused = false;
     private DialogueTypewriter typewriter;
     
@@ -50,6 +55,13 @@ public class CustomerOrder : MonoBehaviour
     {
         float patienceBonus = UpgradeManager.Instance.GetCurrentStatValueByID("max_patience");
         currentPatience = maxPatience + patienceBonus;
+        
+        // Toppings that take longer to put on give the player more time
+        if (desiredRecipe != null)
+        {
+            foreach (IceCreamIngredient topping in desiredRecipe.toppings) currentPatience += topping.extraPatience;
+        }
+        if (TutorialManager.Instance != null) currentPatience *= TutorialManager.Instance.PatienceMultiplier;
         maxPatience = currentPatience;
         
         int tipBonus = Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("max_tip_up"));
@@ -57,6 +69,20 @@ public class CustomerOrder : MonoBehaviour
         
         typewriter = speechText.GetComponent<DialogueTypewriter>();
         if (optionsContainer != null) optionsContainer.SetActive(false);
+
+        speechBubble = transform.Find("SpeechBubble").gameObject;
+        speechBubble.SetActive(false);
+        StartCoroutine(ArriveAndTalk());
+    }
+
+    private IEnumerator ArriveAndTalk()
+    {
+        yield return GetComponent<CustomerWalker>().WalkIn();
+        
+        hasArrived = true;
+        speechBubble.SetActive(true);
+        AudioManager.Instance.Play("Talking");
+        if (Buttons.Instance != null) Buttons.Instance.UpdateServeUI();
 
         if (isVIP && currentEncounter != null)
         {
@@ -83,7 +109,7 @@ public class CustomerOrder : MonoBehaviour
         bool hasOptions = !string.IsNullOrEmpty(currentEncounter.optionA_Text);
         for (int i = 0; i < currentEncounter.introLines.Count; i++)
         {
-            typewriter.ShowDialogue(currentEncounter.introLines[i]);
+            typewriter.ShowDialogue(VIPManager.Instance.FillInStory(vipData, currentEncounter.introLines[i]));
             
             // Wait for typing to finish OR for a screen tap to skip it
             while (typewriter.isTyping)
@@ -141,10 +167,11 @@ public class CustomerOrder : MonoBehaviour
             yield return null;
 
             // 3. Play Response lines sequentially
+            VIPManager.Instance.SaveChoice(vipData, choseA);
             List<string> responses = choseA ? currentEncounter.responseA_Lines : currentEncounter.responseB_Lines;
             foreach (string line in responses)
             {
-                typewriter.ShowDialogue(line);
+                typewriter.ShowDialogue(VIPManager.Instance.FillInStory(vipData, line));
                 
                 // Wait for typing to finish OR for a screen tap to skip it
                 while (typewriter.isTyping)
@@ -216,11 +243,14 @@ public class CustomerOrder : MonoBehaviour
         orderHandled = true;
         yield return new WaitForSeconds(2.5f);
         DayManager.Instance.CustomerServed();
-        Destroy(gameObject);
+        WalkAway(null);
     }
 
     private IEnumerator StartPatienceTimer()
     {
+        // Nobody gets impatient while the tutorial explains the basics
+        if (TutorialManager.Instance != null && TutorialManager.Instance.IsTimerOff) yield break;
+        
         float extraDelay = UpgradeManager.Instance.GetCurrentStatValueByID("initial_delay");
         yield return new WaitForSeconds(1f + extraDelay);
 
@@ -281,6 +311,7 @@ public class CustomerOrder : MonoBehaviour
 
         if (correct) TaskManager.Instance.ReportProgress(TaskGoalType.SellPerfectIceCream, 1);
         
+        IceCreamRecipe perfectOrder = correct ? desiredRecipe : null;
         bool activatedSweetTalker = false;
         if (!correct)
         {
@@ -292,8 +323,12 @@ public class CustomerOrder : MonoBehaviour
             }
         }
 
+        if (DaySummary.Instance != null) DaySummary.Instance.ReportCustomer(correct, perfectOrder);
+        
         if (correct)
         {
+            if (isVIP) VIPManager.Instance.SaveGoodOrder(vipData, currentEncounter);
+            Haptics.Success();
             float patiencePercentage = currentPatience / maxPatience;
             int earnedTip = Mathf.FloorToInt(patiencePercentage * maxTip);
             int perkBonus = Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("base_price_up"));
@@ -306,6 +341,7 @@ public class CustomerOrder : MonoBehaviour
             int earnedXP = 5 + Mathf.FloorToInt(patiencePercentage * 10f);
 
             EconomyManager.Instance.AddReward(totalCash, earnedXP, transform.position);
+            if (earnedTip > 0 && TipJar.Instance != null) TipJar.Instance.AddTip(earnedTip, transform.position + new Vector3(-0.25f, 0.2f, 0f));
 
             if (desiredRecipe.correctResponseLines.Length > 0)
             {
@@ -330,18 +366,22 @@ public class CustomerOrder : MonoBehaviour
                 typewriter.ShowDialogue(line);            
             }
             AudioManager.Instance.Play("Fail");
+            Haptics.Error();
             StartCoroutine(AngryShake());
         }
 
         yield return new WaitForSeconds(3f);
+        GameObject boughtIceCream = correct ? stack.TakeAway() : null;
         stack.ResetStack();
         DayManager.Instance.CustomerServed();
-        Destroy(gameObject); 
+        WalkAway(boughtIceCream);
     }
 
     private IEnumerator LeaveAngry()
     {
         orderHandled = true;
+        if (DaySummary.Instance != null) DaySummary.Instance.ReportCustomer(false, null);
+        Haptics.Error();
         
         if (Buttons.Instance != null && Buttons.Instance.IsAtPrepStation)
         {
@@ -366,7 +406,15 @@ public class CustomerOrder : MonoBehaviour
 
         yield return new WaitForSeconds(3f);
         DayManager.Instance.CustomerServed(); 
-        Destroy(gameObject);
+        WalkAway(null);
+    }
+
+    // From here on they are only a guest
+    private void WalkAway(GameObject boughtIceCream)
+    {
+        speechBubble.SetActive(false);
+        GuestManager.Instance.SendOff(GetComponent<CustomerWalker>(), boughtIceCream);
+        Destroy(this);
     }
     
     IEnumerator HappyHop()

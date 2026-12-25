@@ -10,6 +10,10 @@ public class CustomerSpawner : MonoBehaviour
     public List<IceCreamIngredient> availableBases;
     public List<IceCreamIngredient> availableFlavors;
     public List<IceCreamIngredient> availableToppings;
+    
+    [Header("Chocolate-Dipped Cones")]
+    public IceCreamIngredient coneDip;
+    [Range(0f, 1f)] public float dippedConeChance = 0.4f;
 
     [Header("Debug & Testing")]
     [Tooltip("Set to 0 for random scoops (1-3). Set to 1, 2, or 3 to force exact scoops for testing.")]
@@ -34,19 +38,25 @@ public class CustomerSpawner : MonoBehaviour
         " Oh, and I also want "
     };
     
+    private static readonly string[] NumberWords = { "no", "one", "two", "three", "four", "five", "six" };
+    
     [Range(0f, 1f)] public float chanceOneScoop = 0.6f;
     [Range(0f, 1f)] public float chanceTwoScoops = 0.3f;
 
     public void SpawnCustomer()
     {
+        // The tutorial decides what its first customers want
+        IceCreamRecipe tutorialRecipe = TutorialManager.Instance != null ? TutorialManager.Instance.GetNextRecipe() : null;
+        
         // 1. Ask the VIP Manager if someone special is visiting today
-        VIPCharacterData readyVIP = VIPManager.Instance != null ? VIPManager.Instance.GetReadyVIP() : null;
+        VIPCharacterData readyVIP = tutorialRecipe == null && VIPManager.Instance != null ? VIPManager.Instance.GetReadyVIP() : null;
         
         // 2. Pick the correct 3D Model
         GameObject prefabToSpawn = readyVIP != null ? readyVIP.vipPrefab : customerPrefab;
         
         GameObject customer = Instantiate(prefabToSpawn, spawnPoint.position, Quaternion.identity);
         customer.transform.Rotate(0f, 90f, 0f);
+        customer.AddComponent<CustomerWalker>();
         CustomerOrder order = customer.GetComponent<CustomerOrder>();
        
         // 3. Inject VIP Data directly into the prefab
@@ -65,7 +75,7 @@ public class CustomerSpawner : MonoBehaviour
         }
         else
         {
-            order.desiredRecipe = GenerateDynamicRecipe();
+            order.desiredRecipe = tutorialRecipe != null ? tutorialRecipe : GenerateDynamicRecipe();
         }
 
         Buttons.Instance.currentCustomer = order;
@@ -74,8 +84,6 @@ public class CustomerSpawner : MonoBehaviour
         {
             Buttons.Instance.UpdateServeUI();
         }
-        
-        AudioManager.Instance.Play("Talking");
     }
     
     private IceCreamRecipe GenerateDynamicRecipe()
@@ -96,6 +104,15 @@ public class CustomerSpawner : MonoBehaviour
         IceCreamIngredient chosenBase = availableBases[Random.Range(0, availableBases.Count)];
         newRecipe.baseCone = chosenBase;
         int totalPrice = chosenBase.price;
+        string baseName = chosenBase.ingredientName;
+        
+        bool isCone = chosenBase.prefab != null && chosenBase.prefab.TryGetComponent(out DraggableBase baseObject) && baseObject.isCone;
+        if (coneDip != null && isCone && UpgradeManager.Instance.GetUpgradeLevel(coneDip.unlockID) >= 1 && Random.value < dippedConeChance)
+        {
+            newRecipe.toppings.Add(coneDip);
+            totalPrice += coneDip.price;
+            baseName = coneDip.ingredientName + " " + baseName;
+        }
         
         Debug.Log(totalPrice);
 
@@ -148,11 +165,20 @@ public class CustomerSpawner : MonoBehaviour
         }
 
         // Add them to the recipe
+        List<string> toppingTexts = new List<string>();
         for (int i = 0; i < toppingCount; i++)
         {
-            newRecipe.toppings.Add(unlockedToppings[i]);
-            totalPrice += unlockedToppings[i].price;
+            IceCreamIngredient topping = unlockedToppings[i];
+            bool isCounted = topping.interactionType == ToppingInteraction.PlaceFree;
+            int amount = isCounted ? Random.Range(topping.minPieces, topping.maxPieces + 1) : 1;
+            
+            for (int n = 0; n < amount; n++) newRecipe.toppings.Add(topping);
+            totalPrice += topping.price * amount;
             Debug.Log(totalPrice);
+            
+            if (!isCounted) toppingTexts.Add($"{topping.dialoguePrefix} {topping.ingredientName}");
+            else if (amount == 1) toppingTexts.Add($"one {topping.singularName}");
+            else toppingTexts.Add($"{NumberWords[Mathf.Min(amount, NumberWords.Length - 1)]} {topping.ingredientName}");
         }
         
         newRecipe.price = totalPrice;
@@ -164,7 +190,7 @@ public class CustomerSpawner : MonoBehaviour
         else if (scoopCount == 3) flavorText = $"{flavorNames[0]}, {flavorNames[1]}, and {flavorNames[2]}";
 
         string dialogue = baseAndFlavorTemplates[Random.Range(0, baseAndFlavorTemplates.Length)];
-        dialogue = string.Format(dialogue, chosenBase.ingredientName, flavorText, "");
+        dialogue = string.Format(dialogue, baseName, flavorText, "");
 
         if (toppingCount > 0)
         {
@@ -173,15 +199,15 @@ public class CustomerSpawner : MonoBehaviour
             
             if (toppingCount == 1)
             {
-                toppingDialogue += $"{newRecipe.toppings[0].dialoguePrefix} {newRecipe.toppings[0].ingredientName}?";
+                toppingDialogue += $"{toppingTexts[0]}?";
             }
             else if (toppingCount == 2)
             {
-                toppingDialogue += $"{newRecipe.toppings[0].dialoguePrefix} {newRecipe.toppings[0].ingredientName} and {newRecipe.toppings[1].dialoguePrefix} {newRecipe.toppings[1].ingredientName}?";
+                toppingDialogue += $"{toppingTexts[0]} and {toppingTexts[1]}?";
             }
             else if (toppingCount >= 3)
             {
-                toppingDialogue += $"{newRecipe.toppings[0].dialoguePrefix} {newRecipe.toppings[0].ingredientName}, {newRecipe.toppings[1].dialoguePrefix} {newRecipe.toppings[1].ingredientName}, and {newRecipe.toppings[2].dialoguePrefix} {newRecipe.toppings[2].ingredientName}?";
+                toppingDialogue += $"{toppingTexts[0]}, {toppingTexts[1]}, and {toppingTexts[2]}?";
             }
             
             dialogue += toppingDialogue;

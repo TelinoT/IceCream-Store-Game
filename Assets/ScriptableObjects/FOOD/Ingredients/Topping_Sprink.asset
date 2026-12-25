@@ -19,4 +19,11 @@ MonoBehaviour:
   stackHeight: 0.05
   price: 1
   unlockID: unlock_sprinkles
+  dialoguePrefix: some
   interactionType: 1
+  singularName: 
+  minPieces: 1
+  maxPieces: 1
+  extraPatience: 0
+  firstTimeHint: Drag the sprinkles over the ice cream.
+  firstTimeUseHint: Tap three times to shake them out.

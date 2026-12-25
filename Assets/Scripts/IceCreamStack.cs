@@ -11,6 +11,9 @@ public class IceCreamStack : MonoBehaviour
     public Transform visualParent;
     public Transform frontCounterAnchor; 
 
+    [Tooltip("Lets the whole ice cream wobble when something lands on it")]
+    public StackWobble wobble;
+
     public static bool hasCone;
     
     private float currentHeight = 0f;
@@ -39,6 +42,8 @@ public class IceCreamStack : MonoBehaviour
     // --- NEW: Teleportation Logic ---
     public void MoveToCounter(bool toFront)
     {
+        Settle();
+        
         if (visualParent != null)
         {
             if (toFront && frontCounterAnchor != null)
@@ -53,6 +58,16 @@ public class IceCreamStack : MonoBehaviour
                 visualParent.rotation = originalBackRot;
             }
         }
+    }
+
+    public void Land(float strength)
+    {
+        if (wobble != null) wobble.Land(strength);
+    }
+
+    public void Settle()
+    {
+        if (wobble != null) wobble.Settle();
     }
 
     public bool HasBase() => addedIngredients.Any(i => i.type == IngredientType.Base);
@@ -79,6 +94,20 @@ public class IceCreamStack : MonoBehaviour
         
         if (Buttons.Instance != null) Buttons.Instance.UpdateServeUI();
     }
+
+    // For things the player picks up again
+    public void RemoveIngredient(GameObject visualObj)
+    {
+        int index = addedObjects.IndexOf(visualObj);
+        if (index < 0) return;
+
+        addedIngredients.RemoveAt(index);
+        addedObjects.RemoveAt(index);
+        
+        if (Buttons.Instance != null) Buttons.Instance.UpdateServeUI();
+    }
+
+    public int CountOf(IceCreamIngredient ingredient) => addedIngredients.Count(i => i == ingredient);
 
     // --- NEW: Helper method for DraggableBase to check the stack ---
     public int GetFlavorCount()
@@ -149,11 +178,13 @@ public class IceCreamStack : MonoBehaviour
         if (Buttons.Instance != null) Buttons.Instance.UpdateServeUI();
     }
 
-    public void RevealSprinkles(float progress)
+    // The sprinkles fall down from the jar at "from"
+    public void RevealSprinkles(float progress, Vector3 from)
     {
+        bool hasSpilled = false;
         for (int i = 0; i < addedObjects.Count; i++)
         {
-            if (addedIngredients[i].type == IngredientType.Base) continue;
+            if (addedIngredients[i].type != IngredientType.Flavor) continue; // Only scoops carry sprinkles
 
             GameObject element = addedObjects[i];
             // Used-up toppings (like the sprinkle jar) destroy themselves but stay in this list
@@ -167,14 +198,45 @@ public class IceCreamStack : MonoBehaviour
                 SprinkleGroup group = firstChild.GetComponent<SprinkleGroup>();
                 if (group != null)
                 {
-                    group.RevealRandom(progress);
+                    group.RevealRandom(progress, from);
+                    if (!hasSpilled) group.SpillStrays(2, from, visualParent);
+                    hasSpilled = true;
                 }
             }
         }
     }
 
+    public const string FoodName = "Food";
+
+    // Hands the finished ice cream over to the customer. The cone or cup stands exactly in the middle of the new
+    // object, everything else is inside of a child, so it can be eaten.
+    public GameObject TakeAway()
+    {
+        Settle();
+        if (addedObjects.Count == 0 || addedObjects[0] == null) return null;
+
+        Transform baseObject = addedObjects[0].transform;
+        Transform treat = new GameObject("BoughtIceCream").transform;
+        treat.SetPositionAndRotation(baseObject.position, visualParent.rotation);
+        Transform food = new GameObject(FoodName).transform;
+        food.SetParent(treat, false);
+        food.localPosition = Vector3.up * 0.1f;
+
+        List<Transform> parts = new List<Transform>();
+        foreach (Transform child in visualParent) parts.Add(child);
+        foreach (Transform part in parts)
+        {
+            if (!part.gameObject.activeSelf) continue; // An empty syrup bottle
+
+            part.SetParent(part == baseObject ? treat : food, true);
+            foreach (Collider col in part.GetComponentsInChildren<Collider>()) col.enabled = false;
+        }
+        return treat.gameObject;
+    }
+
     public void ResetStack()
     {
+        Settle();
         addedIngredients.Clear();
         addedObjects.Clear();
         currentHeight = 0f;

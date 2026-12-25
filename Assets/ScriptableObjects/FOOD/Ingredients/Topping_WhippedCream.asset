@@ -16,8 +16,15 @@ MonoBehaviour:
   type: 2
   prefab: {fileID: 1129279602020733609, guid: bd8ddc35df4829f4babab11663e174b5, type: 3}
   icon: {fileID: 0}
+  paletteUV: {x: 0.13903794, y: 0.095364265}
   stackHeight: -0.02
   price: 2
   unlockID: unlock_whippedcream
   dialoguePrefix: some
   interactionType: 3
+  singularName: 
+  minPieces: 1
+  maxPieces: 1
+  extraPatience: 0
+  firstTimeHint: Drag the can over the ice cream.
+  firstTimeUseHint: Press and hold until the cream is full size.

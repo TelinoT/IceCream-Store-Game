@@ -28,12 +28,10 @@ public class DecorationUIManager : MonoBehaviour
     private Coroutine currentAnim;
     private GameObject customer;
     private bool isAnimating = false;
+    private Coroutine lookRoutine;
 
     private void Start()
     {
-        if (decorationExtraUIManager != null)
-            decorationExtraUIManager.allDecorations = FindObjectsOfType<DecorationObject>(true);
-
         if (shopUIPanel != null)
             originalUIPosition = shopUIPanel.anchoredPosition;
 
@@ -54,6 +52,7 @@ public class DecorationUIManager : MonoBehaviour
         customer = GameObject.Find("Capsule(Clone)");
         if (customer != null) customer.SetActive(false);
         
+        isAnimating = true;
         shopUI.SetActive(true);
         decorationExtraUIManager.Setup();
 
@@ -64,9 +63,57 @@ public class DecorationUIManager : MonoBehaviour
         currentAnim = StartCoroutine(AnimateShopOpen());
     }
 
+    // --- LOOKING AROUND ---
+
+    public void LookAtShop()
+    {
+        StartLook(shopCamera.transform.rotation, shopCamera.fieldOfView);
+    }
+
+    // Turns to a spot and zooms in, so it's in the middle of the part of the screen that isn't covered by the cards
+    public void LookAt(SpotMarker marker)
+    {
+        if (marker == null || marker.zoom <= 0f)
+        {
+            LookAtShop();
+            return;
+        }
+
+        Vector3 angles = Quaternion.LookRotation(marker.position - shopCamera.transform.position).eulerAngles;
+        float uncoveredCenter = 0.72f; // 0 = bottom, 1 = top of the screen
+        float tilt = Mathf.Atan((uncoveredCenter - 0.5f) * 2f * Mathf.Tan(marker.zoom * 0.5f * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
+        StartLook(Quaternion.Euler(angles.x + tilt, angles.y, 0f), marker.zoom);
+    }
+
+    private void StartLook(Quaternion rotation, float fieldOfView)
+    {
+        if (isAnimating) return; // The shop is still opening or closing
+        if (lookRoutine != null) StopCoroutine(lookRoutine);
+        lookRoutine = StartCoroutine(LookRoutine(rotation, fieldOfView));
+    }
+
+    private IEnumerator LookRoutine(Quaternion rotation, float fieldOfView)
+    {
+        Quaternion startRotation = gameplayCamera.transform.rotation;
+        float startFieldOfView = gameplayCamera.fieldOfView;
+
+        float elapsed = 0f;
+        while (elapsed < transitionDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float easeT = 1f - Mathf.Pow(1f - Mathf.Clamp01(elapsed / transitionDuration), 3f);
+            gameplayCamera.transform.rotation = Quaternion.Slerp(startRotation, rotation, easeT);
+            gameplayCamera.fieldOfView = Mathf.Lerp(startFieldOfView, fieldOfView, easeT);
+            yield return null;
+        }
+        lookRoutine = null;
+    }
+
     public void ExitShopMode()
     {
         if (isAnimating) return;
+        if (lookRoutine != null) StopCoroutine(lookRoutine);
+        lookRoutine = null;
         
         if (PersistentUIController.Instance != null) PersistentUIController.Instance.ShowUI();
 
@@ -117,6 +164,10 @@ public class DecorationUIManager : MonoBehaviour
     {
         isAnimating = true;
 
+        Vector3 startPosition = gameplayCamera.transform.position;
+        Quaternion startRotation = gameplayCamera.transform.rotation;
+        float startFieldOfView = gameplayCamera.fieldOfView;
+
         float elapsed = 0f;
         while (elapsed < transitionDuration)
         {
@@ -125,9 +176,9 @@ public class DecorationUIManager : MonoBehaviour
             float easeT = 1f - Mathf.Pow(1f - t, 3f);
 
             // Glide Camera back to Gameplay state (Position, Rotation, and FOV)
-            gameplayCamera.transform.position = Vector3.Lerp(shopCamera.transform.position, originalCamPos, easeT);
-            gameplayCamera.transform.rotation = Quaternion.Lerp(shopCamera.transform.rotation, originalCamRot, easeT);
-            gameplayCamera.fieldOfView = Mathf.Lerp(shopCamera.fieldOfView, originalCamFOV, easeT);
+            gameplayCamera.transform.position = Vector3.Lerp(startPosition, originalCamPos, easeT);
+            gameplayCamera.transform.rotation = Quaternion.Lerp(startRotation, originalCamRot, easeT);
+            gameplayCamera.fieldOfView = Mathf.Lerp(startFieldOfView, originalCamFOV, easeT);
 
             // Slide UI DOWN towards the BOTTOM
             shopUIPanel.anchoredPosition = Vector2.Lerp(originalUIPosition, offScreenBottom, easeT);

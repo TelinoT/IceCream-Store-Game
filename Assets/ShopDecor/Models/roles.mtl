@@ -1,0 +1,57 @@
+newmtl Main
+Kd 0.8 0.8 0.8
+
+newmtl Second
+Kd 0.8 0.8 0.8
+
+newmtl Third
+Kd 0.8 0.8 0.8
+
+newmtl Face
+Kd 0.8 0.8 0.8
+
+newmtl Picture
+Kd 0.8 0.8 0.8
+
+newmtl Shade
+Kd 0.8 0.8 0.8
+
+newmtl Glass
+Kd 0.8 0.8 0.8
+
+newmtl Glow
+Kd 0.8 0.8 0.8
+
+newmtl Glow1
+Kd 0.8 0.8 0.8
+
+newmtl Glow2
+Kd 0.8 0.8 0.8
+
+newmtl Glow3
+Kd 0.8 0.8 0.8
+
+newmtl Rope
+Kd 0.8 0.8 0.8
+
+newmtl Dark
+Kd 0.8 0.8 0.8
+
+newmtl Paper
+Kd 0.8 0.8 0.8
+
+newmtl White
+Kd 0.8 0.8 0.8
+
+newmtl Candy1
+Kd 0.8 0.8 0.8
+
+newmtl Candy2
+Kd 0.8 0.8 0.8
+
+newmtl Candy3
+Kd 0.8 0.8 0.8
+
+newmtl Candy4
+Kd 0.8 0.8 0.8
+

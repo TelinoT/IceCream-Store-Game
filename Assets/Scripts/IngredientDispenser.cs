@@ -97,6 +97,66 @@ public class IngredientDispenser : MonoBehaviour
         }
     }
     
+    // --- NEW IN THE SHOP: falls onto the counter and bounces ---
+    private const float DropHeight = 0.55f;
+    private const float DropTime = 0.32f;
+    private const float SquashTime = 0.45f;
+    
+    private Coroutine dropRoutine;
+    private Vector3 dropPosition;
+    private Vector3 dropScale;
+
+    public void DropIn()
+    {
+        FinishDrop();
+        dropPosition = transform.localPosition;
+        dropScale = transform.localScale;
+        dropRoutine = StartCoroutine(DropRoutine());
+    }
+
+    // Puts it into its place at once
+    public void FinishDrop()
+    {
+        if (dropRoutine == null) return;
+
+        StopCoroutine(dropRoutine);
+        dropRoutine = null;
+        transform.localPosition = dropPosition;
+        transform.localScale = dropScale;
+    }
+
+    private IEnumerator DropRoutine()
+    {
+        // Unscaled, because shopping happens while the game is paused at night
+        Vector3 up = transform.parent != null ? transform.parent.InverseTransformVector(Vector3.up) : Vector3.up;
+        float elapsed = 0f;
+        while (elapsed < DropTime)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / DropTime);
+            transform.localPosition = dropPosition + up * DropHeight * (1f - t * t);
+            transform.localScale = Vector3.Scale(dropScale, new Vector3(0.94f, 1.1f, 0.94f));
+            yield return null;
+        }
+
+        AudioManager.Instance.Play("BaseDrop");
+        Haptics.Medium();
+
+        // Squash, then one small hop while it swings back into shape
+        elapsed = 0f;
+        while (elapsed < SquashTime)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / SquashTime);
+            float squash = Mathf.Cos(t * Mathf.PI * 3f) * 0.3f * Mathf.Pow(1f - t, 2f);
+            float hop = Mathf.Sin(Mathf.Clamp01((t - 0.15f) / 0.5f) * Mathf.PI) * 0.05f;
+            transform.localPosition = dropPosition + up * hop;
+            transform.localScale = Vector3.Scale(dropScale, new Vector3(1f + squash * 0.5f, 1f - squash, 1f + squash * 0.5f));
+            yield return null;
+        }
+        FinishDrop();
+    }
+
     public DraggableBase SpawnIngredient()
     {
         // Safety check to prevent spawning if empty!

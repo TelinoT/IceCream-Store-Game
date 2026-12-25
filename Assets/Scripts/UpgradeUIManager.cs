@@ -259,8 +259,14 @@ public class UpgradeUIManager : MonoBehaviour
                     // Force the previewed item to stay forever now that it's owned
                     if (currentlyPreviewedDispenser != null && currentlyPreviewedDispenser.ingredient.unlockID == upgrade.upgradeID)
                     {
+                        if (popAnim != null) StopCoroutine(popAnim);
+                        currentlyPreviewedDispenser.transform.localScale = savedPreviewScale;
+                        currentlyPreviewedDispenser.transform.localPosition = savedPreviewPosition;
                         currentlyPreviewedDispenser = null; 
                     }
+                    
+                    IngredientDispenser newDispenser = FindDispenser(upgrade);
+                    if (newDispenser != null) newDispenser.DropIn();
                 }
                 else
                 {
@@ -268,6 +274,12 @@ public class UpgradeUIManager : MonoBehaviour
                 }
             });
         }
+    }
+
+    private IngredientDispenser FindDispenser(UpgradeData upgrade)
+    {
+        IngredientDispenser[] allDispensers = FindObjectsOfType<IngredientDispenser>(true);
+        return allDispensers.FirstOrDefault(d => d.ingredient != null && d.ingredient.unlockID == upgrade.upgradeID);
     }
 
     // --- NEW: The Preview System ---
@@ -283,12 +295,11 @@ public class UpgradeUIManager : MonoBehaviour
             currentlyPreviewedDispenser.CheckUnlockState();
         }
 
-        IngredientDispenser[] allDispensers = FindObjectsOfType<IngredientDispenser>(true);
-        IngredientDispenser targetDispenser = allDispensers.FirstOrDefault(d => 
-            d.ingredient != null && d.ingredient.unlockID == upgrade.upgradeID);
+        IngredientDispenser targetDispenser = FindDispenser(upgrade);
 
         if (targetDispenser != null)
         {
+            targetDispenser.FinishDrop();
             currentlyPreviewedDispenser = targetDispenser;
             savedPreviewScale = targetDispenser.transform.localScale;
             savedPreviewPosition = targetDispenser.transform.localPosition; // --- NEW ---

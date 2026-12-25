@@ -104,7 +104,8 @@ public class LevelManager : MonoBehaviour
             // Optional: Play a level-up sound if the level just increased!
             if (currentLevel > 0 && tempLevel > currentLevel && AudioManager.Instance != null)
             {
-                AudioManager.Instance.Play("LevelUp"); // Replace with your sound name
+                AudioManager.Instance.Play("LevelUp");
+                Haptics.Success();
             }
             
             currentLevel = tempLevel;

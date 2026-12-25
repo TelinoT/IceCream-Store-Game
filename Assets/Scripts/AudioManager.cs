@@ -31,6 +31,8 @@ public class AudioManager : MonoBehaviour
 
     private AudioSource sfxSource;
     private AudioSource musicSource;
+    private readonly Dictionary<string, AudioSource> loopSources = new Dictionary<string, AudioSource>();
+    private readonly HashSet<string> activeLoops = new HashSet<string>();
     
     // Fast lookup so we don't loop through the list every time
     private Dictionary<string, Sound> soundDictionary;
@@ -95,6 +97,40 @@ public class AudioManager : MonoBehaviour
         else
         {
             Debug.LogWarning("Sound not found: " + soundName);
+        }
+    }
+    
+    // For sounds that last as long as the player does something. They fade in and out quickly.
+    public void SetLoop(string soundName, bool isOn)
+    {
+        if (!isOn)
+        {
+            activeLoops.Remove(soundName);
+            return;
+        }
+        if (!activeLoops.Add(soundName) || !soundDictionary.TryGetValue(soundName, out Sound s)) return;
+
+        if (!loopSources.TryGetValue(soundName, out AudioSource source))
+        {
+            source = gameObject.AddComponent<AudioSource>();
+            source.loop = true;
+            source.volume = 0f;
+            source.clip = s.clips[0];
+            source.pitch = s.pitch;
+            loopSources.Add(soundName, source);
+        }
+        if (!source.isPlaying) source.Play();
+    }
+
+    void Update()
+    {
+        foreach (KeyValuePair<string, AudioSource> loop in loopSources)
+        {
+            if (!loop.Value.isPlaying) continue;
+            
+            float target = activeLoops.Contains(loop.Key) ? soundDictionary[loop.Key].volume : 0f;
+            loop.Value.volume = Mathf.MoveTowards(loop.Value.volume, target, 6f * Time.unscaledDeltaTime);
+            if (target == 0f && loop.Value.volume == 0f) loop.Value.Stop();
         }
     }
     

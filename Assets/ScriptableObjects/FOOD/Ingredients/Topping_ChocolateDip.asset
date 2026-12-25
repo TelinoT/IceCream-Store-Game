@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9a85ce448ba047f4bb931663c0714ec, type: 3}
+  m_Name: Topping_ChocolateDip
+  m_EditorClassIdentifier: 
+  ingredientName: chocolate-dipped
+  type: 2
+  prefab: {fileID: 0}
+  icon: {fileID: 0}
+  stackHeight: 0.02
+  price: 3
+  unlockID: unlock_chocolatedip
+  dialoguePrefix: 
+  interactionType: 5
+  singularName: 
+  minPieces: 1
+  maxPieces: 1
+  extraPatience: 2
+  firstTimeHint: Hold a cone in the chocolate until it's coated.
+  firstTimeUseHint: All coated! Now put the cone on the mat.

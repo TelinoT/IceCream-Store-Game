@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b760dc1ea6914a94a79c1e8374132d0, type: 3}
+  m_Name: Priya_Data
+  m_EditorClassIdentifier: 
+  characterName: Priya
+  vipPrefab: {fileID: 1978958919777931134, guid: 307d180fc6bdd4d3eb9869a71b38cb10,
+    type: 3}
+  encounters:
+  - introLines:
+    - Hello. I am a completely normal customer who has come to buy a completely normal
+      ice cream.
+    - My name is Priya and I work in, um, accounting. I count things. All day.
+    - Quick question. How long has that scoop been resting? No reason. Just curious.
+    optionA_Text: Are you writing this down?
+    optionB_Text: Everything here is fresh.
+    responseA_Lines:
+    - This? This is a shopping list. It says milk. Anyway, I'd like to see how you
+      do when it's busy. As an accountant.
+    responseB_Lines:
+    - '"Everything here is fresh." Great quote. I mean, great to hear! I''d like
+      to see how you do when it''s busy. As an accountant.'
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: f37e722b5ca0d43ba9251d8f2100bfbb, type: 2}
+    minDayRequired: 10
+  - introLines:
+    - Hi! We have never met. I'm a tourist. I love your, uh, buildings.
+    - Okay, you remember me. The sunglasses usually work.
+    - Tell me something, as one tourist to another. Do you think it matters how an
+      ice cream looks?
+    optionA_Text: Of course. You eat with your eyes first.
+    optionB_Text: Taste comes first. Looks are a bonus.
+    responseA_Lines:
+    - That's what I always wr... what I always say! Show me some pretty toppings,
+      then. I'll be around. Looking at buildings.
+    responseB_Lines:
+    - Bold. I like bold. But show me some pretty toppings anyway. I'll be around.
+      Looking at buildings.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 703ba7b5cd18c462ea60b356980a4327, type: 2}
+    minDayRequired: 15
+  - introLines:
+    - No sunglasses today. I'm tired. I had seven desserts yesterday and I didn't
+      enjoy a single one.
+    - You already know, don't you? I'm a food critic. I write for the newspaper.
+    - Nobody is ever normal around me once they find out. They get nervous and give
+      me extra cherries.
+    optionA_Text: I knew it since the shopping list.
+    optionB_Text: No extra cherries for you, then.
+    responseA_Lines:
+    - The milk gave me away, didn't it? Then you know what I'm here for. Everybody
+      should get the good ice cream, not just the critic. Show me that.
+    responseB_Lines:
+    - Ha! Thank you. That's the nicest thing anyone has said to me all week. Everybody
+      should get the good ice cream, not just the critic. Show me that.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: fb11f24c3386042258157b7d2123d3ec, type: 2}
+    minDayRequired: 21
+  - introLines:
+    - My boss wants a mean review. Mean ones get more readers, apparently.
+    - I wrote one once. About a little noodle place. It was funny and everybody loved
+      it.
+    - They closed two months later. I still walk the long way home so I don't have
+      to see the empty window.
+    optionA_Text: You can be honest without being mean.
+    optionB_Text: Have you ever told them you're sorry?
+    responseA_Lines:
+    - Honest without being mean. I'm writing that one down, and this time it's not
+      a shopping list. Keep making them pretty. I need good news to write about.
+    responseB_Lines:
+    - No. I never did. Maybe it's time I took the short way home. Keep making them
+      pretty. I need good news to write about.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: ab980d46c8045406e8c19c897d595e70, type: 2}
+    minDayRequired: 28
+  - introLines:
+    - I found the noodle people. They have a food truck now. I stood in line for
+      an hour to say sorry.
+    - They gave me extra noodles. I cried into the soup. It was very unprofessional.
+    - So, this is my last visit before I write about you. My notebook is almost full.
+    optionA_Text: No pressure at all, then.
+    optionB_Text: Write whatever is true.
+    responseA_Lines:
+    - None at all! I'm only holding a pen and staring at your hands. After this I
+      need some time to write, so just keep doing what you do.
+    responseB_Lines:
+    - I will. That's a promise. After this I need some time to write, so just keep
+      doing what you do.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: d4185f1245c604ab1836987870dd77ed, type: 2}
+    minDayRequired: 35
+  - introLines:
+    - It's in the paper today. Page four, right next to the crossword. Here, I'll
+      read it to you.
+    - '"I ordered five times and I was as picky as I could be. {review}"'
+    - '"But the best part is the person behind the counter, who remembers you even
+      in sunglasses."'
+    - '"Go there. Bring somebody you like." That''s how it ends. My boss hated it.
+      I''ve never been so proud.'
+    - I'll be back next week. No notebook. Just a completely normal customer.
+    optionA_Text: 
+    optionB_Text: 
+    responseA_Lines: []
+    responseB_Lines: []
+    requiresOrder: 0
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 0}
+    minDayRequired: 42
+  reviewLines:
+  - I never got what I asked for. I kept coming back anyway. Explain that to me.
+  - Once I got exactly what I asked for, and I'm still thinking about it.
+  - Twice I got exactly what I asked for. The other visits were an adventure.
+  - Most of the time I got exactly what I asked for. And when I didn't, I still didn't
+    want to leave.
+  - Only one order went wrong. I'm almost glad, because perfect places make me nervous.
+  - And every single time I got exactly what I asked for. That never happens to me.

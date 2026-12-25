@@ -50,6 +50,7 @@ public class Buttons : MonoBehaviour
         if (MobileInputManager.Instance != null)
         {
             MobileInputManager.Instance.CancelDrag();
+            MobileInputManager.Instance.CancelTool(false);
         }
 
         if (!isRotated)
@@ -96,6 +97,7 @@ public class Buttons : MonoBehaviour
     {
         if (IceCreamStack.Instance.addedIngredients.Count > 0)
         {
+            MobileInputManager.Instance.CancelTool(true);
             IceCreamStack.Instance.ResetStack();
             float restoreAmount = UpgradeManager.Instance.GetCurrentStatValueByID("trash_patience");
             if (restoreAmount > 0 && currentCustomer != null) currentCustomer.RestorePatience(restoreAmount);

@@ -21,3 +21,9 @@ MonoBehaviour:
   unlockID: unlock_caramel
   dialoguePrefix: a drizzle of
   interactionType: 2
+  singularName: 
+  minPieces: 1
+  maxPieces: 1
+  extraPatience: 0
+  firstTimeHint: Drag the syrup over the ice cream.
+  firstTimeUseHint: Draw the caramel on with your finger.

@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b760dc1ea6914a94a79c1e8374132d0, type: 3}
+  m_Name: Nora_Data
+  m_EditorClassIdentifier: 
+  characterName: Nora
+  vipPrefab: {fileID: 1978958919777931134, guid: 83380621031c148229da9a6340d536a8,
+    type: 3}
+  encounters:
+  - introLines:
+    - Oh, it smells wonderful in here. Hi, I'm Nora. I just moved back to town after
+      a very long time.
+    - I'm clearing out my grandmother's old house. Last night an ice cream recipe
+      fell out of one of her cookbooks.
+    - Well, half a recipe. The ink is washed out. All I can read are little clues
+      in her handwriting.
+    optionA_Text: I love a good mystery. Let's solve it!
+    optionB_Text: Can't you just look up a recipe?
+    responseA_Lines:
+    - Really? You have no idea how happy that makes me. She was very strict about
+      ice cream though, so practise getting every detail right.
+    responseB_Lines:
+    - I tried. None of them taste like those summers. And she was very strict about
+      ice cream, so practise getting every detail right.
+    requiresOrder: 1
+    specificOrder: {fileID: 11400000, guid: 8b4d0e416c5334d50a7a39205d6eef0f, type: 2}
+    taskToAssign: {fileID: 11400000, guid: 29632565db13148cea219719a0fd4b6f, type: 2}
+    minDayRequired: 4
+  - introLines:
+    - I went and looked at the shutters again. You can still see the green under
+      all the dust.
+    - I sat in her kitchen for an hour. My grandfather used to have his breakfast
+      there, always in the same chair.
+    - He's in the second clue. I laughed out loud when I read it.
+    optionA_Text: What was he like?
+    optionB_Text: So what does it say?
+    responseA_Lines:
+    - Quiet. Grumpy before breakfast. And he never let her carry the shopping. She
+      only ever trusted people who take their work seriously, so keep it up.
+    responseB_Lines:
+    - Patience! She made me wait for dessert too. She only ever trusted people who
+      take their work seriously, so keep it up.
+    requiresOrder: 1
+    specificOrder: {fileID: 11400000, guid: a8246452141c74839bfa155ec08f938e, type: 2}
+    taskToAssign: {fileID: 11400000, guid: 8445688c48b4143bcbda328e4be3f9f1, type: 2}
+    minDayRequired: 8
+  - introLines:
+    - Somebody wants to buy the house. They called me this morning.
+    - It's good money. And the roof is bad and the garden is a jungle.
+    - But I was out there yesterday and her raspberries are still growing. Nobody
+      has watered them in years.
+    optionA_Text: Sounds like the garden is waiting for you.
+    optionB_Text: Good money is good money. Think it over.
+    responseA_Lines:
+    - Don't say that, I'll start crying in your shop. I told them I need time. Let's
+      finish the recipe first.
+    responseB_Lines:
+    - That's what my head says too. I told them I need time. Let's finish the recipe
+      first.
+    requiresOrder: 1
+    specificOrder: {fileID: 11400000, guid: 44df1a12a837545ad9e436dadfa49910, type: 2}
+    taskToAssign: {fileID: 11400000, guid: 7d7427ab6d0b040c6ba9cdc416f06bc5, type: 2}
+    minDayRequired: 13
+  - introLines:
+    - I found a photo stuck to the back of the card. The three of us on the front
+      steps, all with ice cream on our faces.
+    - I must have been five. I had completely forgotten that day.
+    - There's a clue written under it. One scoop for each of us.
+    optionA_Text: You look happy just talking about it.
+    optionB_Text: Who got which scoop?
+    responseA_Lines:
+    - I am. I came here to empty a house and now I keep putting things back on the
+      shelves. Only one clue left after this.
+    responseB_Lines:
+    - That's for you to find out! I keep putting things back on the shelves, by the
+      way. Only one clue left after this.
+    requiresOrder: 1
+    specificOrder: {fileID: 11400000, guid: d70125588270540189caf8ee89d8a8a7, type: 2}
+    taskToAssign: {fileID: 11400000, guid: 05570e441adf844c7adf1f8ab984130b, type: 2}
+    minDayRequired: 19
+  - introLines:
+    - This is it. The last line on the card. I've been carrying it around for days
+      because I didn't want it to be over.
+    - It's the one she made on the last evening of every summer, before I had to
+      go back to the city.
+    - The buyer wants an answer this week. I told myself I would decide after this
+      ice cream.
+    optionA_Text: Whatever you decide, she'd be proud.
+    optionB_Text: Take your time. I'll make it perfect.
+    responseA_Lines:
+    - Thank you. I think I needed to hear that from somebody. Give me a little time
+      and I'll tell you what I did.
+    responseB_Lines:
+    - I know you will. That's why I came to you. Give me a little time and I'll tell
+      you what I did.
+    requiresOrder: 1
+    specificOrder: {fileID: 11400000, guid: a775ea8ca0c264f9686d668b8287f3e3, type: 2}
+    taskToAssign: {fileID: 11400000, guid: 15e54b0b1c1a84719ae1ee6fd890ae1e, type: 2}
+    minDayRequired: 26
+  - introLines:
+    - I called the buyer. I said no.
+    - I painted the shutters over the weekend. Green, obviously. I have paint in
+      my hair and I don't even care.
+    - I wrote the whole recipe on a new card, every clue solved. Your shop is on
+      it too, right at the bottom.
+    - When the raspberries are ripe I'll bring you a basket. Thank you for giving
+      me my summers back.
+    optionA_Text: 
+    optionB_Text: 
+    responseA_Lines: []
+    responseB_Lines: []
+    requiresOrder: 0
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 0}
+    minDayRequired: 33
+  reviewLines: []

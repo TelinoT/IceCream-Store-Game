@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 896f5039bb6d44370a5d30df024e3c15, type: 3}
+  m_Name: Tutorial_2
+  m_EditorClassIdentifier: 
+  recipeName: Tutorial_2
+  baseCone: {fileID: 11400000, guid: 3a7dcc2f6c91c439f9d58b7007e838d4, type: 2}
+  flavors:
+  - {fileID: 11400000, guid: 0ac8d77aad4a84960bcdce2da8f14895, type: 2}
+  - {fileID: 11400000, guid: aad91707b8976476c9dfdb2c3f6686a3, type: 2}
+  toppings: []
+  price: 4
+  orderLines:
+  - Hi! Can I get a Cone with Fondente and Pistacchio?
+  correctResponseLines:
+  - Yum! Thanks!
+  wrongResponseLines:
+  - Uh... this isn't what I ordered.

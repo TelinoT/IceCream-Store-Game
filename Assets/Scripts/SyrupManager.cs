@@ -10,15 +10,31 @@ public class SyrupManager : MonoBehaviour
     public Camera topDownCamTarget; 
     public GameObject syrupUIPanel; // Assign a UI panel containing your "Done" button
     public float transitionDuration = 0.4f;
+    [Tooltip("How far the camera stays above the highest scoop. Any closer and it would look inside of it.")]
+    public float cameraDistance = 0.45f;
 
     [Header("Syrup Settings")]
     public GameObject syrupTrailPrefab; // A prefab with just a TrailRenderer component on it
     public LayerMask iceCreamLayer;     // The layer your ice cream colliders are on
     public float minDistanceBetweenPoints = 0.05f;
+    [Tooltip("A bigger jump than this (e.g. from one scoop down to the next) starts a new line instead of a bridge through the air.")]
+    public float maxGap = 0.02f;
 
     private bool isSyrupModeActive = false;
-    private LineRenderer currentLine;
+    public bool IsActive => isSyrupModeActive;
+    public bool HasDrawn { get; private set; } = false;
+    private SyrupLine currentLine;
     private Vector3 lastDrawPoint;
+    
+    // Finger positions of the current stroke
+    private const float ScreenStep = 0.004f;    // How densely the ice cream is checked along the stroke (part of the screen height)
+    private const float FingerJitter = 0.005f;  // Smaller finger movements are ignored
+    private Vector2 lastFinger;
+    private Vector2 lastDrawn;
+    private bool isDrawing = false;
+    private Vector3 cameraPosition;
+    private float lastPointTime = -1f;
+    private int pointsUntilTick = 0;
 
     // Camera Memory
     private Vector3 originalCamPos;
@@ -40,8 +56,10 @@ public class SyrupManager : MonoBehaviour
     public void EnterSyrupMode(GameObject bottleObj, IceCreamIngredient ingredient)
     {
         isSyrupModeActive = true;
+        HasDrawn = false;
         heldSyrupBottle = bottleObj;
         currentIngredient = ingredient;
+        IceCreamStack.Instance.Settle();
 
         // --- FIX: Hide the dragged bottle instantly! ---
         if (heldSyrupBottle != null) heldSyrupBottle.SetActive(false);
@@ -70,6 +88,9 @@ public class SyrupManager : MonoBehaviour
         originalCamRot = mainCam.transform.rotation;
         originalCamFOV = mainCam.fieldOfView;
 
+        cameraPosition = topDownCamTarget.transform.position;
+        cameraPosition.y = GetIceCreamTop() + cameraDistance;
+
         float elapsed = 0f;
         while (elapsed < transitionDuration)
         {
@@ -77,14 +98,14 @@ public class SyrupManager : MonoBehaviour
             float t = elapsed / transitionDuration;
             float easeT = 1f - Mathf.Pow(1f - t, 3f);
 
-            mainCam.transform.position = Vector3.Lerp(originalCamPos, topDownCamTarget.transform.position, easeT);
+            mainCam.transform.position = Vector3.Lerp(originalCamPos, cameraPosition, easeT);
             mainCam.transform.rotation = Quaternion.Lerp(originalCamRot, topDownCamTarget.transform.rotation, easeT);
             mainCam.fieldOfView = Mathf.Lerp(originalCamFOV, topDownCamTarget.fieldOfView, easeT);
             yield return null;
         }
 
         // Lock exactly to the target
-        mainCam.transform.position = topDownCamTarget.transform.position;
+        mainCam.transform.position = cameraPosition;
         mainCam.transform.rotation = topDownCamTarget.transform.rotation;
         mainCam.fieldOfView = topDownCamTarget.fieldOfView;
 
@@ -96,67 +117,116 @@ public class SyrupManager : MonoBehaviour
 
     void Update()
     {
+        // The sound stops as soon as the finger rests or leaves the ice cream
+        AudioManager.Instance.SetLoop("Caramel", Time.time - lastPointTime < 0.1f);
+        
         if (!isSyrupModeActive || !syrupUIPanel.activeSelf) return;
 
-        if (Input.GetMouseButtonDown(0)) StartDrawing();
-        else if (Input.GetMouseButton(0)) ContinueDrawing();
+        if (Input.GetMouseButtonDown(0)) StartDrawing(Input.mousePosition);
+        else if (Input.GetMouseButton(0)) DrawTo(Input.mousePosition);
         else if (Input.GetMouseButtonUp(0)) StopDrawing();
     }
 
-    private void StartDrawing()
+    private float GetIceCreamTop()
     {
-        Ray ray = mainCam.ScreenPointToRay(Input.mousePosition);
-        if (Physics.Raycast(ray, out RaycastHit hit, 100f, iceCreamLayer))
+        float top = IceCreamStack.Instance.visualParent.position.y;
+        foreach (Collider part in IceCreamStack.Instance.visualParent.GetComponentsInChildren<Collider>())
         {
-            GameObject trailObj = Instantiate(syrupTrailPrefab, IceCreamStack.Instance.visualParent);
-            trailObj.transform.localPosition = Vector3.zero;
-            trailObj.transform.localRotation = Quaternion.identity;
-            
-            currentLine = trailObj.GetComponent<LineRenderer>();
-            currentLine.positionCount = 1;
-            
-            Vector3 drawPos = hit.point + (hit.normal * surfaceOffset);
-            
-            Vector3 localHit = currentLine.transform.InverseTransformPoint(drawPos);
-            currentLine.SetPosition(0, localHit);
-            
-            // Save the original hit point for distance calculations
-            lastDrawPoint = hit.point; 
+            top = Mathf.Max(top, part.bounds.max.y);
         }
+        return top;
     }
 
-    private void ContinueDrawing()
+    private void StartDrawing(Vector2 finger)
     {
-        if (currentLine == null) return;
+        isDrawing = true;
+        currentLine = null;
+        lastFinger = finger;
+        lastDrawn = finger;
+        AddPoint(finger);
+    }
 
-        Ray ray = mainCam.ScreenPointToRay(Input.mousePosition);
-        if (Physics.Raycast(ray, out RaycastHit hit, 100f, iceCreamLayer))
-        {
-            if (Vector3.Distance(hit.point, lastDrawPoint) > minDistanceBetweenPoints)
-            {
-                currentLine.positionCount++;
-                
-                // --- FIX: Push the point outward along the surface normal ---
-                Vector3 drawPos = hit.point + (hit.normal * surfaceOffset);
-                
-                Vector3 localHit = currentLine.transform.InverseTransformPoint(drawPos);
-                currentLine.SetPosition(currentLine.positionCount - 1, localHit);
-                
-                lastDrawPoint = hit.point;
-            }
-        }
+    // The finger's position only arrives once per frame, so a fast stroke is just a few points far apart.
+    // This draws a round curve through them and follows the ice cream's surface all the way.
+    private void DrawTo(Vector2 finger)
+    {
+        if (!isDrawing || (finger - lastFinger).magnitude < Screen.height * FingerJitter) return;
+
+        Vector2 middle = (lastFinger + finger) * 0.5f;
+        DrawCurve(lastDrawn, lastFinger, middle);
+        lastDrawn = middle;
+        lastFinger = finger;
     }
 
     private void StopDrawing()
     {
+        if (!isDrawing) return;
+
+        DrawCurve(lastDrawn, lastFinger, lastFinger);
+        isDrawing = false;
         currentLine = null;
+    }
+
+    private void DrawCurve(Vector2 from, Vector2 bend, Vector2 to)
+    {
+        float length = (bend - from).magnitude + (to - bend).magnitude;
+        int steps = Mathf.CeilToInt(length / (Screen.height * ScreenStep));
+        for (int i = 1; i <= steps; i++)
+        {
+            float t = i / (float)steps;
+            AddPoint(Vector2.Lerp(Vector2.Lerp(from, bend, t), Vector2.Lerp(bend, to, t), t));
+        }
+    }
+
+    private void AddPoint(Vector2 screenPoint)
+    {
+        Ray ray = mainCam.ScreenPointToRay(screenPoint);
+        if (!Physics.Raycast(ray, out RaycastHit hit, 100f, iceCreamLayer))
+        {
+            currentLine = null; // Next to the ice cream, the line goes on as soon as the finger is back on it
+            return;
+        }
+
+        float distance = Vector3.Distance(hit.point, lastDrawPoint);
+        if (currentLine == null || distance > maxGap)
+        {
+            GameObject trailObj = Instantiate(syrupTrailPrefab, IceCreamStack.Instance.visualParent);
+            trailObj.transform.localPosition = Vector3.zero;
+            trailObj.transform.localRotation = Quaternion.identity;
+            currentLine = trailObj.GetComponent<SyrupLine>();
+            HasDrawn = true;
+
+            // Two points at the start, so a single tap leaves a drop
+            AppendPoint(hit.point - mainCam.transform.up * 0.0005f, hit.normal);
+        }
+        else if (distance < minDistanceBetweenPoints) return;
+
+        AppendPoint(hit.point, hit.normal);
+        lastDrawPoint = hit.point;
+    }
+
+    private void AppendPoint(Vector3 surfacePoint, Vector3 normal)
+    {
+        // Push the point outward along the surface, so the line lies on top of the ice cream
+        Vector3 drawPos = surfacePoint + normal * surfaceOffset;
+        currentLine.AddPoint(drawPos, normal);
+        
+        lastPointTime = Time.time;
+        if (--pointsUntilTick <= 0)
+        {
+            Haptics.Tick();
+            pointsUntilTick = 12;
+        }
     }
 
     // --- CALL THIS FROM YOUR UI "DONE" BUTTON ---
     public void FinishSyrupPhase()
     {
+        StopDrawing();
         syrupUIPanel.SetActive(false);
         isSyrupModeActive = false;
+        lastPointTime = -1f;
+        Haptics.Light();
 
         // Log the syrup in the recipe checker
         IceCreamStack.Instance.AddIngredient(currentIngredient, heldSyrupBottle);
@@ -201,7 +271,7 @@ public class SyrupManager : MonoBehaviour
             Buttons.Instance.currentCustomer.isTimerPaused = false;
             
             // Slide the patience UI back in!
-            if (PatienceUIManager.Instance != null)
+            if (PatienceUIManager.Instance != null && Buttons.Instance.currentCustomer.IsTimerActive)
             {
                 PatienceUIManager.Instance.ShowSlider(Buttons.Instance.currentCustomer.maxPatience);
             }

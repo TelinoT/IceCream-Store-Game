@@ -16,7 +16,15 @@ MonoBehaviour:
   type: 1
   prefab: {fileID: 6115162088215403876, guid: 2c952e4c5f9524f8eb394dbc63c76829, type: 3}
   icon: {fileID: 0}
+  paletteUV: {x: 0.12490785, y: 0.32488942}
   stackHeight: 0.05
   price: 4
   unlockID: unlock_flavor_stracciatella
+  dialoguePrefix: some
   interactionType: 0
+  singularName: 
+  minPieces: 1
+  maxPieces: 1
+  extraPatience: 0
+  firstTimeHint: 
+  firstTimeUseHint: 

@@ -16,5 +16,15 @@ MonoBehaviour:
   type: 1
   prefab: {fileID: 3536339401424927249, guid: 07f342f44b1fff648a40238f46ff80a2, type: 3}
   icon: {fileID: 0}
+  paletteUV: {x: 0.27871644, y: 0.28778005}
   stackHeight: 0.05
   price: 2
+  unlockID: 
+  dialoguePrefix: some
+  interactionType: 0
+  singularName: 
+  minPieces: 1
+  maxPieces: 1
+  extraPatience: 0
+  firstTimeHint: 
+  firstTimeUseHint: 
