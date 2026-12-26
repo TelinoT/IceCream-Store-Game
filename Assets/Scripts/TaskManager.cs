@@ -264,7 +264,7 @@ public class TaskManager : MonoBehaviour
         if (task.isCompleted && !task.isRewardClaimed)
         {
             task.isRewardClaimed = true;
-            EconomyManager.Instance.AddReward(task.data.coinReward, task.data.xpReward, Vector3.zero, false); // No customer here, so no compliment popup
+            EconomyManager.Instance.AddReward(task.data.coinReward, task.data.xpReward);
             
             if (AudioManager.Instance != null) AudioManager.Instance.Play("BuyButton"); 
             

@@ -191,7 +191,7 @@ public class DaySummary : MonoBehaviour
         GameObject piece = new GameObject("Confetti", typeof(RectTransform), typeof(Image));
         RectTransform rect = piece.GetComponent<RectTransform>();
         rect.SetParent(confettiArea, false);
-        rect.sizeDelta = new Vector2(Random.Range(14f, 24f), Random.Range(22f, 36f));
+        rect.sizeDelta = new Vector2(Random.Range(11f, 17f), Random.Range(17f, 27f));
 
         Image image = piece.GetComponent<Image>();
         image.sprite = confettiSprite;
@@ -200,7 +200,7 @@ public class DaySummary : MonoBehaviour
 
         Rect area = confettiArea.rect;
         Vector2 position = new Vector2(Random.Range(area.xMin, area.xMax), area.yMax + 40f);
-        float speed = Random.Range(380f, 620f);
+        float speed = Random.Range(210f, 340f);
         float sway = Random.Range(30f, 80f);
         float phase = Random.Range(0f, 6f);
         float flip = Random.Range(4f, 9f);

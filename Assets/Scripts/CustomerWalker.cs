@@ -10,6 +10,9 @@ public class CustomerWalker : MonoBehaviour
     private const float Acceleration = 6f;
     private const float WalkAnimationSpeed = 1.2f; // Meters per second at which the feet don't slide
     private const float ArmLength = 0.5f; // The arm positions below are meant for this length
+    // The walk animation hangs its head, pulls the shoulders back and swings the arms only backwards, this corrects it
+    private const float WalkSpineLift = 6f, WalkHeadLift = 8f, WalkArmSwing = 14f;
+    private const float WalkShoulders = 0.095f; // How far they come forward
     private const float SeatedHipHeight = 0.255f; // How far the hips are above the seat
 
     public bool IsWalking { get; private set; }
@@ -22,6 +25,7 @@ public class CustomerWalker : MonoBehaviour
     private float pace;           // Nobody walks at exactly the same speed
     private float currentSpeed = 0f;
     private int steps = 0;
+    private float walking = 0f;  // 0 = standing, 1 = walking
     private float sitting = 0f;  // 0 = standing, 1 = sitting
     private float holding = 0f;  // 0 = arm down, 1 = holds an ice cream
     private float licking = 0f;  // 0 = looking around, 1 = head at the ice cream
@@ -292,8 +296,8 @@ public class CustomerWalker : MonoBehaviour
     {
         treat = iceCream.transform;
         treatFood = treat.Find(IceCreamStack.FoodName);
-        DraggableBase coneOrCup = iceCream.GetComponentInChildren<DraggableBase>();
-        isCone = coneOrCup != null && coneOrCup.isCone;
+        isCone = false;
+        foreach (DraggableBase part in iceCream.GetComponentsInChildren<DraggableBase>()) isCone |= part.isCone;
     }
 
     private IEnumerator Eat(float duration)
@@ -342,6 +346,7 @@ public class CustomerWalker : MonoBehaviour
         disagreeing = Mathf.MoveTowards(disagreeing, isDisagreeing ? 1f : 0f, dt * 4f);
         impatient = Mathf.MoveTowards(impatient, IsImpatient ? 1f : 0f, dt * 1.5f);
         lookingAt = Mathf.MoveTowards(lookingAt, lookTarget != null ? 1f : 0f, dt * 4f);
+        walking = Mathf.MoveTowards(walking, IsWalking ? 1f : 0f, dt * 4.5f);
         cheerTime += dt;
 
         TakeSteps();
@@ -405,7 +410,13 @@ public class CustomerWalker : MonoBehaviour
         {
             // Leans over to the ice cream, and sways a bit when happy
             spine.rotation = Quaternion.AngleAxis(Mathf.Sin(cheerTime * 14f) * 4f * happy, model.forward)
-                             * Quaternion.AngleAxis(12f * reach + 5f * licking - 3f * happy, model.right) * spine.rotation;
+                             * Quaternion.AngleAxis(12f * reach + 5f * licking - 3f * happy - WalkSpineLift * walking, model.right) * spine.rotation;
+        }
+
+        if (walking > 0f)
+        {
+            RelaxShoulder(model, HumanBodyBones.LeftShoulder, HumanBodyBones.LeftUpperArm);
+            RelaxShoulder(model, HumanBodyBones.RightShoulder, HumanBodyBones.RightUpperArm);
         }
 
         Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
@@ -415,7 +426,7 @@ public class CustomerWalker : MonoBehaviour
         float look = Mathf.Sin((Time.unscaledTime + GetInstanceID() % 10) * 0.9f) * 14f * sitting * (1f - licking);
         look += Mathf.Sin(Time.unscaledTime * 9f) * 17f * Mathf.SmoothStep(0f, 1f, disagreeing);
         look += Mathf.Sin(Time.unscaledTime * 1.3f) * 16f * impatient * (1f - licking);
-        float lower = licking * 12f + nod * 12f + disagreeing * 7f + reach * 5f - happy * 9f;
+        float lower = licking * 12f + nod * 12f + disagreeing * 7f + reach * 5f - happy * 9f - WalkHeadLift * walking;
         head.rotation = Quaternion.AngleAxis(look, Vector3.up) * Quaternion.AngleAxis(lower, model.right) * head.rotation;
 
         if (lookingAt <= 0f || lookTarget == null) return;
@@ -423,6 +434,17 @@ public class CustomerWalker : MonoBehaviour
         Quaternion turn = Quaternion.FromToRotation(model.forward, toTarget);
         turn = Quaternion.RotateTowards(Quaternion.identity, turn, 16f);
         head.rotation = Quaternion.Slerp(Quaternion.identity, turn, Mathf.SmoothStep(0f, 1f, lookingAt) * (1f - licking)) * head.rotation;
+    }
+
+    private void RelaxShoulder(Transform model, HumanBodyBones shoulderBone, HumanBodyBones armBone)
+    {
+        Transform shoulder = animator.GetBoneTransform(shoulderBone), arm = animator.GetBoneTransform(armBone);
+        if (shoulder == null || arm == null) return;
+
+        Vector3 toArm = arm.position - shoulder.position;
+        Vector3 relaxed = toArm + model.forward * (WalkShoulders * model.lossyScale.y * walking);
+        shoulder.rotation = Quaternion.FromToRotation(toArm, relaxed) * shoulder.rotation;
+        arm.rotation = Quaternion.AngleAxis(-WalkArmSwing * walking, model.right) * arm.rotation;
     }
 
     // 1 = the hand is at the ice cream on the counter
@@ -527,7 +549,23 @@ public class CustomerWalker : MonoBehaviour
 
         Quaternion turn = Quaternion.LookRotation(fingersTowards, thumbTowards)
                           * Quaternion.Inverse(Quaternion.LookRotation(fingers.position - hand.position, thumb.position - hand.position));
-        hand.rotation = Quaternion.Slerp(Quaternion.identity, turn, weight) * hand.rotation;
+        RotateHand(hand, Quaternion.Slerp(Quaternion.identity, turn, weight) * hand.rotation);
+    }
+
+    // A wrist can't twist: the forearm turns along with the hand, and the upper arm a little too
+    private static void RotateHand(Transform hand, Quaternion goal)
+    {
+        Transform lower = hand.parent, upper = lower.parent;
+        Vector3 forearm = (hand.position - lower.position).normalized;
+        Quaternion turn = goal * Quaternion.Inverse(hand.rotation);
+        float twist = 2f * Mathf.Atan2(Vector3.Dot(new Vector3(turn.x, turn.y, turn.z), forearm), turn.w) * Mathf.Rad2Deg;
+        twist = Mathf.DeltaAngle(0f, twist);
+
+        Vector3 elbow = lower.position;
+        Quaternion lowerRotation = lower.rotation;
+        upper.rotation = Quaternion.AngleAxis(twist * 0.2f, (elbow - upper.position).normalized) * upper.rotation;
+        lower.rotation = Quaternion.AngleAxis(twist * 0.85f, forearm) * lowerRotation;
+        hand.rotation = goal;
     }
 
     // Straightens the fingers
@@ -539,10 +577,10 @@ public class CustomerWalker : MonoBehaviour
         if (fingers == null || tips == null) return;
 
         Vector3 straight = fingers.position - hand.position;
-        fingers.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(tips.position - fingers.position, straight), weight * 0.85f) * fingers.rotation;
+        fingers.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(tips.position - fingers.position, straight), weight) * fingers.rotation;
         if (tips.childCount == 0) return;
         Quaternion open = Quaternion.FromToRotation(tips.GetChild(0).position - tips.position, tips.position - fingers.position);
-        tips.rotation = Quaternion.Slerp(Quaternion.identity, open, weight * 0.8f) * tips.rotation;
+        tips.rotation = Quaternion.Slerp(Quaternion.identity, open, weight) * tips.rotation;
     }
 
     private void CarryTreat(Transform model)
@@ -554,12 +592,12 @@ public class CustomerWalker : MonoBehaviour
 
         // A cone stands in the closed fist with the thumb on top, a cup rests on the open palm
         Vector3 along = (fingers.position - hand.position).normalized;
-        Vector3 thumbSide = Vector3.ProjectOnPlane(thumb.position - hand.position, along).normalized;
+        Vector3 thumbSide = Vector3.ProjectOnPlane(hand.forward, along).normalized; // The thumb bone itself sits lower on some models
         Vector3 forearm = hand.position - animator.GetBoneTransform(HumanBodyBones.RightLowerArm).position;
         forearm.y = 0f;
         Vector3 thumbTarget = isCone ? Vector3.up : Vector3.Cross(Vector3.up, forearm);
         Quaternion turn = Quaternion.LookRotation(forearm, thumbTarget) * Quaternion.Inverse(Quaternion.LookRotation(along, thumbSide));
-        hand.rotation = Quaternion.Slerp(Quaternion.identity, turn, holding) * hand.rotation;
+        RotateHand(hand, Quaternion.Slerp(Quaternion.identity, turn, holding) * hand.rotation);
 
         along = (fingers.position - hand.position).normalized;
         Vector3 palm = Vector3.Cross(along, thumbTarget).normalized; // Where the palm looks
@@ -568,8 +606,9 @@ public class CustomerWalker : MonoBehaviour
             : Vector3.Lerp(hand.position, fingers.position, 0.85f) + palm * 0.03f;
 
         Vector3 axis = Vector3.Cross(along, palm);
-        Curl(fingers, axis, isCone ? 55f : 0f);
-        Curl(animator.GetBoneTransform(HumanBodyBones.RightLittleIntermediate), axis, isCone ? 70f : 6f);
+        OpenHand(false, holding); // The animations already curl the fingers, each one differently
+        Curl(fingers, axis, isCone ? 62f : 24f);
+        Curl(animator.GetBoneTransform(HumanBodyBones.RightLittleIntermediate), axis, isCone ? 62f : 30f);
         if (isCone) Curl(thumb, axis, 25f);
 
         treat.position = Vector3.Lerp(grabStart, bottom, grab) + Vector3.up * Mathf.Sin(grab * Mathf.PI) * 0.06f;

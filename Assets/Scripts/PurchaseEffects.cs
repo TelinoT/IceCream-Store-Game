@@ -2,25 +2,23 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
 
-// Coins and stars burst out of the buy button while the bought card bounces
+// A few sprinkles hop out of the buy button while the bought card gives a small nod
 public class PurchaseEffects : MonoBehaviour
 {
     public static PurchaseEffects Instance;
 
-    [Header("Sprites")]
-    public Sprite coinSprite;
-    public Sprite starSprite;
-
-    [Header("Burst Settings")]
-    public int pieceCount = 16;
-    public float pieceSize = 55f;
-    public float burstSpeed = 750f;
-    public float gravity = 1900f;
-    public float lifetime = 0.9f;
+    [Header("Sprinkles")]
+    public Sprite sprinkle;
+    public Color[] colors;
+    public int pieceCount = 12;
+    public Vector2 pieceSize = new Vector2(9f, 26f);
+    public float burstSpeed = 520f;
+    public float gravity = 1500f;
+    public float lifetime = 0.8f;
 
     [Header("Card Bounce")]
-    public float bounceScale = 1.12f;
-    public float bounceDuration = 0.35f;
+    public float bounceScale = 1.04f;
+    public float bounceDuration = 0.3f;
 
     void Awake()
     {
@@ -33,30 +31,31 @@ public class PurchaseEffects : MonoBehaviour
 
         for (int i = 0; i < pieceCount; i++)
         {
-            Sprite sprite = i % 3 == 0 ? starSprite : coinSprite;
-            if (sprite != null) StartCoroutine(FlyPiece(sprite, button.position, canvas));
+            StartCoroutine(FlyPiece(colors[i % colors.Length], button.position, canvas));
         }
 
         StartCoroutine(BounceCard(card));
     }
 
-    private IEnumerator FlyPiece(Sprite sprite, Vector3 startPos, Canvas canvas)
+    private IEnumerator FlyPiece(Color pieceColor, Vector3 startPos, Canvas canvas)
     {
         GameObject piece = new GameObject("PurchasePiece", typeof(RectTransform), typeof(Image));
         RectTransform rect = piece.GetComponent<RectTransform>();
         rect.SetParent(canvas.transform, false);
         rect.position = startPos;
-        rect.sizeDelta = Vector2.one * pieceSize * Random.Range(0.6f, 1.1f);
+        rect.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+        rect.sizeDelta = pieceSize * Random.Range(0.75f, 1.1f);
 
         Image image = piece.GetComponent<Image>();
-        image.sprite = sprite;
-        image.preserveAspect = true;
+        image.sprite = sprinkle;
+        image.type = Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier = 48f / (pieceSize.x * 0.5f);
+        image.color = pieceColor;
         image.raycastTarget = false;
-        if (sprite == starSprite) image.color = new Color(1f, 0.82f, 0.3f);
 
         float angle = Random.Range(25f, 155f) * Mathf.Deg2Rad;
         Vector2 velocity = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * burstSpeed * Random.Range(0.6f, 1.1f);
-        float spin = Random.Range(-360f, 360f);
+        float spin = Random.Range(-200f, 200f);
 
         float elapsed = 0f;
         while (elapsed < lifetime)

@@ -309,7 +309,7 @@ public class CustomerOrder : MonoBehaviour
         
         if (!currentEncounter.requiresOrder)
         {
-            EconomyManager.Instance.AddReward(0, 15, transform.position);
+            EconomyManager.Instance.AddReward(0, 15);
             AudioManager.Instance.Play("Success");
             StartCoroutine(HappyHop());
             StartCoroutine(LeaveWithoutOrder());
@@ -468,7 +468,7 @@ public class CustomerOrder : MonoBehaviour
             float fastLearner = 1f + UpgradeManager.Instance.GetCurrentStatValueByID("fast_learner") / 100f;
             int earnedXP = Mathf.RoundToInt((5 + Mathf.FloorToInt(patiencePercentage * 10f)) * fastLearner);
 
-            EconomyManager.Instance.AddReward(totalCash, earnedXP, transform.position + new Vector3(-0.55f, -0.85f, -0.7f)); // Over the counter, where nothing covers it
+            EconomyManager.Instance.AddReward(totalCash, earnedXP);
             MoneyDisplay.Instance.Receive(totalCash, transform.position + Vector3.up * 0.2f);
             if (earnedTip > 0 && TipJar.Instance != null) TipJar.Instance.AddTip(earnedTip, transform.position + new Vector3(-0.25f, 0.2f, 0f));
 

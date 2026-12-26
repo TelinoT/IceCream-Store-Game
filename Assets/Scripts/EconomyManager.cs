@@ -15,11 +15,7 @@ public class EconomyManager : MonoBehaviour
     
     [Header("Juice Settings")]
     public GameObject floatingTextPrefab; // Drag your FloatingHeartPrefab here!
-    public string[] successEmojis = new string[] { "Hello" }; // Default emojis
     
-    [Header("Position Randomness")]
-    public float radius = 0.6f; // How wide they can spread out
-    public float baseHeight = 2.0f; // How high above the customer they start
 
     void Awake()
     {
@@ -95,7 +91,7 @@ public class EconomyManager : MonoBehaviour
         if (coinText != null) coinText.text = Money.Text(displayedCoins);
     }
 
-    public void AddReward(int coinAmount, int xpAmount, Vector3 popupPosition, bool showPopup = true)
+    public void AddReward(int coinAmount, int xpAmount)
     {
         coins = PlayerPrefs.GetInt("Coins", 0) ;
         
@@ -110,32 +106,6 @@ public class EconomyManager : MonoBehaviour
 
         //Debug.Log($"💰 +{coinAmount} coins | ⭐ +{xpAmount} XP");
         UpdateCoinText();
-        
-        if (showPopup && floatingTextPrefab != null)
-        {
-            Vector3 randomOffset = Random.insideUnitSphere * radius;
-            
-            randomOffset.y += baseHeight;
-            
-            // Spawn slightly above the customer's head (Vector3.up * 2.0f)
-            Vector3 spawnPos = popupPosition + randomOffset;
-            GameObject popup = Instantiate(floatingTextPrefab, spawnPos, Quaternion.identity);
-            
-            // Pick a random emoji from the list
-            string randomEmoji = "❤️"; 
-            if (successEmojis.Length > 0)
-            {
-                randomEmoji = successEmojis[Random.Range(0, successEmojis.Length)];
-            }
-
-            // Set the text on the prefab
-            // We use a pinkish color (1, 0.4, 0.7) for a cute look
-            var floatingScript = popup.GetComponent<FloatingText>();
-            if (floatingScript != null)
-            {
-                floatingScript.SetText(randomEmoji, new Color(1f, 0.75f, 0.2f));
-            }
-        }
     }
     
     // A small number that pops up where the money lands
@@ -143,7 +113,7 @@ public class EconomyManager : MonoBehaviour
     {
         FloatingText popup = Instantiate(floatingTextPrefab, position, Quaternion.identity).GetComponent<FloatingText>();
         popup.MakeSmall(0.8f, 0.14f, 1.5f);
-        popup.SetText("+" + Money.Text(dollars), new Color(1f, 0.75f, 0.2f));
+        popup.SetText("+" + Money.Text(dollars));
     }
     
     public bool TrySpendCoins(int price)

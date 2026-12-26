@@ -17,11 +17,14 @@ public class GuestManager : MonoBehaviour
 
     [Header("Seats (blue arrow = towards the table)")]
     public Transform[] seats;
-    [Range(0f, 1f)] public float sitChance = 0.8f;
+    [Tooltip("Everybody else takes the ice cream along")]
+    [Range(0f, 1f)] public float sitChance = 0.5f;
     public float minEatingTime = 22f;
     public float maxEatingTime = 38f;
 
     private readonly Dictionary<Transform, CustomerWalker> seatedGuests = new Dictionary<Transform, CustomerWalker>();
+    private bool lastSat;
+    private int sameInARow;
     private readonly List<CustomerWalker> walkers = new List<CustomerWalker>();
     public IReadOnlyList<CustomerWalker> Walkers => walkers;
 
@@ -44,9 +47,19 @@ public class GuestManager : MonoBehaviour
     // "treat" is the ice cream they bought, or null if they leave without one
     public void SendOff(CustomerWalker walker, GameObject treat)
     {
-        Transform seat = treat != null && Random.value < sitChance ? FindFreeSeat() : null;
+        Transform seat = treat != null && WantsToSit() ? FindFreeSeat() : null;
         if (seat != null) seatedGuests[seat] = walker;
         walker.Leave(treat, seat, Random.Range(minEatingTime, maxEatingTime));
+    }
+
+    // Never more than two in a row do the same, so it always looks mixed
+    private bool WantsToSit()
+    {
+        bool sits = Random.value < sitChance;
+        if (sits == lastSat && sameInARow >= 2) sits = !sits;
+        sameInARow = sits == lastSat ? sameInARow + 1 : 1;
+        lastSat = sits;
+        return sits;
     }
 
     // Two people who belong together sit down at the same table and leave at the same time

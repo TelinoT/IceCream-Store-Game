@@ -46,17 +46,17 @@ MonoBehaviour:
   m_GlyphTable:
   - m_Index: 0
     m_Metrics:
-      m_Width: 128
-      m_Height: 128
-      m_HorizontalBearingX: 6
-      m_HorizontalBearingY: 113
-      m_HorizontalAdvance: 140
+      m_Width: 256
+      m_Height: 256
+      m_HorizontalBearingX: 4
+      m_HorizontalBearingY: 228
+      m_HorizontalAdvance: 268
     m_GlyphRect:
       m_X: 0
       m_Y: 0
-      m_Width: 128
-      m_Height: 128
-    m_Scale: 1
+      m_Width: 256
+      m_Height: 256
+    m_Scale: 0.89599997
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
     sprite: {fileID: 21300000, guid: 4894551ef3ef748a8a2b8d8fe57d477a, type: 3}

@@ -1,37 +1,33 @@
 using UnityEngine;
 using TMPro;
 
+// A little price tag that rises where the money lands
 public class FloatingText : MonoBehaviour
 {
     [Header("Animation Settings")]
-    public float lifetime = 1.2f;       
-    public float floatDistance = 1.5f;  
+    public float lifetime = 1.2f;
+    public float floatDistance = 1.5f;
+
+    [Header("Tag")]
+    public CanvasGroup group;
+    public RectTransform paper;
+    public float padding = 0.5f;
 
     private TextMeshProUGUI tmp;
-    private Color initialColor;
     private float timer;
     private Vector3 startPos;
-    
-    // NEW: We remember YOUR specific scale (e.g. 0.01, 0.01, 0.01)
-    private Vector3 initialScale; 
+    private Vector3 initialScale;
 
     void Awake()
     {
         tmp = GetComponentInChildren<TextMeshProUGUI>();
-        
-        // 1. Capture the scale you set in the Inspector BEFORE we hide it
-        initialScale = transform.localScale; 
-        
-        // 2. Hide it instantly so we can pop it in
-        transform.localScale = Vector3.zero; 
+        initialScale = transform.localScale;
+        group.alpha = 0f; // Not a scale of zero, that would blur the letters
     }
 
     void Start()
     {
         startPos = transform.position;
-        if (tmp != null) initialColor = tmp.color;
-        
-        // Face camera immediately
         transform.rotation = Camera.main.transform.rotation;
     }
 
@@ -46,38 +42,13 @@ public class FloatingText : MonoBehaviour
             return;
         }
 
-        // --- 1. MOVEMENT ---
-        float height = Mathf.Sin(progress * Mathf.PI * 0.5f) * floatDistance;
-        transform.position = startPos + Vector3.up * height;
+        // Rises quickly and settles, without any wobble
+        float rise = 1f - Mathf.Pow(1f - progress, 3f);
+        transform.position = startPos + Vector3.up * (rise * floatDistance);
 
-        // --- 2. SCALE (Elastic Pop based on INITIAL SCALE) ---
-        if (progress < 0.2f)
-        {
-            // Pop UP to 150% of YOUR size
-            float scaleProgress = progress / 0.2f;
-            transform.localScale = Vector3.Lerp(Vector3.zero, initialScale * 1.5f, scaleProgress);
-        }
-        else if (progress < 0.4f)
-        {
-            // Shrink back to YOUR size
-            float scaleProgress = (progress - 0.2f) / 0.2f;
-            transform.localScale = Vector3.Lerp(initialScale * 1.5f, initialScale, scaleProgress);
-        }
-        else
-        {
-            // Stay at YOUR size
-            transform.localScale = initialScale;
-        }
-
-        // --- 3. FADE OUT ---
-        if (progress > 0.6f)
-        {
-            float fadeProgress = (progress - 0.6f) / 0.4f;
-            if (tmp != null)
-            {
-                tmp.color = new Color(initialColor.r, initialColor.g, initialColor.b, 1f - fadeProgress);
-            }
-        }
+        float appear = 1f - Mathf.Pow(1f - Mathf.Clamp01(timer / 0.22f), 3f);
+        transform.localScale = initialScale * Mathf.Lerp(0.7f, 1f, appear);
+        group.alpha = appear * (1f - Mathf.SmoothStep(0f, 1f, (progress - 0.7f) / 0.3f));
     }
 
     public void MakeSmall(float size, float distance, float time)
@@ -87,15 +58,10 @@ public class FloatingText : MonoBehaviour
         lifetime = time;
     }
 
-    public void SetText(string text, Color color)
+    public void SetText(string text)
     {
-        if (tmp == null) tmp = GetComponentInChildren<TextMeshProUGUI>();
-        
-        if (tmp != null) 
-        {
-            tmp.text = text;
-            tmp.color = color;
-            initialColor = color;
-        }
+        tmp.text = text;
+        tmp.ForceMeshUpdate();
+        paper.sizeDelta = new Vector2(tmp.textBounds.size.x + padding, paper.sizeDelta.y);
     }
 }
