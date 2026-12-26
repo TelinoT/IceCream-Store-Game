@@ -23,7 +23,6 @@ public class PerfectSparkle : MonoBehaviour
         foreach (Renderer r in stack.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
         sparkles.transform.position = bounds.center;
         sparkles.Play();
-        CameraLean.Instance.Focus(CameraLean.Instance.finishedLean, 0.9f);
         
         AudioManager.Instance.Play("Sparkle");
         Haptics.Success();

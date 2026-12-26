@@ -1,14 +1,12 @@
 using UnityEngine;
 
-// The camera gently leans in while the player scoops, when an ice cream is finished and when a customer tries it
+// The camera gently leans in for the rare moments, like a story character trying their ice cream
 [RequireComponent(typeof(Camera))]
 public class CameraLean : MonoBehaviour
 {
     public static CameraLean Instance;
 
-    [Tooltip("How much closer it gets while scooping (degrees of the field of view)")]
-    public float scoopLean = 5f;
-    public float finishedLean = 7f;
+    [Tooltip("How much closer it gets (degrees of the field of view)")]
     public float customerLean = 4f;
     [Tooltip("Higher = slower and softer")]
     public float softness = 0.35f;
@@ -51,7 +49,6 @@ public class CameraLean : MonoBehaviour
         }
 
         float target = Time.time < momentEnd ? momentLean : 0f;
-        if (MobileInputManager.Instance.IsCarving) target = Mathf.Max(target, scoopLean);
 
         lean = Mathf.SmoothDamp(lean, target, ref leanSpeed, softness);
         cam.fieldOfView = normalView - lean;

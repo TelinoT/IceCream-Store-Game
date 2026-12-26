@@ -481,7 +481,7 @@ public class CustomerOrder : MonoBehaviour
             }
             
             AudioManager.Instance.Play("Success", 1f + Mathf.Min(rightOrdersInARow - 1, 5) * 0.03f); // Climbs with every right order
-            CameraLean.Instance.Focus(CameraLean.Instance.customerLean, 2f);
+            if (isVIP) CameraLean.Instance.Focus(CameraLean.Instance.customerLean, 2f);
             StartCoroutine(HappyHop());
             walker.Cheer();
             if (companion != null) companion.Cheer();
