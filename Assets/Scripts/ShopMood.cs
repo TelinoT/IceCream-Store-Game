@@ -81,7 +81,7 @@ public class ShopMood : MonoBehaviour
     {
         AudioManager.Instance.SetLoop("Street", !isEvening, 0.25f);
         AudioManager.Instance.SetLoop("Crickets", isEvening, 0.25f);
-        AudioManager.Instance.PlayMusic(isEvening ? "EveningMusic" : "BackgroundMusic");
+        AudioManager.Instance.PlayMusic(isEvening ? "Evening" : "Day");
     }
 
     // The shop wakes up: the lamps go on one after the other and the cat stretches. A tap skips it.

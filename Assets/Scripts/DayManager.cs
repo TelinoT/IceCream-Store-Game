@@ -250,7 +250,7 @@ public class DayManager : MonoBehaviour
         if (Buttons.Instance != null) Buttons.Instance.ReturnToCounter();
         
         DayTimeUI.SetActive(false); 
-        AudioManager.Instance.Play("Success"); 
+        AudioManager.Instance.Play("DayDone");
         
         // The day is done and saved from here on, even if the game is closed before the sign is flipped
         currentDay++;

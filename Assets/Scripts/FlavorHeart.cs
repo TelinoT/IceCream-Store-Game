@@ -25,7 +25,7 @@ public class FlavorHeart : MonoBehaviour
         heart.gameObject.SetActive(true);
         heart.localScale = Vector3.zero;
         yield return new WaitForSecondsRealtime(delay);
-        AudioManager.Instance.Play("ButtonPop", 1.25f);
+        AudioManager.Instance.Play("Heart");
         Haptics.Light();
         yield return PanelMotion.Pop(heart);
     }

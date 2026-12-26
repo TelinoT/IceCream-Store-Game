@@ -44,6 +44,8 @@ public class MoneyDisplay : MonoBehaviour
             StartCoroutine(FlyCoin(from + Random.insideUnitSphere * 0.12f, i));
             yield return new WaitForSeconds(0.07f);
         }
+        yield return new WaitForSeconds(flyTime);
+        AudioManager.Instance.Play("Register");
     }
 
     private IEnumerator FlyCoin(Vector3 from, int index)

@@ -62,7 +62,7 @@ public class TaskUIManager : MonoBehaviour
         
         if (PersistentUIController.Instance != null) PersistentUIController.Instance.HideUI();
 
-        if (AudioManager.Instance != null) AudioManager.Instance.Play("ButtonPop");
+        if (AudioManager.Instance != null) AudioManager.Instance.Play("PaperBig");
         
         tasksPanel.SetActive(true);
         PopulateAllTasks();
@@ -154,7 +154,7 @@ public class TaskUIManager : MonoBehaviour
 
     private void OpenNote(ActiveTask story, Color color)
     {
-        AudioManager.Instance.Play("ButtonPop");
+        AudioManager.Instance.Play("PaperSlide");
         openNoteView.SetActive(true);
         openNote.Show(story, color, () =>
         {
@@ -167,7 +167,7 @@ public class TaskUIManager : MonoBehaviour
     // Also when tapping next to the note
     public void CloseNote()
     {
-        AudioManager.Instance.Play("ButtonPop");
+        AudioManager.Instance.Play("PaperAway");
         openNoteView.SetActive(false);
     }
 

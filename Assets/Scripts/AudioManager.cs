@@ -20,6 +20,18 @@ public class Sound
     public float pitchVariance = 0.1f; // How much the pitch wobbles (0.1 is subtle)
     [Range(0f, 0.5f)]
     public float volumeVariance = 0.1f; // How much volume changes
+    public bool quietsMusic; // The music makes room for the big moments
+
+    [System.NonSerialized] public int lastClip = -1;
+}
+
+[System.Serializable]
+public class Song
+{
+    public string place; // "Day" or "Evening"
+    public AudioClip clip;
+    [Range(0f, 1f)]
+    public float volume = 0.1f;
 }
 
 public class AudioManager : MonoBehaviour
@@ -29,6 +41,14 @@ public class AudioManager : MonoBehaviour
     [Header("Sound List")]
     public Sound[] sounds;
 
+    [Header("Music")]
+    public Song[] songs;
+    public Vector2 songPause = new Vector2(4f, 9f); // It's quiet for a moment before the next song
+    public float songFadeTime = 2.5f;
+    [Range(0f, 1f)]
+    public float quietMusic = 0.45f; // While a big moment plays
+    public float quietTime = 1.6f;
+
     // Several sources, because changing the pitch of one also bends the sounds it is still playing
     private readonly AudioSource[] sfxSources = new AudioSource[8];
     private int nextSfxSource = 0;
@@ -36,7 +56,9 @@ public class AudioManager : MonoBehaviour
     private readonly Dictionary<string, AudioSource> loopSources = new Dictionary<string, AudioSource>();
     private readonly Dictionary<string, float> loopFades = new Dictionary<string, float>();
     private readonly HashSet<string> activeLoops = new HashSet<string>();
-    private Sound music; // The song that should be playing, the old one fades out first
+    private string musicPlace; // Where the player is, an old song from somewhere else fades out first
+    private Song song;
+    private float nextSongTime, quietUntil;
     
     // From the settings, 1 = as loud as it was made
     public float SoundVolume
@@ -50,7 +72,7 @@ public class AudioManager : MonoBehaviour
         set
         {
             SaveVolume(MusicVolumeKey, musicVolume = value);
-            if (music != null && musicSource.clip == music.clips[0]) musicSource.volume = music.volume * value; // No slow fade here
+            if (song != null && song.place == musicPlace) musicSource.volume = song.volume * value; // No slow fade here
         }
     }
     private float soundVolume = 1f, musicVolume = 1f;
@@ -93,7 +115,7 @@ public class AudioManager : MonoBehaviour
         // Initialize Sources
         for (int i = 0; i < sfxSources.Length; i++) sfxSources[i] = gameObject.AddComponent<AudioSource>();
         musicSource = gameObject.AddComponent<AudioSource>();
-        musicSource.loop = true;
+        musicSource.priority = 0;
 
         // Build Dictionary
         soundDictionary = new Dictionary<string, Sound>();
@@ -118,17 +140,30 @@ public class AudioManager : MonoBehaviour
 
     private void Start()
     {
-        PlayMusic("BackgroundMusic");
+        PlayMusic("Day");
     }
 
     // pitchFactor lets a row of sounds climb up, like coins that are counted
-    public void Play(string soundName, float pitchFactor = 1f)
+    public void Play(string soundName, float pitchFactor = 1f) => Play(soundName, pitchFactor, 0f);
+
+    // Comes from the side where it happens
+    public void PlayAt(string soundName, Vector3 position, float pitchFactor = 1f)
+    {
+        Vector3 view = Camera.main != null ? Camera.main.WorldToViewportPoint(position) : Vector3.zero;
+        Play(soundName, pitchFactor, view.z > 0f ? Mathf.Clamp((view.x - 0.5f) * 1.2f, -0.6f, 0.6f) : 0f);
+    }
+
+    private void Play(string soundName, float pitchFactor, float side)
     {
         if (soundDictionary.TryGetValue(soundName, out Sound s))
         {
             // 1. Pick a random clip from the array
             if (s.clips.Length == 0) return;
-            AudioClip clip = s.clips[Random.Range(0, s.clips.Length)];
+            int index = Random.Range(0, s.clips.Length);
+            if (index == s.lastClip) index = (index + 1) % s.clips.Length; // Never the same one twice in a row
+            s.lastClip = index;
+            AudioClip clip = s.clips[index];
+            if (s.quietsMusic) quietUntil = Time.unscaledTime + quietTime;
 
             AudioSource sfxSource = sfxSources[nextSfxSource];
             nextSfxSource = (nextSfxSource + 1) % sfxSources.Length;
@@ -141,6 +176,7 @@ public class AudioManager : MonoBehaviour
             sfxSource.volume = (s.volume + Random.Range(-s.volumeVariance, s.volumeVariance)) * soundVolume;
 
             // 4. Play
+            sfxSource.panStereo = side;
             sfxSource.PlayOneShot(clip);
         }
         else
@@ -167,6 +203,7 @@ public class AudioManager : MonoBehaviour
             source.loop = true;
             source.volume = 0f;
             source.clip = s.clips[0];
+            source.time = Random.Range(0f, source.clip.length * 0.9f);
             source.pitch = s.pitch;
             loopSources.Add(soundName, source);
         }
@@ -186,25 +223,45 @@ public class AudioManager : MonoBehaviour
         FadeMusic();
     }
     
-    // Optional: Play a loop (Background Noise)
-    public void PlayMusic(string soundName)
+    // Plays the songs of this place one after the other
+    public void PlayMusic(string place)
     {
-        if (soundDictionary.TryGetValue(soundName, out Sound s))
-        {
-            music = s;
-        }
+        if (musicPlace == place) return;
+        musicPlace = place;
+        nextSongTime = 0f;
     }
 
     private void FadeMusic()
     {
-        if (music == null) return;
+        if (song != null && musicSource.isPlaying)
+        {
+            bool isEnding = song.place != musicPlace || musicSource.time > song.clip.length - songFadeTime;
+            float target = isEnding ? 0f : song.volume * musicVolume * (Time.unscaledTime < quietUntil ? quietMusic : 1f);
+            float fadeTime = Time.unscaledTime < quietUntil ? 0.5f : songFadeTime;
+            musicSource.volume = Mathf.MoveTowards(musicSource.volume, target, song.volume / fadeTime * Time.unscaledDeltaTime);
+            if (song.place == musicPlace || musicSource.volume > 0f) return;
 
-        bool isRightSong = musicSource.clip == music.clips[0];
-        float target = isRightSong ? music.volume * musicVolume : 0f;
-        musicSource.volume = Mathf.MoveTowards(musicSource.volume, target, 0.06f * Time.unscaledDeltaTime);
-        if (isRightSong || (musicSource.isPlaying && musicSource.volume > 0f)) return;
+            musicSource.Stop();
+        }
+        else if (song != null && song.place == musicPlace && nextSongTime == 0f)
+        {
+            nextSongTime = Time.unscaledTime + Random.Range(songPause.x, songPause.y);
+        }
+        if (Time.unscaledTime >= nextSongTime) StartNextSong();
+    }
 
-        musicSource.clip = music.clips[0];
+    private void StartNextSong()
+    {
+        List<Song> choices = new List<Song>();
+        foreach (Song other in songs)
+        {
+            if (other.place == musicPlace && other != song) choices.Add(other);
+        }
+        if (choices.Count == 0) return;
+
+        song = choices[Random.Range(0, choices.Count)];
+        nextSongTime = 0f;
+        musicSource.clip = song.clip;
         musicSource.volume = 0f;
         musicSource.Play();
     }

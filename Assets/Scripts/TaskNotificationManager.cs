@@ -153,7 +153,7 @@ public class TaskNotificationManager : MonoBehaviour
         bannerRect.localScale = Vector3.one;
         bannerRect.anchoredPosition = restPosition;
 
-        AudioManager.Instance.Play("ButtonPop");
+        AudioManager.Instance.Play("PaperPin");
         Haptics.Tick();
         StartCoroutine(PanelMotion.Pop(pin, 0f, 0.2f));
 
@@ -180,7 +180,7 @@ public class TaskNotificationManager : MonoBehaviour
     // The pin comes out and the paper flutters down
     private IEnumerator FallDown()
     {
-        AudioManager.Instance.Play("ButtonPop", 0.85f);
+        AudioManager.Instance.Play("PaperAway");
         for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / fallTime)
         {
             pin.localScale = Vector3.one * Mathf.Clamp01(1f - t * 6f);

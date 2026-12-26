@@ -10390,105 +10390,103 @@ MonoBehaviour:
   sounds:
   - name: ButtonPop
     clips:
-    - {fileID: 8300000, guid: 732a46314082f40158835b8abf2b1a97, type: 3}
-    - {fileID: 8300000, guid: eb54650957d00481295f0d08aaa76df9, type: 3}
-    - {fileID: 8300000, guid: 5af79de25c79d4ecc9890faa6c4d8fb6, type: 3}
-    - {fileID: 8300000, guid: 8c149ba1eff8345eab5fc8d4daeb8a40, type: 3}
-    - {fileID: 8300000, guid: 4ff3b53652ea74b76914b71469502187, type: 3}
-    volume: 0.7
+    - {fileID: 8300000, guid: d04273d75718b457a8daee85bf0f5c74, type: 3}
+    - {fileID: 8300000, guid: d71f6df73f1ed4e5d8f3abd3a105a469, type: 3}
+    - {fileID: 8300000, guid: 164cbb3b571644324a5e177e974efabf, type: 3}
+    volume: 0.32
     pitch: 1
-    pitchVariance: 0.1
-    volumeVariance: 0
-  - name: BackgroundMusic
-    clips:
-    - {fileID: 8300000, guid: b596bbe52d90147caac21ab179f695d8, type: 3}
-    - {fileID: 8300000, guid: 98a2748b0f01d40399826b1f93f8ef7d, type: 3}
-    - {fileID: 8300000, guid: 8ab5c00a071b043069978db0078db9f3, type: 3}
-    volume: 0.05
-    pitch: 1
-    pitchVariance: 0
-    volumeVariance: 0
+    pitchVariance: 0.04
+    volumeVariance: 0.038399998
+    quietsMusic: 0
   - name: BuyButton
     clips:
-    - {fileID: 8300000, guid: 815753e98936f4e11847e44853fabcc7, type: 3}
-    - {fileID: 8300000, guid: 1e8e903a93f214e5ab7689bc28770b94, type: 3}
-    - {fileID: 8300000, guid: 55f7bf63fe7ca40dea2124ed0068520a, type: 3}
-    volume: 0.4
+    - {fileID: 8300000, guid: 0b38bff02c66548e68f175aa546dd921, type: 3}
+    volume: 0.55
     pitch: 1
-    pitchVariance: 0
-    volumeVariance: 0
+    pitchVariance: 0.02
+    volumeVariance: 0.066
+    quietsMusic: 0
   - name: DeleteButton
     clips:
-    - {fileID: 8300000, guid: 35cae156398da44fdb5fdd1a2fdfebe6, type: 3}
-    volume: 0.6
+    - {fileID: 8300000, guid: 540633f4be9e54c0dab022006dfd1fca, type: 3}
+    volume: 0.5
     pitch: 1
-    pitchVariance: 0
-    volumeVariance: 0
+    pitchVariance: 0.05
+    volumeVariance: 0.06
+    quietsMusic: 0
   - name: ScoopPickUp
     clips:
-    - {fileID: 8300000, guid: 55cc5bf5c7eaa44f8b96f145760acb07, type: 3}
-    - {fileID: 8300000, guid: 121b19433def54aa3aff3e210d4c8245, type: 3}
+    - {fileID: 8300000, guid: 33ca8c8c41e2b40dd9ce367a2bcfa893, type: 3}
+    - {fileID: 8300000, guid: 2ca0921947fab4c53a7ce2002d7dadd0, type: 3}
     volume: 0.6
     pitch: 1
     pitchVariance: 0.05
-    volumeVariance: 0.05
+    volumeVariance: 0.072000004
+    quietsMusic: 0
   - name: ScoopPlace
     clips:
-    - {fileID: 8300000, guid: 8d964aaab5e644d06bd84174fd2daa27, type: 3}
-    - {fileID: 8300000, guid: 1c4a91a6d1627472e9e7af6d0f37600d, type: 3}
-    - {fileID: 8300000, guid: 682afd473401e4ae1a45c007a0d981fb, type: 3}
-    volume: 0.5
+    - {fileID: 8300000, guid: a4ede334ad44e419aac67bb8cae83c6b, type: 3}
+    - {fileID: 8300000, guid: 85c0c24f0941549faaaa20b6da079ccb, type: 3}
+    - {fileID: 8300000, guid: f8e459788184c47829594cbcc0e2fe94, type: 3}
+    volume: 0.55
     pitch: 1
     pitchVariance: 0.05
-    volumeVariance: 0.05
+    volumeVariance: 0.066
+    quietsMusic: 0
   - name: ConeGrab
     clips:
-    - {fileID: 8300000, guid: abc2863d20a464aa09dbc396187c58a9, type: 3}
-    - {fileID: 8300000, guid: 667439c87430242b08e0b930d84e193c, type: 3}
-    - {fileID: 8300000, guid: c7d59506501cf481c974150c681cbc36, type: 3}
+    - {fileID: 8300000, guid: 63970fa63a42b4881be9f35ba875e1bb, type: 3}
+    - {fileID: 8300000, guid: 8db475bae0d4441dd9adb72cad533f23, type: 3}
+    - {fileID: 8300000, guid: cb96858deedf041b195ff06a0953ae37, type: 3}
     volume: 0.5
     pitch: 1
     pitchVariance: 0.05
-    volumeVariance: 0.05
+    volumeVariance: 0.06
+    quietsMusic: 0
   - name: CupGrab
     clips:
-    - {fileID: 8300000, guid: 6775391b431ef40e3956e20b315e33f4, type: 3}
-    - {fileID: 8300000, guid: fbe030b38617343bea6c3f2106114d77, type: 3}
-    - {fileID: 8300000, guid: 12db5840de8f84e8499d64fc6e7c8257, type: 3}
-    volume: 0.6
+    - {fileID: 8300000, guid: b8e71d7aeabec41d6946a8f8031d3fa5, type: 3}
+    - {fileID: 8300000, guid: 511edf60de7bf43e9b27c1f69ccce010, type: 3}
+    - {fileID: 8300000, guid: e1c832ce08aee4f5993aafe57f3b5d68, type: 3}
+    volume: 0.5
     pitch: 1
     pitchVariance: 0.05
-    volumeVariance: 0.05
+    volumeVariance: 0.06
+    quietsMusic: 0
   - name: BaseDrop
     clips:
-    - {fileID: 8300000, guid: 294bbe830e36e4f2a8ae211d807559b6, type: 3}
-    - {fileID: 8300000, guid: cfdd2d0c37f6241b7848c4beb3cd47c8, type: 3}
-    - {fileID: 8300000, guid: f3835497cdf30483cbfec1eb4ac1e513, type: 3}
-    volume: 0.8
+    - {fileID: 8300000, guid: 2b29aeafe86af4e3989cbbfc98c763cb, type: 3}
+    - {fileID: 8300000, guid: 15cb2327a8f3545d58c9b21d92e87ec0, type: 3}
+    - {fileID: 8300000, guid: d2f30ebdfeba44a7a9ee4b3d49cb50fc, type: 3}
+    volume: 0.55
     pitch: 1
     pitchVariance: 0.05
-    volumeVariance: 0.05
+    volumeVariance: 0.066
+    quietsMusic: 0
   - name: SprinklesTake
     clips:
-    - {fileID: 8300000, guid: bf8658b9924d949f593a40d2fe24853b, type: 3}
+    - {fileID: 8300000, guid: 1914f3c34de15491290164929451c2a6, type: 3}
     volume: 0.35
     pitch: 1
     pitchVariance: 0.05
-    volumeVariance: 0.05
+    volumeVariance: 0.042
+    quietsMusic: 0
   - name: SprinklesDrop
     clips:
-    - {fileID: 8300000, guid: a615af63ccc0c48329858628fbe31136, type: 3}
-    volume: 0.5
+    - {fileID: 8300000, guid: 932bcc9c7b33c41049c14142544ff699, type: 3}
+    volume: 0.45
     pitch: 1
     pitchVariance: 0.05
-    volumeVariance: 0.05
+    volumeVariance: 0.053999998
+    quietsMusic: 0
   - name: Success
     clips:
-    - {fileID: 8300000, guid: 1bfa640ac53f54e9890fd5ae0ea1f190, type: 3}
+    - {fileID: 8300000, guid: 1c69193d36e9743a1982de7e43f17e3d, type: 3}
     volume: 0.5
     pitch: 1
-    pitchVariance: 0.05
-    volumeVariance: 0.05
+    pitchVariance: 0
+    volumeVariance: 0.06
+    quietsMusic: 0
   - name: Talking
     clips:
     - {fileID: 8300000, guid: fb4b46884a81748138e849235c051a25, type: 3}
@@ -10499,13 +10497,15 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.05
     volumeVariance: 0.05
+    quietsMusic: 0
   - name: Fail
     clips:
-    - {fileID: 8300000, guid: 3d570eca7e1fd43ec8c0fef4725bdcd5, type: 3}
-    volume: 0.5
+    - {fileID: 8300000, guid: aeb94dda5a1e54d8585b66643db0280e, type: 3}
+    volume: 0.45
     pitch: 1
-    pitchVariance: 0.05
-    volumeVariance: 0.05
+    pitchVariance: 0
+    volumeVariance: 0.053999998
+    quietsMusic: 0
   - name: CreamHiss
     clips:
     - {fileID: 8300000, guid: fd6531454ff6e427b87575e67cc1fedc, type: 3}
@@ -10513,6 +10513,7 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0
     volumeVariance: 0
+    quietsMusic: 0
   - name: Caramel
     clips:
     - {fileID: 8300000, guid: 152e62d6b0861474daf231e45b92ced6, type: 3}
@@ -10520,6 +10521,7 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0
     volumeVariance: 0
+    quietsMusic: 0
   - name: Dip
     clips:
     - {fileID: 8300000, guid: a8c2a0b05977e463e97317283a63a376, type: 3}
@@ -10527,6 +10529,7 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.08
     volumeVariance: 0
+    quietsMusic: 0
   - name: Drip
     clips:
     - {fileID: 8300000, guid: 84d2a41ea12904599a423d773b6e7ab7, type: 3}
@@ -10534,60 +10537,74 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.2
     volumeVariance: 0
+    quietsMusic: 0
   - name: Perfect
     clips:
-    - {fileID: 8300000, guid: 340ce810c17ac4ad8a769feaff75b30e, type: 3}
-    volume: 0.5
+    - {fileID: 8300000, guid: 98bc1fb144bbe477489564f46d85c460, type: 3}
+    volume: 0.55
     pitch: 1
     pitchVariance: 0
-    volumeVariance: 0
+    volumeVariance: 0.066
+    quietsMusic: 1
   - name: LevelUp
     clips:
-    - {fileID: 8300000, guid: bfcca911786dc40788c124654719c0b0, type: 3}
+    - {fileID: 8300000, guid: e0f3993bcf23d4781b8687642c98b344, type: 3}
     volume: 0.6
     pitch: 1
     pitchVariance: 0
-    volumeVariance: 0
+    volumeVariance: 0.072000004
+    quietsMusic: 1
   - name: TipCoin
     clips:
-    - {fileID: 8300000, guid: 5e489e15f14cb42d0a0239f5e2c030d8, type: 3}
-    - {fileID: 8300000, guid: 20870f0949e7e416d8f51642853756c7, type: 3}
-    volume: 0.4
+    - {fileID: 8300000, guid: 201c0ed4fcb7b4edbb0919a446a1fcbc, type: 3}
+    - {fileID: 8300000, guid: 4c41fb30a7798436d93a16a5a08ae341, type: 3}
+    - {fileID: 8300000, guid: 040129c9ab2064768ab8f4f8bb3e0426, type: 3}
+    volume: 0.3
     pitch: 1
-    pitchVariance: 0.08
-    volumeVariance: 0
+    pitchVariance: 0.04
+    volumeVariance: 0.036000002
+    quietsMusic: 0
   - name: Purr
     clips:
-    - {fileID: 8300000, guid: b9b72003f32b84ad0a39891622779669, type: 3}
-    volume: 0.7
+    - {fileID: 8300000, guid: 851248ce088154842a36ffae74c4de22, type: 3}
+    volume: 0.45
     pitch: 1
     pitchVariance: 0
-    volumeVariance: 0
+    volumeVariance: 0.053999998
+    quietsMusic: 0
   - name: TalkBlip
     clips:
-    - {fileID: 8300000, guid: 5ac3780d978ae4c46b08dc8feda35f89, type: 3}
-    - {fileID: 8300000, guid: 547ee61af5f144840bf6ebfb296c5d88, type: 3}
-    - {fileID: 8300000, guid: cb783c60ffcaf46faa4a8c788018113b, type: 3}
-    volume: 0.13
+    - {fileID: 8300000, guid: cef6f9eb0304e44b6a247dbe448a4638, type: 3}
+    - {fileID: 8300000, guid: 561c8e4afc37641fd99abc20c23f0a82, type: 3}
+    - {fileID: 8300000, guid: 669fea5bcd53c4e3a81601d47d6e47f8, type: 3}
+    - {fileID: 8300000, guid: 0789e454308ea47d7b1f915fd1bdcf1b, type: 3}
+    - {fileID: 8300000, guid: 0a51b0266c7844b61b5adcb4479e8934, type: 3}
+    - {fileID: 8300000, guid: bc16fbccbf20146c8b6c050676abc9ef, type: 3}
+    volume: 0.2
     pitch: 1
-    pitchVariance: 0.06
-    volumeVariance: 0.02
+    pitchVariance: 0.045
+    volumeVariance: 0.03
+    quietsMusic: 0
   - name: DoorBell
     clips:
-    - {fileID: 8300000, guid: 54199dc8b983b4816bb0c6ed16ecd851, type: 3}
-    volume: 0.28
+    - {fileID: 8300000, guid: 9c9a771307530402b823c538d1177b3b, type: 3}
+    volume: 0.4
     pitch: 1
-    pitchVariance: 0.02
-    volumeVariance: 0.03
+    pitchVariance: 0.03
+    volumeVariance: 0.048
+    quietsMusic: 0
   - name: Footstep
     clips:
-    - {fileID: 8300000, guid: babcd87285b104b4e979e41510f92be6, type: 3}
-    - {fileID: 8300000, guid: 55c4b302294c241288b83edb3f420fa7, type: 3}
-    - {fileID: 8300000, guid: 8ccf01e3dd3a147a8833eeeb5d080235, type: 3}
-    volume: 0.1
+    - {fileID: 8300000, guid: eae0ae261614045d28ee2562b29525ad, type: 3}
+    - {fileID: 8300000, guid: 55285041bccbe413cb287d0f64294286, type: 3}
+    - {fileID: 8300000, guid: d00c02b3747d34fb099dcd647943a843, type: 3}
+    - {fileID: 8300000, guid: c5bdcdc34670a4c6085505bb0e332c8c, type: 3}
+    - {fileID: 8300000, guid: ff17f765a370843f7a90747288535e13, type: 3}
+    volume: 0.17
     pitch: 1
-    pitchVariance: 0.08
-    volumeVariance: 0.03
+    pitchVariance: 0.07
+    volumeVariance: 0.020399999
+    quietsMusic: 0
   - name: Slide
     clips:
     - {fileID: 8300000, guid: 4b4098e3527fc40db9137f5e016bab21, type: 3}
@@ -10595,6 +10612,7 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.05
     volumeVariance: 0.03
+    quietsMusic: 0
   - name: Lick
     clips:
     - {fileID: 8300000, guid: a0cb60902f8614149b8ba5f970baa1d4, type: 3}
@@ -10602,48 +10620,48 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.08
     volumeVariance: 0.03
+    quietsMusic: 0
   - name: LampClick
     clips:
-    - {fileID: 8300000, guid: a1766f7bf52974b18ae8b54007564732, type: 3}
+    - {fileID: 8300000, guid: e80f5e3142b8042fa93f03e070ab49d7, type: 3}
     volume: 0.4
     pitch: 1
     pitchVariance: 0.05
-    volumeVariance: 0.02
+    volumeVariance: 0.048
+    quietsMusic: 0
   - name: Meow
     clips:
-    - {fileID: 8300000, guid: 3089d469bacce49e0a37557663ce3e45, type: 3}
-    volume: 0.3
+    - {fileID: 8300000, guid: e6f8601c7e606427781012d2dd664d69, type: 3}
+    - {fileID: 8300000, guid: 1ace7b113ebf9422aad25f302087f765, type: 3}
+    volume: 0.35
     pitch: 1
-    pitchVariance: 0.05
-    volumeVariance: 0.02
+    pitchVariance: 0.04
+    volumeVariance: 0.042
+    quietsMusic: 0
   - name: Street
     clips:
-    - {fileID: 8300000, guid: 3e10be4e89428472a8c056c664808db0, type: 3}
-    volume: 0.1
+    - {fileID: 8300000, guid: ceb63d9cf5eed492eb44169a283ecd13, type: 3}
+    volume: 0.12
     pitch: 1
     pitchVariance: 0
-    volumeVariance: 0
+    volumeVariance: 0.0144
+    quietsMusic: 0
   - name: Rain
     clips:
-    - {fileID: 8300000, guid: cb2a1c04234234a6e8111b8e66e4f568, type: 3}
-    volume: 0.3
+    - {fileID: 8300000, guid: ec4747b4e53104806943d67f1bce29ef, type: 3}
+    volume: 0.28
     pitch: 1
     pitchVariance: 0
-    volumeVariance: 0
+    volumeVariance: 0.0336
+    quietsMusic: 0
   - name: Crickets
     clips:
-    - {fileID: 8300000, guid: 1e44ba3bfc7a74b96afeec97aed5f3b8, type: 3}
+    - {fileID: 8300000, guid: 87e14dd2b39c242e8a318338a9c494ef, type: 3}
     volume: 0.11
     pitch: 1
     pitchVariance: 0
-    volumeVariance: 0
-  - name: EveningMusic
-    clips:
-    - {fileID: 8300000, guid: dc0829efd9a4d4fd2a3b54395f6bbb09, type: 3}
-    volume: 0.1
-    pitch: 1
-    pitchVariance: 0
-    volumeVariance: 0
+    volumeVariance: 0.0132
+    quietsMusic: 0
   - name: GumBlow
     clips:
     - {fileID: 8300000, guid: 6f6165c5e22e44daf9994d7996abeed1, type: 3}
@@ -10651,6 +10669,7 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.03
     volumeVariance: 0.03
+    quietsMusic: 0
   - name: GumPop
     clips:
     - {fileID: 8300000, guid: 02c8ea6734c6942808aff202e8c7d241, type: 3}
@@ -10658,6 +10677,7 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.05
     volumeVariance: 0.03
+    quietsMusic: 0
   - name: CrustCrack
     clips:
     - {fileID: 8300000, guid: 485f7a631d7074df7bf28a8900057006, type: 3}
@@ -10667,6 +10687,7 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.06
     volumeVariance: 0.03
+    quietsMusic: 0
   - name: CrustBreak
     clips:
     - {fileID: 8300000, guid: f080226ea39d8482d9a45d24b64d7986, type: 3}
@@ -10674,6 +10695,179 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.04
     volumeVariance: 0.03
+    quietsMusic: 0
+  - name: Register
+    clips:
+    - {fileID: 8300000, guid: 0b38bff02c66548e68f175aa546dd921, type: 3}
+    volume: 0.32
+    pitch: 1
+    pitchVariance: 0.03
+    volumeVariance: 0.038399998
+    quietsMusic: 0
+  - name: DayDone
+    clips:
+    - {fileID: 8300000, guid: 3ac42f9945d274676b7783fdbd97e0ae, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariance: 0
+    volumeVariance: 0.06
+    quietsMusic: 1
+  - name: Heart
+    clips:
+    - {fileID: 8300000, guid: 805cb3b86a1b7433989954c6ec8249cd, type: 3}
+    - {fileID: 8300000, guid: 08ad353eb5e204f19905229822ead6c0, type: 3}
+    - {fileID: 8300000, guid: 07403d7d10e2c49a9a190710cbcc1d23, type: 3}
+    - {fileID: 8300000, guid: 0d2b003abca894104a4f43d64a095ad0, type: 3}
+    - {fileID: 8300000, guid: 07b63fe2d6ed0495b8931c3621eeb7b7, type: 3}
+    volume: 0.45
+    pitch: 1
+    pitchVariance: 0
+    volumeVariance: 0.053999998
+    quietsMusic: 0
+  - name: DoorShut
+    clips:
+    - {fileID: 8300000, guid: 0fe1efe7bef9a44d0af158c0ab506730, type: 3}
+    volume: 0.3
+    pitch: 1
+    pitchVariance: 0.05
+    volumeVariance: 0.036000002
+    quietsMusic: 0
+  - name: Chair
+    clips:
+    - {fileID: 8300000, guid: b8ac642af9cd9473c9a2657c3002197f, type: 3}
+    - {fileID: 8300000, guid: ddd2233b3f3b045ca947483c5608f51a, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchVariance: 0.05
+    volumeVariance: 0.042
+    quietsMusic: 0
+  - name: SignFlip
+    clips:
+    - {fileID: 8300000, guid: bbf446eab43a34e3f9e07b780855281b, type: 3}
+    volume: 0.55
+    pitch: 1
+    pitchVariance: 0.03
+    volumeVariance: 0.066
+    quietsMusic: 0
+  - name: PageTurn
+    clips:
+    - {fileID: 8300000, guid: 1e167253c57ad4e599308e3112615dd7, type: 3}
+    - {fileID: 8300000, guid: 4164cd6c167b8456295fcb6f2e492c1d, type: 3}
+    - {fileID: 8300000, guid: 2f872c7b2248244089ff3547a556f671, type: 3}
+    volume: 0.55
+    pitch: 1
+    pitchVariance: 0.05
+    volumeVariance: 0.066
+    quietsMusic: 0
+  - name: BookOpen
+    clips:
+    - {fileID: 8300000, guid: 4505f14da24b14036b3d8081e6f36860, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariance: 0.03
+    volumeVariance: 0.06
+    quietsMusic: 0
+  - name: BookClose
+    clips:
+    - {fileID: 8300000, guid: eeaa020c04cb54e4da347e4d116497f5, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariance: 0.03
+    volumeVariance: 0.06
+    quietsMusic: 0
+  - name: PaperPin
+    clips:
+    - {fileID: 8300000, guid: d67b837cab556423989386e099b90edc, type: 3}
+    - {fileID: 8300000, guid: 284df462e196040ffaab850e478bddb6, type: 3}
+    - {fileID: 8300000, guid: aa549df5ff7854efb83e7ca8be9f1b4a, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchVariance: 0.06
+    volumeVariance: 0.048
+    quietsMusic: 0
+  - name: PaperSlide
+    clips:
+    - {fileID: 8300000, guid: b457f40f1323c4161b8954d2967b2789, type: 3}
+    - {fileID: 8300000, guid: db9fea115aab3415bb0d17f1ae2dcaa2, type: 3}
+    - {fileID: 8300000, guid: 48a7139fd6dca4cd2acb18182f924079, type: 3}
+    volume: 0.45
+    pitch: 1
+    pitchVariance: 0.05
+    volumeVariance: 0.053999998
+    quietsMusic: 0
+  - name: PaperBig
+    clips:
+    - {fileID: 8300000, guid: 66279474cc7454be2a23b5a9de6ad1c3, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchVariance: 0.04
+    volumeVariance: 0.048
+    quietsMusic: 0
+  - name: PaperAway
+    clips:
+    - {fileID: 8300000, guid: 540633f4be9e54c0dab022006dfd1fca, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchVariance: 0.05
+    volumeVariance: 0.048
+    quietsMusic: 0
+  - name: Receipt
+    clips:
+    - {fileID: 8300000, guid: 6786fb1813bb240bb9e9100d0c4b519c, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariance: 0.02
+    volumeVariance: 0.06
+    quietsMusic: 0
+  - name: Camera
+    clips:
+    - {fileID: 8300000, guid: 513027daac887440aa083c5fe817402b, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariance: 0.02
+    volumeVariance: 0.06
+    quietsMusic: 0
+  - name: PutDown
+    clips:
+    - {fileID: 8300000, guid: fabb81b8e16c448889db25d59bae9c36, type: 3}
+    - {fileID: 8300000, guid: 968acfc1dab054a90ab9a0485f40fe3c, type: 3}
+    - {fileID: 8300000, guid: 19acc83a2b6be420b8b3e2ea681da03f, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariance: 0.05
+    volumeVariance: 0.06
+    quietsMusic: 0
+  - name: Sparkle
+    clips:
+    - {fileID: 8300000, guid: b47776edd8680418d90eb15c200e3384, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchVariance: 0
+    volumeVariance: 0.02
+    quietsMusic: 0
+  songs:
+  - place: Day
+    clip: {fileID: 8300000, guid: a4102bdbbef504b708670ea6fb376e8e, type: 3}
+    volume: 0.1
+  - place: Day
+    clip: {fileID: 8300000, guid: 6502fa46607934b71bcef400fa1950d7, type: 3}
+    volume: 0.2
+  - place: Day
+    clip: {fileID: 8300000, guid: bf446a1fe6e5e47b8a5b920b52e7b006, type: 3}
+    volume: 0.16
+  - place: Day
+    clip: {fileID: 8300000, guid: ff902921977414f7c9501332456a1523, type: 3}
+    volume: 0.07
+  - place: Evening
+    clip: {fileID: 8300000, guid: 7be98a050872b4ac08a6f934845ea1e3, type: 3}
+    volume: 0.125
+  - place: Evening
+    clip: {fileID: 8300000, guid: db318e3b4bad04a0dae80276c8a9da98, type: 3}
+    volume: 0.125
+  songPause: {x: 4, y: 9}
+  songFadeTime: 2.5
+  quietMusic: 0.45
+  quietTime: 1.6
 --- !u!4 &154049872
 Transform:
   m_ObjectHideFlags: 0
@@ -42971,7 +43165,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 23.83, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.049, y: -0.158}
+  m_AnchoredPosition: {x: 0.02000009, y: 0.22403204}
   m_SizeDelta: {x: 26.681, y: 22.075}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &658991268

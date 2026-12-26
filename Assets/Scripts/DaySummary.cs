@@ -142,7 +142,7 @@ public class DaySummary : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(0.9f);
         lovedPage.gameObject.SetActive(true);
-        AudioManager.Instance.Play("ButtonPop");
+        AudioManager.Instance.Play("PaperSlide");
         yield return PanelMotion.Slide(lovedPage, lovedPosition + new Vector2(-600f, 0f), lovedPosition, 0.5f);
 
         for (int i = 0; i < Mathf.Min(loved.Count, lovedFlavors.Length); i++)
@@ -169,7 +169,7 @@ public class DaySummary : MonoBehaviour
     {
         photoCaption.text = "Best ice cream";
         photo.gameObject.SetActive(true);
-        AudioManager.Instance.Play("ButtonPop");
+        AudioManager.Instance.Play("Camera");
 
         float elapsed = 0f;
         while (elapsed < 0.5f)

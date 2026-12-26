@@ -44,7 +44,7 @@ public class NoticeBoardUI : MonoBehaviour
     public void Open()
     {
         if (IsOpen) return;
-        AudioManager.Instance.Play("ButtonPop");
+        AudioManager.Instance.Play("PaperBig");
         panel.SetActive(true);
 
         TownCalendar town = TownCalendar.Instance;
@@ -71,7 +71,7 @@ public class NoticeBoardUI : MonoBehaviour
         foreach (TownPaper paper in all)
         {
             if (!paper.gameObject.activeSelf) continue;
-            AudioManager.Instance.Play("ButtonPop", Random.Range(1.05f, 1.2f));
+            AudioManager.Instance.Play("PaperPin");
             Haptics.Tick();
             yield return PanelMotion.Pop(paper.transform, 0f, 0.25f);
         }

@@ -80,7 +80,7 @@ public class ShopSign : MonoBehaviour
     private IEnumerator HandleSignClick(bool isOpening)
     {
         isFlipping = true;
-        AudioManager.Instance.Play("ButtonPop"); 
+        AudioManager.Instance.Play("SignFlip"); 
 
         // 1. Flip by exactly 180 degrees relative to its current orientation
         yield return StartCoroutine(FlipRoutine());

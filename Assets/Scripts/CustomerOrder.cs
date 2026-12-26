@@ -128,9 +128,10 @@ public class CustomerOrder : MonoBehaviour
         yield return walker.WalkIn();
         
         hasArrived = true;
+        typewriter.Voice = walker.Voice;
         speechBubble.SetActive(true);
         talkingCustomer = this;
-        AudioManager.Instance.Play("Talking");
+        AudioManager.Instance.Play("Talking", walker.Voice * 1.15f);
         if (Buttons.Instance != null) Buttons.Instance.UpdateServeUI();
 
         if (isVIP && currentEncounter != null)
@@ -166,6 +167,7 @@ public class CustomerOrder : MonoBehaviour
             nameText.text = speaker;
             this.speaker = speaker == VisitorName ? walker : companion;
             this.speaker.Nod();
+            typewriter.Voice = this.speaker.Voice;
         }
         typewriter.ShowDialogue(line);
     }
@@ -387,7 +389,7 @@ public class CustomerOrder : MonoBehaviour
 
         currentPatience = Mathf.Min(secondChanceTime, maxPatience);
         typewriter.ShowDialogue(secondChanceLine);
-        AudioManager.Instance.Play("Talking");
+        AudioManager.Instance.Play("Talking", walker.Voice * 1.15f);
         Haptics.Medium();
         return true;
     }

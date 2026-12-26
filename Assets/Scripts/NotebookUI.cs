@@ -44,7 +44,7 @@ public class NotebookUI : MonoBehaviour
     public void Open()
     {
         if (IsOpen) return;
-        AudioManager.Instance.Play("ButtonPop");
+        AudioManager.Instance.Play("BookOpen");
         panel.SetActive(true);
         page = 0;
         ShowPage();
@@ -56,7 +56,7 @@ public class NotebookUI : MonoBehaviour
     public void Close()
     {
         if (!IsOpen) return;
-        AudioManager.Instance.Play("ButtonPop");
+        AudioManager.Instance.Play("BookClose");
         StopAllCoroutines();
         StartCoroutine(CloseRoutine());
     }
@@ -72,7 +72,7 @@ public class NotebookUI : MonoBehaviour
 
     private void Turn(int direction)
     {
-        AudioManager.Instance.Play("ButtonPop", 0.9f);
+        AudioManager.Instance.Play("PageTurn");
         Haptics.Tick();
         page = Mathf.Clamp(page + direction, 0, EventPages);
         StopAllCoroutines();

@@ -26,6 +26,7 @@ public class DayReceipt : MonoBehaviour
 
         SetNumbers(0f, coins, tips, xp);
         yield return new WaitForSecondsRealtime(0.2f);
+        AudioManager.Instance.Play("Receipt");
         for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime)
         {
             SetNumbers(1f - Mathf.Pow(1f - t, 3f), coins, tips, xp);

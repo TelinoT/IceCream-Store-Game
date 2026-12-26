@@ -179,7 +179,7 @@ public class PackingUI : MonoBehaviour
             dragged.sprite = held.ingredient.icon;
             dragged.gameObject.SetActive(true);
             StartCoroutine(PanelMotion.Pop(dragged.transform, 0f, 0.2f));
-            AudioManager.Instance.Play("ButtonPop", 1.1f);
+            AudioManager.Instance.Play("CupGrab");
             Haptics.Light();
         }
         if (!isDragging) return;
@@ -231,7 +231,7 @@ public class PackingUI : MonoBehaviour
     private void Land(IngredientDispenser tub)
     {
         tub.DropIn();
-        AudioManager.Instance.Play("ButtonPop");
+        AudioManager.Instance.Play("PutDown");
         Haptics.Medium();
         Refresh();
     }
@@ -239,7 +239,7 @@ public class PackingUI : MonoBehaviour
     private void PutAway(IngredientDispenser tub)
     {
         FlavorShelf.Instance.PutAway(tub);
-        AudioManager.Instance.Play("ButtonPop", 0.85f);
+        AudioManager.Instance.Play("PutDown", 0.85f);
         Haptics.Light();
         Refresh();
     }

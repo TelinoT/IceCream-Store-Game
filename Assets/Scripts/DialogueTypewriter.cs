@@ -13,8 +13,9 @@ public class DialogueTypewriter : MonoBehaviour
     
     [Header("Audio")]
     public string blipSoundName = "TalkBlip"; // The sound to play from your AudioManager
-    [Range(1, 4)]
-    public int blipFrequency = 2; // Plays a sound every X letters (so it's not too annoying)
+    public float syllableGap = 0.13f; // The shortest time between two murmured syllables
+    public float Voice { get; set; } = 1f; // Higher or lower, depending on who talks
+    private float nextSyllable = 0f;
 
     // For players who want to see the whole text right away
     public const string OffKey = "TypingOff";
@@ -61,6 +62,9 @@ public class DialogueTypewriter : MonoBehaviour
         isTyping = false;
     }
 
+    private static bool IsNewSyllable(string letters, int index) => IsVowel(letters[index]) && (index == 0 || !IsVowel(letters[index - 1]));
+    private static bool IsVowel(char letter) => "aeiouyAEIOUY".IndexOf(letter) >= 0;
+
     private IEnumerator TypeRoutine(string textToType)
     {
         isTyping = true;
@@ -79,7 +83,7 @@ public class DialogueTypewriter : MonoBehaviour
         if (!IsOn)
         {
             textMesh.maxVisibleCharacters = totalVisibleCharacters;
-            AudioManager.Instance.Play(blipSoundName);
+            AudioManager.Instance.Play(blipSoundName, Voice);
             isTyping = false;
             yield break;
         }
@@ -88,14 +92,13 @@ public class DialogueTypewriter : MonoBehaviour
         {
             textMesh.maxVisibleCharacters = visibleCount;
 
-            // Play the blip sound, but skip spaces so it feels rhythmic!
-            if (visibleCount > 0 && visibleCount % blipFrequency == 0)
+            // One soft sound for each syllable, so it sounds like murmuring
+            if (visibleCount > 0 && Time.time >= nextSyllable && IsNewSyllable(letters, visibleCount - 1))
             {
-                char lastChar = letters[visibleCount - 1];
-                if (lastChar != ' ')
-                {
-                    AudioManager.Instance.Play(blipSoundName);
-                }
+                nextSyllable = Time.time + syllableGap;
+                // The voice goes up at the end of a question
+                bool isQuestion = letters.IndexOf('?', visibleCount - 1) is int end && end >= 0 && end - visibleCount < 8;
+                AudioManager.Instance.Play(blipSoundName, Voice * (isQuestion ? 1.12f : 1f));
             }
 
             // Check if we just typed a punctuation mark to add a dramatic pause

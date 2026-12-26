@@ -49,6 +49,18 @@ public class CustomerWalker : MonoBehaviour
     public bool IsImpatient { get; set; }
     public bool IsSpeaking { get; set; }
 
+    // How high this person sounds, always the same for the same look
+    public float Voice
+    {
+        get
+        {
+            CustomerOutfit look = GetComponentInChildren<CustomerOutfit>(); // Only finds the one that is visible
+            if (look == null) return 1f;
+            float own = Mathf.Abs(Animator.StringToHash(look.name) % 100) / 100f; // 0 to 1
+            return (look.name.Contains("_Male_") ? 0.72f : 1f) + own * 0.16f;
+        }
+    }
+
     private Transform treat;
     private bool isCone;
     private Transform treatFood; // Everything that isn't the cone or cup
@@ -257,6 +269,7 @@ public class CustomerWalker : MonoBehaviour
         seatPosition = seat.position;
 
         Play("SitDown", 0.2f);
+        AudioManager.Instance.PlayAt("Chair", transform.position);
         for (float t = 0f; t < 1f; t += DeltaTime / 1.15f)
         {
             float slide = Mathf.SmoothStep(0f, 1f, t / 0.6f);
@@ -277,6 +290,7 @@ public class CustomerWalker : MonoBehaviour
         Quaternion endRotation = Quaternion.LookRotation(start - OnFloor(besideSeat));
 
         Play("StandUp", 0.15f);
+        AudioManager.Instance.PlayAt("Chair", transform.position, 1.1f);
         for (float t = 0f; t < 1f; t += DeltaTime / 1f)
         {
             float slide = Mathf.SmoothStep(0f, 1f, (t - 0.35f) / 0.65f);
@@ -375,7 +389,7 @@ public class CustomerWalker : MonoBehaviour
 
         // A foot touches the floor at the beginning and in the middle of the animation
         int newSteps = Mathf.FloorToInt(state.normalizedTime * 2f);
-        if (newSteps != steps && transform.position.x < GuestManager.Instance.doorPoint.position.x) AudioManager.Instance.Play("Footstep");
+        if (newSteps != steps && transform.position.x < GuestManager.Instance.doorPoint.position.x) AudioManager.Instance.PlayAt("Footstep", transform.position);
         steps = newSteps;
     }
 

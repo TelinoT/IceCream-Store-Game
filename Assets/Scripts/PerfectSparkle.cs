@@ -25,7 +25,7 @@ public class PerfectSparkle : MonoBehaviour
         sparkles.Play();
         CameraLean.Instance.Focus(CameraLean.Instance.finishedLean, 0.9f);
         
-        AudioManager.Instance.Play("Perfect");
+        AudioManager.Instance.Play("Sparkle");
         Haptics.Success();
     }
 }

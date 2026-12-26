@@ -222,7 +222,7 @@ public class DecorationExtraUIManager : MonoBehaviour
 
     private void Place(DecorationSpot spot, DecorationCard card)
     {
-        AudioManager.Instance.Play("ButtonPop");
+        AudioManager.Instance.Play("PutDown");
         if (card.Decoration.IsActive() && card.Decoration.SavedStyle == card.Style)
         {
             if (previewSpot != spot) EndPreview();
