@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -10,70 +11,78 @@ public class TaskNotificationManager : MonoBehaviour
     [Header("UI References")]
     public RectTransform bannerRect;
     public TMP_Text taskNameText;
+    public CanvasGroup bannerGroup;
+    public RectTransform pin;
 
     [Header("Animation Settings")]
-    public float slideDuration = 0.4f;
     public float displayDuration = 2.5f;
     public float minDisplayDuration = 1.4f;
-    
-    [Tooltip("Where it hides (e.g., Far right, off the screen)")]
-    public Vector2 offScreenPos = new Vector2(800f, 0f); 
-    
-    [Tooltip("Where it rests on screen (e.g., Just inside the right edge)")]
-    public Vector2 onScreenPos = new Vector2(-20f, 0f);
+    [Tooltip("Where the upper right corner of the note rests, seen from the upper right corner of the screen")]
+    public Vector2 onScreenPos = new Vector2(-52f, -44f);
+    public float restAngle = -1.2f;
+    public float dropTime = 0.24f, swingTime = 0.9f, stampTime = 0.16f, fallTime = 0.75f;
+    [Tooltip("How far the note swings on its pin, in degrees")]
+    public float swingAngle = 5f;
 
-    [Header("Fitting The Text")]
-    [Tooltip("The banner gets wider until the text is this wide, after that it gets taller")]
+    [Header("Note")]
+    public TaskUIManager taskUI; // Knows the picture of every task
+    public Image icon;
+    public GameObject checkMark; // Only for finished tasks
+    public Sprite newsIcon;
+    public Color newsColor = Color.white, headingColor = Color.red;
+    [Tooltip("The note gets wider until the text is this wide, after that the text gets smaller")]
     public float maxTextWidth = 520f;
-    [Tooltip("Free space around the text")]
-    public float textPadding = 14f;
-
-    private Vector2 bannerSize, textSize; // As designed in the scene, the banner never gets smaller than this
-    private Vector2 fitOffset; // Keeps the right and top edge in place when the banner grows
+    [Tooltip("Free space right of the text, with and without the check mark")]
+    public float checkSpace = 100f, emptySpace = 34f;
 
     private class Notification
     {
         public string text, sound;
         public System.Action onShow;
+        public TaskData task;
     }
 
     private readonly Queue<Notification> notificationQueue = new Queue<Notification>();
     private bool isAnimating = false;
+    private Vector2 restPosition;
 
     void Awake()
     {
         Instance = this;
-        if (bannerRect != null)
-        {
-            bannerRect.anchoredPosition = offScreenPos;
-            bannerSize = bannerRect.sizeDelta;
-        }
-        if (taskNameText != null) textSize = taskNameText.rectTransform.sizeDelta;
+        bannerGroup.alpha = 0f;
     }
 
-    // Every text keeps the same readable size, the banner grows around it
-    private void FitBanner(string text)
+    // The first line is the heading. The note always gets as wide as its text.
+    private void Fill(Notification notification)
     {
-        taskNameText.enableAutoSizing = false;
-        taskNameText.fontSize = taskNameText.fontSizeMax;
+        string[] lines = notification.text.Split(new[] { '\n' }, 2);
+        string text = $"<color=#{ColorUtility.ToHtmlStringRGB(headingColor)}><size=117%>{lines[0]}</size></color>";
+        if (lines.Length > 1) text += "\n" + lines[1];
         taskNameText.text = text;
 
-        // Some air left and right, this also stops rounding from wrapping the last word
-        float width = Mathf.Ceil(taskNameText.GetPreferredValues(text, maxTextWidth, Mathf.Infinity).x) + textPadding * 2f;
-        width = Mathf.Clamp(width, textSize.x, maxTextWidth + textPadding * 2f);
-        float height = Mathf.Ceil(taskNameText.GetPreferredValues(text, width, Mathf.Infinity).y);
+        bool isTask = notification.task != null;
+        checkMark.SetActive(isTask);
+        TaskIcon picture = isTask ? taskUI.GetIcon(notification.task) : new TaskIcon { sprite = newsIcon, color = newsColor };
+        icon.sprite = picture.sprite;
+        icon.color = picture.color;
 
-        Vector2 size = new Vector2(bannerSize.x + width - textSize.x, Mathf.Max(bannerSize.y, height + textPadding * 2f));
-        bannerRect.sizeDelta = size;
-        taskNameText.rectTransform.sizeDelta = new Vector2(width, height);
-        fitOffset = (bannerSize - size) * 0.5f;
+        RectTransform textRect = taskNameText.rectTransform;
+        float width = Mathf.Min(maxTextWidth, Mathf.Ceil(taskNameText.GetPreferredValues(text, Mathf.Infinity, Mathf.Infinity).x) + 6f);
+        textRect.sizeDelta = new Vector2(width, textRect.sizeDelta.y);
+        bannerRect.sizeDelta = new Vector2(textRect.anchoredPosition.x + width + (isTask ? checkSpace : emptySpace), bannerRect.sizeDelta.y);
+        restPosition = onScreenPos + Vector2.left * bannerRect.sizeDelta.x / 2f; // It hangs on the pin in the middle
     }
 
-    public void ShowNotification(TaskData task) => ShowNotification("Task Complete:\n" + task.Title);
+    public void ShowNotification(TaskData task) => Add(new Notification { text = "All done!\n" + task.Goal, sound = "Perfect", task = task });
 
     public void ShowNotification(string text, string sound = "Perfect", System.Action onShow = null)
     {
-        notificationQueue.Enqueue(new Notification { text = text, sound = sound, onShow = onShow });
+        Add(new Notification { text = text, sound = sound, onShow = onShow });
+    }
+
+    private void Add(Notification notification)
+    {
+        notificationQueue.Enqueue(notification);
         
         if (!isAnimating)
         {
@@ -99,15 +108,13 @@ public class TaskNotificationManager : MonoBehaviour
             
             if (taskNameText != null) 
             {
-                FitBanner(notification.text);
+                Fill(notification);
             }
             
-            if (AudioManager.Instance != null) AudioManager.Instance.Play(notification.sound);
             notification.onShow?.Invoke();
-            Haptics.Success();
 
-            // 1. Slide In
-            yield return StartCoroutine(SlideBanner(offScreenPos, onScreenPos + fitOffset, 1.4f));
+            // 1. Gets pinned up
+            yield return PinUp(notification.sound);
 
             // 2. Wait
             // Goes away a bit earlier when the next customer starts to talk
@@ -117,8 +124,8 @@ public class TaskNotificationManager : MonoBehaviour
                 yield return null;
             }
 
-            // 3. Slide Out
-            yield return StartCoroutine(SlideBanner(onScreenPos + fitOffset, offScreenPos, 0f));
+            // 3. Falls down
+            yield return FallDown();
             
             yield return new WaitForSecondsRealtime(0.2f);
         }
@@ -126,20 +133,62 @@ public class TaskNotificationManager : MonoBehaviour
         isAnimating = false;
     }
 
-    // "overshoot" lets it swing a bit too far and back
-    private IEnumerator SlideBanner(Vector2 start, Vector2 end, float overshoot)
+    // The note lands on the wall, the pin goes in and the check mark gets stamped on. Unscaled, because the game is paused at night.
+    private IEnumerator PinUp(string sound)
     {
-        float elapsed = 0f;
-        while (elapsed < slideDuration)
-        {
-            elapsed += Time.unscaledDeltaTime; // Keep moving while the game is paused at night
-            float t = elapsed / slideDuration;
-            float easeT = 1f + (overshoot + 1f) * Mathf.Pow(t - 1f, 3f) + overshoot * Mathf.Pow(t - 1f, 2f);
+        pin.localScale = Vector3.zero;
+        Transform check = checkMark.transform;
+        check.localScale = Vector3.zero;
 
-            bannerRect.anchoredPosition = Vector2.LerpUnclamped(start, end, easeT);
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / dropTime)
+        {
+            float ease = t * t;
+            bannerGroup.alpha = Mathf.Clamp01(t * 2.5f);
+            bannerRect.localScale = Vector3.one * Mathf.Lerp(1.3f, 1f, ease);
+            bannerRect.anchoredPosition = restPosition + Vector2.up * Mathf.Lerp(40f, 0f, ease);
+            bannerRect.localEulerAngles = Vector3.forward * Mathf.Lerp(restAngle + 7f, restAngle + swingAngle, ease);
             yield return null;
         }
-        
-        bannerRect.anchoredPosition = end;
+        bannerGroup.alpha = 1f;
+        bannerRect.localScale = Vector3.one;
+        bannerRect.anchoredPosition = restPosition;
+
+        AudioManager.Instance.Play("ButtonPop");
+        Haptics.Tick();
+        StartCoroutine(PanelMotion.Pop(pin, 0f, 0.2f));
+
+        bool isStamped = false;
+        for (float time = 0f; time < swingTime; time += Time.unscaledDeltaTime)
+        {
+            float t = time / swingTime;
+            bannerRect.localEulerAngles = Vector3.forward * (restAngle + Mathf.Cos(t * Mathf.PI * 5f) * swingAngle * (1f - t) * (1f - t));
+
+            float stamp = Mathf.Clamp01((time - 0.3f) / stampTime);
+            if (stamp > 0f) check.localScale = Vector3.one * Mathf.Lerp(2f, 1f, stamp * stamp);
+            if (stamp >= 1f && !isStamped)
+            {
+                isStamped = true;
+                AudioManager.Instance.Play(sound);
+                Haptics.Success();
+            }
+            yield return null;
+        }
+        bannerRect.localEulerAngles = Vector3.forward * restAngle;
+        check.localScale = Vector3.one;
+    }
+
+    // The pin comes out and the paper flutters down
+    private IEnumerator FallDown()
+    {
+        AudioManager.Instance.Play("ButtonPop", 0.85f);
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / fallTime)
+        {
+            pin.localScale = Vector3.one * Mathf.Clamp01(1f - t * 6f);
+            bannerRect.anchoredPosition = restPosition + new Vector2(Mathf.Sin(t * Mathf.PI * 1.5f) * 34f, -320f * t * t);
+            bannerRect.localEulerAngles = Vector3.forward * (restAngle - Mathf.Sin(t * Mathf.PI * 0.9f) * 12f);
+            bannerGroup.alpha = Mathf.Clamp01((1f - t) * 1.8f);
+            yield return null;
+        }
+        bannerGroup.alpha = 0f;
     }
 }

@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_flavor_rainbow
   displayName: Rainbow
-  description: 'All the colors at once, with little stars.
-
-    (+6$)'
+  description: Every color at once, and little stars.
   icon: {fileID: 21300000, guid: 9385b73fa8e34462e99446a3ebdaf651, type: 3}
   category: 1
   requiredLevel: 9

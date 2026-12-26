@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: pretty_shop
   displayName: Pretty Shop
-  description: Every 5 decorations in your shop raise the maximum tip.
+  description: People can tip more for every 5 decorations in your shop.
   icon: {fileID: 21300000, guid: b043741bdd6cf4678a16e40eedc0e25f, type: 3}
   category: 0
   requiredLevel: 2

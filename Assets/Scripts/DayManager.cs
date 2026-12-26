@@ -72,10 +72,7 @@ public class DayManager : MonoBehaviour
     [Header("Phase 1: Summary Panel")]
     public GameObject summaryPanel;
     public RectTransform summaryPanelRect; 
-    public TextMeshProUGUI summaryDayText; 
-    public TextMeshProUGUI dailyEarningsText;
-    public TextMeshProUGUI dailyXPText;
-    public TextMeshProUGUI totalCoinsText;
+    public DayReceipt receipt;
     public GameObject DayTimeUI;
 
     [Header("Phase 2: Night Hub Panel")]
@@ -272,53 +269,17 @@ public class DayManager : MonoBehaviour
         
         int dailyCoins = EconomyManager.Instance.coins - coinsAtStartOfDay;
         int dailyXP = EconomyManager.Instance.xp - xpAtStartOfDay;
-        int totalBank = EconomyManager.Instance.coins;
-
-        if (summaryDayText != null) summaryDayText.text = "Day " + (currentDay - 1); // EndShift already moved on to the next day
+        DaySummary summary = DaySummary.Instance;
         
         if (summaryPanel != null) 
         {
             summaryPanel.SetActive(true);
             if (summaryPanelRect != null) StartCoroutine(SlidePanelIn(summaryPanelRect, offScreenTop, summaryOriginalPos));
             
-            StartCoroutine(TickUpStats(dailyCoins, dailyXP, totalBank));
-            if (DaySummary.Instance != null) DaySummary.Instance.Show();
+            // EndShift already moved on to the next day
+            StartCoroutine(receipt.Print(currentDay - 1, customersServedToday, summary.HappyCustomers, dailyCoins, summary.Tips, dailyXP));
+            summary.Show();
         }
-    }
-
-    private IEnumerator TickUpStats(int targetCoins, int targetXP, int finalBank)
-    {
-        float duration = 1.0f; 
-        float elapsed = 0f;
-        
-        int startingBank = finalBank - targetCoins;
-
-        if (dailyEarningsText != null) dailyEarningsText.text = "+ " + Money.Text(0);
-        if (dailyXPText != null) dailyXPText.text = "+ 0 XP";
-        if (totalCoinsText != null) totalCoinsText.text = "Bank: " + Money.Text(startingBank);
-
-        yield return new WaitForSecondsRealtime(0.2f);
-
-        while (elapsed < duration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = elapsed / duration;
-            float easeT = 1f - Mathf.Pow(1f - t, 3f); 
-
-            int currentCoins = Mathf.RoundToInt(Mathf.Lerp(0, targetCoins, easeT));
-            int currentXP = Mathf.RoundToInt(Mathf.Lerp(0, targetXP, easeT));
-            int currentBank = Mathf.RoundToInt(Mathf.Lerp(startingBank, finalBank, easeT));
-
-            if (dailyEarningsText != null) dailyEarningsText.text = "+ " + Money.Text(currentCoins);
-            if (dailyXPText != null) dailyXPText.text = "+ " + currentXP + " XP";
-            if (totalCoinsText != null) totalCoinsText.text = "Bank: " + Money.Text(currentBank);
-
-            yield return null;
-        }
-
-        if (dailyEarningsText != null) dailyEarningsText.text = "+ " + Money.Text(targetCoins);
-        if (dailyXPText != null) dailyXPText.text = "+ " + targetXP + " XP";
-        if (totalCoinsText != null) totalCoinsText.text = "Bank: " + Money.Text(finalBank);
     }
 
     public void TransitionToNight()

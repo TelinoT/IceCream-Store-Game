@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Event_Painting
   m_EditorClassIdentifier: 
   title: Painting class
-  notice: The painters are out with their colors. They want an ice cream like a painting.
+  notice: The painting class is outside today. They want an ice cream that looks
+    like a painting.
   icon: {fileID: 21300000, guid: 0b79610746b474c51bcb335719f008c2, type: 3}
   color: {r: 0.78039217, g: 0.41960785, b: 0.7529412, a: 1}
   isWeather: 0

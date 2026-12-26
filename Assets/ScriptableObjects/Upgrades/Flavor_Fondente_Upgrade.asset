@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_flavor_fondente
   displayName: Fondente
-  description: Dark chocolate with chocolate curls.
+  description: Dark chocolate with even more chocolate on top.
   icon: {fileID: 21300000, guid: 723dc26c690944f2f9984ea6b9500b17, type: 3}
   category: 1
   requiredLevel: 1

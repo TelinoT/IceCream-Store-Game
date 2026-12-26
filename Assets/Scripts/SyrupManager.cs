@@ -9,6 +9,8 @@ public class SyrupManager : MonoBehaviour
     public Camera mainCam;
     public Camera topDownCamTarget; 
     public GameObject syrupUIPanel; // Assign a UI panel containing your "Done" button
+    [Tooltip("The other buttons make room for the Done button")]
+    public GameObject[] hiddenWhileDrawing;
     public float transitionDuration = 0.4f;
     [Tooltip("How far the camera stays above the highest scoop. Any closer and it would look inside of it.")]
     public float cameraDistance = 0.45f;
@@ -110,6 +112,7 @@ public class SyrupManager : MonoBehaviour
         mainCam.fieldOfView = topDownCamTarget.fieldOfView;
 
         syrupUIPanel.SetActive(true);
+        foreach (GameObject button in hiddenWhileDrawing) button.SetActive(false);
 
         // Hide the held bottle so it doesn't block our top-down view
         if (heldSyrupBottle != null) heldSyrupBottle.SetActive(false);
@@ -224,6 +227,7 @@ public class SyrupManager : MonoBehaviour
     {
         StopDrawing();
         syrupUIPanel.SetActive(false);
+        foreach (GameObject button in hiddenWhileDrawing) button.SetActive(true);
         isSyrupModeActive = false;
         lastPointTime = -1f;
         Haptics.Light();

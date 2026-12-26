@@ -17,20 +17,20 @@ MonoBehaviour:
     type: 3}
   encounters:
   - introLines:
-    - Hey there! I hear you are new here. I love seeing new businesses so I wanted
-      to check this place out.
-    - I am quite stuck behind a desk all day so I love seeing people be a bit more
-      adventurous.
-    - Honestly, I've been dreaming of starting my own thing, but the corporate paycheck
-      is a heavy anchor to drop.
+    - Hey! You're new here, right? I walk past every day and today I finally thought,
+      okay, I'm going in.
+    - I sit in an office all day, so I get a bit jealous when somebody just goes
+      and opens an ice cream shop.
+    - I've wanted my own place for years. But then I get paid at the end of the month
+      and forget about it again.
     optionA_Text: You should go for it!
-    optionB_Text: It's definitely a lot of hard work.
+    optionB_Text: It's a lot of work, you know.
     responseA_Lines:
-    - I don't know. For now let me see how the pros do it. I'll be watching how you
-      run this place for a bit and try some of your ice cream.
+    - Ha, maybe. I'll come by now and then and watch you, if that's okay. First I
+      want to see if you can really live off ice cream.
     responseB_Lines:
-    - Yeah, you're right. For now let me see how the pros do it. I'll be watching
-      how you run this place for a bit and try some of your ice cream.
+    - Yeah, I figured. I'll come by now and then and watch you, if that's okay. First
+      I want to see if you can really live off ice cream.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 63ed99c9379014d1db7983825c0c40b4, type: 2}
@@ -47,19 +47,20 @@ MonoBehaviour:
     inventionRightLine: 
     inventionWrongLine: 
   - introLines:
-    - Hey again! I've been back a few times now, just... watching. Don't mind me.
-    - I started doing something a little crazy on my lunch breaks, running numbers.
-      Rent, ingredients, margins.
-    - Turns out small food businesses have way better margins than I expected. Better
-      than my current job's stock options, honestly.
-    optionA_Text: Careful, you're starting to sound like a business owner.
-    optionB_Text: Numbers are one thing. Actually doing it is another.
+    - Hey, me again. I was here a few times this week, I just didn't want to bother
+      you.
+    - I've started doing math on my lunch break. Rent, flour, what an oven costs.
+      My colleagues think I'm working.
+    - I always thought you can't make money with food. But it looks like you kind
+      of can?
+    optionA_Text: You sound like a shop owner already.
+    optionB_Text: Doing it is different from doing the math.
     responseA_Lines:
-    - Ha! Maybe I am. Let me keep watching a bit longer, though. I want to see real
-      money move through this place before I trust the spreadsheet.
+    - Don't say that, I'll get ideas. I still don't quite trust my numbers. Show
+      me a few more good days first.
     responseB_Lines:
-    - Yeah... fair. Talk is cheap. Let me actually watch some real money come in
-      before I get ahead of myself.
+    - Yeah, that's what my sister says too. I still don't quite trust my numbers.
+      Show me a few more good days first.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 78d47c5006b84d2bafa48aff50e823a7, type: 2}
@@ -76,21 +77,20 @@ MonoBehaviour:
     inventionRightLine: 
     inventionWrongLine: 
   - introLines:
-    - So. I did something today.
-    - I handed in my two weeks' notice.
-    - My manager asked what I was doing instead and I just said 'baking' and walked
-      out before he could talk me out of it.
-    - I have no idea if this was smart. But watching this place actually make money,
-      day after day, it made the leap feel possible.
-    optionA_Text: That's terrifying and amazing. Good for you.
-    optionB_Text: That's a huge risk. Are you sure about this?
+    - So, um. I did something today.
+    - I quit my job.
+    - My boss asked what I'm going to do now. I said baking, and then I just left,
+      because I didn't know what else to say.
+    - I don't know if that was smart. But I kept thinking about you standing here
+      every day, and it seems to work out.
+    optionA_Text: Wow. Good for you!
+    optionB_Text: Are you sure about this?
     responseA_Lines:
-    - Terrifying is right! But I'd rather regret trying than regret never finding
-      out. Now I really need to see this place print money, for my own confidence
-      as much as anything.
+    - Thanks. I've been sweating since nine this morning. Please have a few really
+      good days now, I need something to hold on to.
     responseB_Lines:
-    - No, not even a little. But staying was starting to feel like the bigger risk.
-      Help me prove myself right. Let me keep watching the register run hot.
+    - No! Not at all. But I didn't want to sit there for another ten years. Please
+      have a few really good days now, I need something to hold on to.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 095166469c0c4ff99f7dbda8d80b8ea7, type: 2}
@@ -107,20 +107,20 @@ MonoBehaviour:
     inventionRightLine: 
     inventionWrongLine: 
   - introLines:
-    - I found a spot. A tiny, ugly little storefront two blocks from here, with a
-      leaky roof and a landlord who overpriced it.
-    - But it's got a window facing the street, and I keep picturing bread cooling
-      on racks in it.
-    - The bank wants to see 'proof of concept' before they'll even talk to me. So...
-      I'm basically asking your shop to be my business plan.
-    optionA_Text: Then let's give them the best proof of concept they've ever seen.
-    optionB_Text: A leaky roof and a rude landlord? Sounds perfect, honestly.
+    - I found a place. It's tiny and pretty ugly, two blocks from here. The roof
+      leaks and the landlord wants way too much for it.
+    - But there's a big window to the street, and I can already see the bread in
+      it.
+    - The bank wants proof that a small shop can work around here. So I told them
+      about you. I hope that's okay.
+    optionA_Text: Sure! Let's show them.
+    optionB_Text: A leaky roof? Sounds lovely.
     responseA_Lines:
-    - That's the spirit I needed. Let's make this place's numbers so good the bank
-      can't say no.
+    - Thank you, really. The man at the bank didn't smile once. So we need good numbers,
+      okay?
     responseB_Lines:
-    - Ha, exactly. Nothing says 'small business' quite like that. Let's give the
-      bank a reason to say yes.
+    - I know, I know. I already bought two buckets. The man at the bank didn't smile
+      once. So we need good numbers, okay?
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 5217d59326eb4b2b9c47a68184b066b8, type: 2}
@@ -137,20 +137,18 @@ MonoBehaviour:
     inventionRightLine: 
     inventionWrongLine: 
   - introLines:
-    - I signed the lease this morning. It's official. I own a leaky, overpriced storefront
-      now.
-    - And I have never wanted to throw up more in my entire life.
-    - Every worst case scenario is playing on a loop in my head. What if nobody comes?
-      What if I made the biggest mistake of my life?
-    optionA_Text: Every business owner feels this. You keep opening the doors anyway.
-    optionB_Text: You already made the scariest decision. The rest is just showing
-      up.
+    - I signed it this morning. The place with the roof is mine now.
+    - I've felt sick ever since. I had to sit down on the way here.
+    - What if nobody comes? What if I'm standing there with two hundred rolls and
+      nobody comes?
+    optionA_Text: I still worry about that every morning.
+    optionB_Text: Then you bring the rolls to me.
     responseA_Lines:
-    - ...Yeah. Yeah, okay. One more stretch behind your counter, then. Let me borrow
-      some more of your confidence before I use up all of mine.
+    - You do? Okay. That helps, actually. Can I hang around here a bit longer? It
+      calms me down.
     responseB_Lines:
-    - That actually helps. The scary part's done. I just have to keep doing the next
-      thing. Let me watch you do 'the next thing' a bit more first.
+    - All two hundred? Okay. That helps, actually. Can I hang around here a bit longer?
+      It calms me down.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: eae505c9a6ea4095b24788a7eb8ee7ed, type: 2}
@@ -167,14 +165,12 @@ MonoBehaviour:
     inventionRightLine: 
     inventionWrongLine: 
   - introLines:
-    - I need you to come see something. Well, you can't, you're stuck running a shop.
-      So I brought a picture instead.
-    - It's a menu board. In a window. With my handwriting on it, and a name I'm still
-      not sure sounds professional enough. It just says 'The Breadwinner'.
-    - We open Saturday. I wouldn't be doing this without a stranger who let me linger
-      at his counter for a month straight and never once complained.
-    - So, thank you. Genuinely. Whatever you're doing here, keep doing it. It changes
-      people's lives more than you know. Mine, for one.
+    - I wanted to show you something, but you can't leave the shop. So I took a picture.
+    - That's my sign. I painted it myself, you can tell. It's called The Breadwinner.
+      My sister came up with that.
+    - We open on Saturday. I hardly sleep, but I think it's the good kind.
+    - You never once asked me why I was standing around here for so long. I don't
+      think I would have done it otherwise. So, thanks. And come get some bread!
     optionA_Text: 
     optionB_Text: 
     responseA_Lines: []

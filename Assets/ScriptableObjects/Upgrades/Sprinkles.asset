@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_sprinkles
   displayName: Sprinkles
-  description: "Nice sprinkles for your ice cream. \n(+1$)"
+  description: Shake them on, everybody likes sprinkles.
   icon: {fileID: 21300000, guid: 535a126b64cea4dffbd8d370d46a4f4a, type: 3}
   category: 2
   requiredLevel: 1

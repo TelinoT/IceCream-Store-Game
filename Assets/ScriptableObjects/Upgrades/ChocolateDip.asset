@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_chocolatedip
   displayName: Chocolate Dip
-  description: 'Dip cones into melted chocolate.
-
-    (+3$)'
+  description: Dip cones into melted chocolate.
   icon: {fileID: 21300000, guid: 0eaa8cf2ee13e466ea19f7c30059cc3f, type: 3}
   category: 2
   requiredLevel: 3

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_flavor_pistacchio
   displayName: Pistacchio
-  description: With crunchy pieces of real nuts.
+  description: With crunchy bits of nut.
   icon: {fileID: 21300000, guid: 93d42bf15976847e3a6ef4fceb4e858a, type: 3}
   category: 1
   requiredLevel: 1

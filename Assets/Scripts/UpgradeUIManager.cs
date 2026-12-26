@@ -11,10 +11,15 @@ public class UpgradeUIManager : MonoBehaviour
     public GameObject upgradesPanel;
     private RectTransform upgradesPanelRect; 
     public Transform scrollViewContent;
-    public GameObject upgradeButtonPrefab;
+    [Tooltip("For perks and toppings")]
+    public UpgradeCard cardPrefab;
+    public UpgradeCard flavorCardPrefab;
+    public ShopTab[] tabs;
 
-    [Tooltip("How many flavors are on the counter, only shown next to the flavors")]
-    public TMP_Text counterText;
+    [Tooltip("In a bubble above the cards, tells where a new flavor went")]
+    public TMP_Text messageText;
+    public float messageTime = 2.5f;
+    private Coroutine messageRoutine;
 
     [Tooltip("A lamp above the counter, only on while shopping, because it is night")]
     public Light counterLight;
@@ -37,7 +42,7 @@ public class UpgradeUIManager : MonoBehaviour
     private Coroutine currentAnim;
     private bool isAnimating = false;
 
-    private readonly List<System.Action> buttonRefreshers = new List<System.Action>();
+    private readonly List<UpgradeCard> cards = new List<UpgradeCard>();
 
     private UpgradeCategory currentCategory = UpgradeCategory.Perk;
     
@@ -105,8 +110,9 @@ public class UpgradeUIManager : MonoBehaviour
         
         EndPreview();
         
+        HideMessage();
+        foreach (ShopTab tab in tabs) tab.SetSelected(tab.category == category);
         PopulateUpgrades();
-        RefreshCounterText();
     }
 
     // --- ANIMATION COROUTINES WITH CAMERA LOGIC ---
@@ -202,84 +208,82 @@ public class UpgradeUIManager : MonoBehaviour
     
     private void PopulateUpgrades()
     {
-        buttonRefreshers.Clear();
-        
-        foreach (Transform child in scrollViewContent)
+        cards.Clear();
+        foreach (Transform child in scrollViewContent) Destroy(child.gameObject);
+
+        // Everything that can still be bought comes first
+        foreach (UpgradeData upgrade in UpgradeManager.Instance.allUpgrades.Where(u => u.category == currentCategory).OrderBy(u => UpgradeCard.IsDone(u) ? 1 : 0))
         {
-            Destroy(child.gameObject);
+            IceCreamIngredient ingredient = FindIngredient(upgrade);
+            bool isFlavor = ingredient != null && ingredient.type == IngredientType.Flavor;
+
+            UpgradeCard card = Instantiate(isFlavor ? flavorCardPrefab : cardPrefab, scrollViewContent);
+            card.Setup(upgrade, ingredient);
+            card.cardButton.onClick.AddListener(() => PreviewUpgrade(upgrade));
+            card.buyButton.button.onClick.AddListener(() => Buy(upgrade, card));
+            cards.Add(card);
         }
-
-        foreach (UpgradeData upgrade in UpgradeManager.Instance.allUpgrades.Where(u => u.category == currentCategory))
-        {
-            GameObject btnObj = Instantiate(upgradeButtonPrefab, scrollViewContent);
-            GameObject child = btnObj.transform.GetChild(0).gameObject;
-            
-            TMP_Text nameText = child.transform.Find("NameText").GetComponent<TMP_Text>();
-            TMP_Text descText = child.transform.Find("DescText").GetComponent<TMP_Text>();
-            TMP_Text levelText = child.transform.Find("LevelText").GetComponent<TMP_Text>();
-            Button buyBtn = child.transform.Find("BuyButton").GetComponent<Button>();
-            TMP_Text costText = buyBtn.transform.GetChild(0).GetComponent<TMP_Text>();
-
-            Transform iconTransform = child.transform.Find("IconImage");
-            if (iconTransform != null)
-            {
-                Image iconImage = iconTransform.GetComponent<Image>();
-                if (upgrade.icon != null)
-                {
-                    iconImage.sprite = upgrade.icon;
-                    iconImage.enabled = true;
-                }
-            }
-
-            buttonRefreshers.Add(() => UpdateButtonUI(upgrade, levelText, costText, buyBtn));
-
-            nameText.text = upgrade.displayName;
-            descText.text = upgrade.description;
-
-            UpdateButtonUI(upgrade, levelText, costText, buyBtn);
-
-            // --- NEW: Add Preview Listener to the main button background ---
-            Button mainBtn = btnObj.GetComponent<Button>();
-            if (mainBtn != null) 
-            {
-                mainBtn.onClick.AddListener(() => PreviewUpgrade(upgrade));
-            }
-
-            buyBtn.onClick.AddListener(() =>
-            {
-                if (UpgradeManager.Instance.TryBuyUpgrade(upgrade))
-                {
-                    FlavorShelf.Instance.Refresh(); // Maybe there is a new place now
-
-                    // Refresh every card, since the others may be too expensive now
-                    foreach (System.Action refresh in buttonRefreshers) refresh();
-                    RefreshCounterText();
-                    TownNote note = FindFirstObjectByType<TownNote>();
-                    if (note != null) note.Refresh(); // The fifth flavor makes the town interesting
-                    if (PurchaseEffects.Instance != null) PurchaseEffects.Instance.Play((RectTransform)buyBtn.transform, child.transform);
-                    
-                    EndPreview();
-                    
-                    // With a full counter, a new flavor goes into the freezer first
-                    IngredientDispenser newDispenser = FindDispenser(upgrade);
-                    if (newDispenser != null && newDispenser.gameObject.activeInHierarchy) newDispenser.DropIn();
-                    else if (upgrade.category == UpgradeCategory.Flavor && upgrade.isOneTimeUnlock) counterText.text = $"{upgrade.displayName} is in the freezer until morning!";
-                }
-                else
-                {
-                    AudioManager.Instance.Play("Fail");
-                }
-            });
-        }
+        scrollViewContent.GetComponentInParent<ScrollRect>().horizontalNormalizedPosition = 0f;
     }
 
-    // --- FLAVORS ON THE COUNTER ---
-
-    private void RefreshCounterText()
+    private void Buy(UpgradeData upgrade, UpgradeCard card)
     {
-        FlavorShelf shelf = FlavorShelf.Instance;
-        counterText.transform.parent.gameObject.SetActive(currentCategory == UpgradeCategory.Flavor);
-        counterText.text = $"Places on the counter: {shelf.Capacity}";
+        if (!UpgradeManager.Instance.TryBuyUpgrade(upgrade))
+        {
+            AudioManager.Instance.Play("Fail");
+            return;
+        }
+
+        FlavorShelf.Instance.Refresh(); // Maybe there is a new place now
+        TownNote note = FindFirstObjectByType<TownNote>();
+        if (note != null) note.Refresh(); // The fifth flavor makes the town interesting
+        if (PurchaseEffects.Instance != null) PurchaseEffects.Instance.Play((RectTransform)card.buyButton.transform, card.body);
+
+        EndPreview();
+
+        // With a full counter, a new flavor goes into the freezer first
+        IngredientDispenser newDispenser = FindDispenser(upgrade);
+        if (newDispenser != null && newDispenser.gameObject.activeInHierarchy) newDispenser.DropIn();
+        else if (upgrade.category == UpgradeCategory.Flavor && upgrade.isOneTimeUnlock) ShowMessage($"{upgrade.displayName} is in the freezer until morning!");
+
+        // Every card, since the others may be too expensive now
+        foreach (UpgradeCard other in cards) other.Refresh();
+    }
+
+    // --- MESSAGE ABOVE THE CARDS ---
+
+    private void ShowMessage(string message)
+    {
+        HideMessage();
+        messageText.text = message;
+        messageRoutine = StartCoroutine(MessageRoutine());
+    }
+
+    private void HideMessage()
+    {
+        if (messageRoutine != null) StopCoroutine(messageRoutine);
+        messageRoutine = null;
+        messageText.transform.parent.gameObject.SetActive(false);
+    }
+
+    private IEnumerator MessageRoutine()
+    {
+        Transform bubble = messageText.transform.parent;
+        bubble.gameObject.SetActive(true);
+        yield return PanelMotion.Pop(bubble);
+        yield return new WaitForSecondsRealtime(messageTime);
+        bubble.gameObject.SetActive(false);
+        messageRoutine = null;
+    }
+
+    private IceCreamIngredient FindIngredient(UpgradeData upgrade)
+    {
+        IngredientDispenser dispenser = FindDispenser(upgrade);
+        if (dispenser != null) return dispenser.ingredient;
+        
+        // Some toppings have no box, like the chocolate for dipping
+        CustomerSpawner spawner = FindFirstObjectByType<CustomerSpawner>();
+        return spawner != null ? spawner.availableToppings.Find(t => t.unlockID == upgrade.upgradeID) : null;
     }
 
     private IngredientDispenser FindDispenser(UpgradeData upgrade)
@@ -326,52 +330,6 @@ public class UpgradeUIManager : MonoBehaviour
         }
     }
 
-    private void UpdateButtonUI(UpgradeData upgrade, TMP_Text levelText, TMP_Text costText, Button buyBtn)
-    {
-        int currentLevel = UpgradeManager.Instance.GetUpgradeLevel(upgrade.upgradeID);
-        int playerLevel = LevelManager.Instance != null ? LevelManager.Instance.currentLevel : 1;
-        
-        if (playerLevel < upgrade.requiredLevel)
-        {
-            levelText.text = "LOCKED";
-            costText.text = $"Unlocks Lvl {upgrade.requiredLevel}";
-            buyBtn.interactable = false;
-            return;
-        }
-
-        if (upgrade.isOneTimeUnlock)
-        {
-            levelText.text = currentLevel >= 1 ? "OWNED" : "UNOWNED";
-            
-            if (currentLevel >= 1)
-            {
-                costText.text = "BOUGHT";
-                buyBtn.interactable = false;
-            }
-            else
-            {
-                costText.text = $"Buy: {upgrade.baseCost}$";
-                buyBtn.interactable = PlayerPrefs.GetInt("Coins", 0) >= upgrade.baseCost;
-            }
-        }
-        else
-        {
-            levelText.text = $"{currentLevel} / {upgrade.maxLevel}";
-            
-            if (currentLevel >= upgrade.maxLevel)
-            {
-                costText.text = "MAXED";
-                buyBtn.interactable = false;
-            }
-            else
-            {
-                int cost = UpgradeManager.Instance.GetNextLevelCost(upgrade);
-                costText.text = $"Buy: {cost}$";
-                buyBtn.interactable = PlayerPrefs.GetInt("Coins", 0) >= cost;
-            }
-        }
-    }
-    
     private IEnumerator CleanScalePop(Transform target, Vector3 baseScale, Vector3 basePosition)
     {
         float duration = 0.3f; 

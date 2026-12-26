@@ -20,10 +20,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0ac8d77aad4a84960bcdce2da8f14895, type: 2}
   toppings: []
   price: 6
+  freeScoops: 0
+  freeGroup: 0
+  missingFlavor: {fileID: 0}
   orderLines:
   - '"Three scoops in a cone, so we can walk. The shutters, the garden, and little
-    Nora''s favourite."'
+    Nora''s favorite."'
   correctResponseLines:
-  - That's the one. That's the last evening of summer.
+  - That's it. That's exactly what it tasted like.
   wrongResponseLines:
-  - Close, but no. The shutters, the garden and my favourite. I'll find it.
+  - Close, but no. It was the shutters, the garden and my favorite. I'll keep trying
+    at home.

@@ -353,7 +353,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4281675338
-  m_fontColor: {r: 0.2901961, g: 0.18039216, b: 0.20784314, a: 1}
+  m_fontColor: {r: 0.47843137, g: 0.37254903, b: 0.33333334, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -376,7 +376,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 0.1
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
@@ -699,6 +699,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   desiredRecipe: {fileID: 0}
   speechText: {fileID: 8057947050079722155}
+  orderColor: {r: 0.8509804, g: 0.4117647, b: 0.37254903, a: 1}
   isVIP: 0
   vipData: {fileID: 0}
   currentEncounter:
@@ -730,7 +731,7 @@ MonoBehaviour:
   optionB_Button: {fileID: 8684763654505109240}
   optionB_Text: {fileID: 3963640558393017946}
   maxPatience: 19
-  maxTip: 2
+  maxTip: 3
   patienceColorGradient:
     serializedVersion: 2
     key0: {r: 0.9411765, g: 0.4862745, b: 0.50980395, a: 1}
@@ -762,14 +763,26 @@ MonoBehaviour:
     m_NumColorKeys: 3
     m_NumAlphaKeys: 2
   outOfPatienceLines:
-  - I can't wait any longer!
-  - This is taking forever. I'm out!
-  - Forget it, I'm going somewhere else!
+  - Sorry, I really have to go now.
+  - This is taking too long, I'm leaving.
+  - Never mind, I'll go somewhere else.
   maxCatHearts: 3
   secondChanceTime: 8
   decorationsPerTip: 5
   earlyCustomers: 3
-  secondChanceLine: Okay okay, I'll wait a little longer...
+  secondChanceLine: Okay, okay, I'll wait a bit longer.
+  wrongPickTip: 0.35
+  favoriteTip: 2
+  goodPickLines:
+  - Ooh, good choice!
+  - That's exactly what I like!
+  - How did you know?
+  mixedPickLines:
+  - Huh, I like that together.
+  - Oh, that's a funny mix. I like it!
+  poorPickLines:
+  - Hmm, not really what I meant, but it's nice too.
+  - Oh. Okay, I'll try it!
   handOverOffset: {x: -0.5, y: 0, z: -0.12}
   slideTime: 0.45
   isTimerPaused: 0
@@ -812,6 +825,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  avoidRecent: 0
 --- !u!114 &1608541676357615282
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -825,27 +839,40 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   nameText: {fileID: 9157165447395584151}
-  possibleNames:
-  - Oliver
+  femaleNames:
   - Emma
-  - Liam
   - Mia
-  - Noah
   - Ava
-  - Elijah
   - Sophia
-  - Lucas
   - Isabella
-  - Mateo
   - Amelia
-  - Leo
   - Harper
-  - Finn
   - Eni
-  - Felix
   - Clara
-  - Julian
   - Giulia
+  - Lina
+  - Zoe
+  - Hannah
+  - Maya
+  - Alma
+  - Ruby
+  maleNames:
+  - Oliver
+  - Liam
+  - Noah
+  - Elijah
+  - Lucas
+  - Mateo
+  - Leo
+  - Finn
+  - Felix
+  - Julian
+  - Sam
+  - Milo
+  - Emil
+  - Oscar
+  - Adam
+  - Hugo
 --- !u!1 &2031722871554612411
 GameObject:
   m_ObjectHideFlags: 0
@@ -1595,7 +1622,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.22745098, g: 0.16470589, b: 0.1882353, a: 0.39215687}
+  m_EffectColor: {r: 0.84705883, g: 0.76862746, b: 0.6392157, a: 1}
   m_EffectDistance: {x: 0.025, y: -0.02}
   m_UseGraphicAlpha: 0
 --- !u!1001 &6103055958951326204

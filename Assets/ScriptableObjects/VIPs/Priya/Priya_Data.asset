@@ -17,101 +17,155 @@ MonoBehaviour:
     type: 3}
   encounters:
   - introLines:
-    - Hello. I am a completely normal customer who has come to buy a completely normal
-      ice cream.
-    - My name is Priya and I work in, um, accounting. I count things. All day.
-    - Quick question. How long has that scoop been resting? No reason. Just curious.
+    - Hello. I'd like a completely normal ice cream, please. I'm a completely normal
+      customer.
+    - My name is Priya and I work in, um, accounting. So I count things, mostly.
+    - How long has that scoop been sitting there? No reason, I'm just asking.
     optionA_Text: Are you writing this down?
     optionB_Text: Everything here is fresh.
     responseA_Lines:
-    - This? This is a shopping list. It says milk. Anyway, I'd like to see how you
-      do when it's busy. As an accountant.
+    - This? That's my shopping list. It says milk. Anyway, I'd like to see how you
+      do when it's busy. For accounting reasons.
     responseB_Lines:
-    - '"Everything here is fresh." Great quote. I mean, great to hear! I''d like
-      to see how you do when it''s busy. As an accountant.'
+    - '"Everything here is fresh." Nice, I can use that. I mean, that''s nice to
+      hear! I''d like to see how you do when it''s busy. For accounting reasons.'
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: f37e722b5ca0d43ba9251d8f2100bfbb, type: 2}
     minDayRequired: 10
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
-    - Hi! We have never met. I'm a tourist. I love your, uh, buildings.
+    - Hi! We've never met. I'm a tourist and I love your, uh, buildings.
     - Okay, you remember me. The sunglasses usually work.
-    - Tell me something, as one tourist to another. Do you think it matters how an
-      ice cream looks?
-    optionA_Text: Of course. You eat with your eyes first.
-    optionB_Text: Taste comes first. Looks are a bonus.
+    - One question though, just as a tourist. Do you think it matters what an ice
+      cream looks like?
+    optionA_Text: Sure, you see it before you taste it.
+    optionB_Text: Not really. It has to taste good.
     responseA_Lines:
-    - That's what I always wr... what I always say! Show me some pretty toppings,
-      then. I'll be around. Looking at buildings.
+    - That's what I always wr... what I always say! Then show me some pretty toppings.
+      I'll be outside, looking at buildings.
     responseB_Lines:
-    - Bold. I like bold. But show me some pretty toppings anyway. I'll be around.
-      Looking at buildings.
+    - Oh, I like that. Show me some pretty toppings anyway, please. I'll be outside,
+      looking at buildings.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 703ba7b5cd18c462ea60b356980a4327, type: 2}
     minDayRequired: 15
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
-    - No sunglasses today. I'm tired. I had seven desserts yesterday and I didn't
-      enjoy a single one.
-    - You already know, don't you? I'm a food critic. I write for the newspaper.
-    - Nobody is ever normal around me once they find out. They get nervous and give
-      me extra cherries.
-    optionA_Text: I knew it since the shopping list.
+    - No sunglasses today, I'm too tired. I had seven desserts yesterday and I didn't
+      like any of them.
+    - You've known for a while, haven't you? I'm a food critic. I write for the newspaper.
+    - People get so nervous when they find out. And then they give me extra cherries.
+    optionA_Text: I knew it when I saw the shopping list.
     optionB_Text: No extra cherries for you, then.
     responseA_Lines:
-    - The milk gave me away, didn't it? Then you know what I'm here for. Everybody
-      should get the good ice cream, not just the critic. Show me that.
+    - It was the milk, wasn't it? Well, please don't make anything special for me
+      now. I want to see that everybody here gets a good ice cream.
     responseB_Lines:
-    - Ha! Thank you. That's the nicest thing anyone has said to me all week. Everybody
-      should get the good ice cream, not just the critic. Show me that.
+    - Ha! Thank you. That's the nicest thing I've heard all week. I want to see that
+      everybody here gets a good ice cream, not just me.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: fb11f24c3386042258157b7d2123d3ec, type: 2}
     minDayRequired: 21
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
-    - My boss wants a mean review. Mean ones get more readers, apparently.
-    - I wrote one once. About a little noodle place. It was funny and everybody loved
-      it.
-    - They closed two months later. I still walk the long way home so I don't have
-      to see the empty window.
-    optionA_Text: You can be honest without being mean.
-    optionB_Text: Have you ever told them you're sorry?
+    - My boss wants me to write something mean. He says people like reading that
+      more.
+    - I did that once, about a little noodle place. Everybody thought it was hilarious.
+    - They closed two months later. I still take the long way home so I don't have
+      to walk past it.
+    optionA_Text: You can be honest and still be nice.
+    optionB_Text: Did you ever say sorry?
     responseA_Lines:
-    - Honest without being mean. I'm writing that one down, and this time it's not
-      a shopping list. Keep making them pretty. I need good news to write about.
+    - Yeah. Wait, I'm writing that down, and no, it's not a shopping list. Keep making
+      them pretty, okay? I want to write about something good.
     responseB_Lines:
-    - No. I never did. Maybe it's time I took the short way home. Keep making them
-      pretty. I need good news to write about.
+    - No, I never did. I should, shouldn't I? Keep making them pretty, okay? I want
+      to write about something good.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: ab980d46c8045406e8c19c897d595e70, type: 2}
     minDayRequired: 28
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
-    - I found the noodle people. They have a food truck now. I stood in line for
+    - I found the noodle people! They have a food truck now. I waited in line for
       an hour to say sorry.
-    - They gave me extra noodles. I cried into the soup. It was very unprofessional.
+    - They gave me extra noodles and I cried into my soup. In front of everybody.
     - So, this is my last visit before I write about you. My notebook is almost full.
-    optionA_Text: No pressure at all, then.
-    optionB_Text: Write whatever is true.
+    optionA_Text: No pressure, then.
+    optionB_Text: Just write what you think.
     responseA_Lines:
-    - None at all! I'm only holding a pen and staring at your hands. After this I
-      need some time to write, so just keep doing what you do.
+    - None at all! I'm just standing here with a pen and staring at your hands. I'll
+      need some time to write. Oh, and I'm going to look at how fast you are.
     responseB_Lines:
-    - I will. That's a promise. After this I need some time to write, so just keep
-      doing what you do.
+    - I will, I promise. I'll need some time to write. Oh, and I'm going to look
+      at how fast you are.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: d4185f1245c604ab1836987870dd77ed, type: 2}
     minDayRequired: 35
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
-    - It's in the paper today. Page four, right next to the crossword. Here, I'll
-      read it to you.
-    - '"I ordered five times and I was as picky as I could be. {review}"'
-    - '"But the best part is the person behind the counter, who remembers you even
-      in sunglasses."'
-    - '"Go there. Bring somebody you like." That''s how it ends. My boss hated it.
-      I''ve never been so proud.'
-    - I'll be back next week. No notebook. Just a completely normal customer.
+    - It's in the paper today! Page four, next to the crossword. Wait, I'll read
+      it to you.
+    - '"I went there five times, and I was really picky. {review}"'
+    - '"And the person behind the counter remembers you, even when you''re wearing
+      sunglasses."'
+    - '"So go there, and take somebody you like with you." That''s the end. My boss
+      thinks it''s boring. I''m really happy with it.'
+    - I'll be back next week, without the notebook. I just want an ice cream.
     optionA_Text: 
     optionB_Text: 
     responseA_Lines: []
@@ -120,11 +174,25 @@ MonoBehaviour:
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 0}
     minDayRequired: 42
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   reviewLines:
-  - I never got what I asked for. I kept coming back anyway. Explain that to me.
-  - Once I got exactly what I asked for, and I'm still thinking about it.
-  - Twice I got exactly what I asked for. The other visits were an adventure.
-  - Most of the time I got exactly what I asked for. And when I didn't, I still didn't
-    want to leave.
-  - Only one order went wrong. I'm almost glad, because perfect places make me nervous.
-  - And every single time I got exactly what I asked for. That never happens to me.
+  - I never got what I ordered, not once. I still kept going back, and I can't really
+    tell you why.
+  - I got the right order once, and I still think about that one.
+  - I got the right order twice. The other times were a surprise.
+  - Most of the time I got what I ordered. And when I didn't, it was still nice to
+    be there.
+  - They got one order wrong. I was almost relieved, to be honest.
+  - And I got exactly what I ordered, every single time. That never happens to me.
+  inventionName: 
+  inventionTestFlavor: {fileID: 0}

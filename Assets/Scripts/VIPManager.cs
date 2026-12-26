@@ -127,6 +127,46 @@ public class VIPManager : MonoBehaviour
         return line.Replace("{review}", vip.reviewLines[Mathf.Min(goodOrders, vip.reviewLines.Count - 1)]);
     }
 
+    // Who gave this task to the player, the last thing they said, and who comes by once it's done
+    public bool FindStory(TaskData task, out string giver, out string quote, out string nextVisitor)
+    {
+        foreach (VIPCharacterData vip in allVIPs)
+        {
+            int index = vip.encounters.FindIndex(e => e.taskToAssign == task);
+            if (index < 0) continue;
+
+            VIPEncounter encounter = vip.encounters[index];
+            giver = GetVisitorName(vip, encounter);
+            nextVisitor = index + 1 < vip.encounters.Count ? GetVisitorName(vip, vip.encounters[index + 1]) : giver;
+
+            List<string> lines = ChoseA(vip, index) ? encounter.responseA_Lines : encounter.responseB_Lines;
+            if (lines == null || lines.Count == 0) lines = encounter.introLines;
+            quote = lines != null && lines.Count > 0 ? GetEnding(FillInStory(vip, lines[lines.Count - 1]), 75) : "";
+            return true;
+        }
+
+        giver = quote = nextVisitor = "";
+        return false;
+    }
+
+    private string GetVisitorName(VIPCharacterData vip, VIPEncounter encounter)
+    {
+        return string.IsNullOrEmpty(encounter.visitorName) ? vip.characterName : encounter.visitorName;
+    }
+
+    // The last sentences, as many as fit onto a note
+    private string GetEnding(string line, int maxLength)
+    {
+        string[] sentences = System.Text.RegularExpressions.Regex.Split(line, @"(?<=[.!?])\s+");
+        string ending = sentences[sentences.Length - 1];
+        for (int i = sentences.Length - 2; i >= 0; i--)
+        {
+            if (ending.Length + sentences[i].Length + 1 > maxLength) break;
+            ending = sentences[i] + " " + ending;
+        }
+        return ending;
+    }
+
     public bool IsStoryOver(VIPCharacterData vip)
     {
         return PlayerPrefs.GetInt("VIP_Encounter_" + vip.characterName, 0) >= vip.encounters.Count;

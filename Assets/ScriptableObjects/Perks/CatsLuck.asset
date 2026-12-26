@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: cat_luck
   displayName: Cat's Luck
-  description: Petting the cat cheers up the waiting customer.
+  description: Waiting customers cheer up when you pet the cat.
   icon: {fileID: 21300000, guid: e05e23fe3237e455e8269b8acaf3c295, type: 3}
   category: 0
   requiredLevel: 1

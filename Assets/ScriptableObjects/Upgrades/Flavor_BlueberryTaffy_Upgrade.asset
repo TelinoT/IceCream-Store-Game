@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_flavor_blueberrytaffy
   displayName: Blueberry Taffy
-  description: 'Blueberries and swirly pieces of taffy.
-
-    (+5$)'
+  description: Blueberries with chewy swirls of taffy.
   icon: {fileID: 21300000, guid: 81439924c599e46c4bec0bceedf197fd, type: 3}
   category: 1
   requiredLevel: 7

@@ -19,10 +19,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0ac8d77aad4a84960bcdce2da8f14895, type: 2}
   toppings: []
   price: 4
+  freeScoops: 0
+  freeGroup: 0
+  missingFlavor: {fileID: 0}
   orderLines:
   - '"Two scoops in a cup. What Grandpa drinks every morning, and the darkest chocolate
     we have."'
   correctResponseLines:
-  - Ha! Bitter and sweet. That's exactly him.
+  - Ha, bitter and sweet. Yes, that's him!
   wrongResponseLines:
-  - No, I don't think he would have liked that. Morning drink, dark chocolate...
+  - No, I don't think he'd have liked that. It was his morning drink and dark chocolate.

@@ -11,6 +11,19 @@ public class UpgradeManager : MonoBehaviour
     void Awake()
     {
         if (Instance == null) Instance = this;
+        ReplaceSweetTalker();
+    }
+
+    // Older saves: whoever bought Sweet Talker gets the perk that took its place
+    private void ReplaceSweetTalker()
+    {
+        const string OldKey = "Upgrade_wrong_order_chance", NewID = "favorite_tip";
+        if (!PlayerPrefs.HasKey(OldKey)) return;
+
+        int maxLevel = allUpgrades.Find(u => u.upgradeID == NewID).maxLevel;
+        PlayerPrefs.SetInt("Upgrade_" + NewID, Mathf.Min(PlayerPrefs.GetInt(OldKey), maxLevel));
+        PlayerPrefs.DeleteKey(OldKey);
+        PlayerPrefs.Save();
     }
 
     public int GetUpgradeLevel(string upgradeID)

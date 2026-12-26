@@ -10,17 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9e9fec94392914f9cb74df5c81175953, type: 3}
-  m_Name: acceptWrongOrder
+  m_Name: TalkOfTheTown
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
-  upgradeID: wrong_order_chance
-  displayName: Sweet Talker
-  description: Chance that the customer accepts the wrong order
+  upgradeID: favorite_tip
+  displayName: Talk of the Town
+  description: Bigger tips for the flavors people want that day.
   icon: {fileID: 21300000, guid: d2c9c06ece2f840749f80de6a5d4b1f0, type: 3}
   category: 0
-  requiredLevel: 2
+  requiredLevel: 3
+  isOwnedFromStart: 0
   isOneTimeUnlock: 0
-  maxLevel: 4
-  baseCost: 40
-  costMultiplier: 1.7
+  maxLevel: 3
+  baseCost: 50
+  costMultiplier: 1.9
   baseStatValue: 0
-  statIncreasePerLevel: 3
+  statIncreasePerLevel: 1

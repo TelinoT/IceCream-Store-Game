@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_flavor_lemon
   displayName: Lemon
-  description: 'Fresh and sour, with real lemon slices.
-
-    (+3$)'
+  description: Fresh and sour, with real lemon slices.
   icon: {fileID: 21300000, guid: d7ee94ef63cb84210be81e7837802f3a, type: 3}
   category: 1
   requiredLevel: 3

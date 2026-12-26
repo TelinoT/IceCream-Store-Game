@@ -1,79 +1,57 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
+// One line on the to do list
 public class TaskUIItem : MonoBehaviour
 {
     [Header("UI References")]
-    public TMP_Text goalText; 
+    public Image icon;
+    public TMP_Text goalText;
     public TMP_Text progressText;
     public TMP_Text rewardText;
-    public Button claimButton;
-    public TMP_Text claimButtonText;
+    [Tooltip("Instead of the reward once the task is done")]
+    public PriceButton claimButton;
+    [Tooltip("Instead of the button once the reward was collected")]
+    public GameObject collectedMark;
+    public CanvasGroup look;
 
     private ActiveTask currentTask;
-    private TaskUIManager uiManager;
+    private bool isTomorrow;
 
-    public void Setup(ActiveTask task, TaskUIManager manager, bool isPreview)
+    public void Setup(ActiveTask task, TaskIcon taskIcon, bool isPreview)
     {
         currentTask = task;
-        uiManager = manager;
-
-        goalText.text = task.data.Title;
-        
-        rewardText.text = Money.Text(task.data.coinReward); 
-
-        UpdateUI(isPreview);
-
-        claimButton.onClick.RemoveAllListeners();
-        claimButton.onClick.AddListener(OnClaimClicked);
+        isTomorrow = isPreview;
+        icon.sprite = taskIcon.sprite;
+        icon.color = taskIcon.color;
+        goalText.text = task.data.Goal;
+        look.alpha = isPreview ? 0.6f : 1f;
+        claimButton.button.onClick.AddListener(Claim);
+        Refresh();
     }
 
-    private void UpdateUI(bool isPreview)
+    private void Refresh()
     {
-        progressText.text = $"{currentTask.currentProgress} / {currentTask.data.targetAmount}";
+        bool canClaim = !isTomorrow && currentTask.isCompleted && !currentTask.isRewardClaimed;
+        bool isOpen = !currentTask.isCompleted;
 
-        if (isPreview)
-        {
-            claimButton.interactable = false;
-            claimButtonText.text = "TOMORROW";
-        }
-        else if (currentTask.isRewardClaimed)
-        {
-            claimButton.interactable = false;
-            claimButtonText.text = "CLAIMED";
-        }
-        else if (currentTask.isCompleted)
-        {
-            claimButton.interactable = true;
-            claimButtonText.text = "CLAIM";
-        }
-        else
-        {
-            claimButton.interactable = false;
-            
-            if (currentTask.data.taskType == TaskType.Daily)
-            {
-                claimButtonText.text = "FAILED";
-            }
-            else
-            {
-                claimButtonText.text = "IN PROGRESS";
-            }
-        }
+        progressText.gameObject.SetActive(!isTomorrow && isOpen);
+        progressText.text = $"{currentTask.currentProgress} of {currentTask.data.targetAmount}";
+        rewardText.gameObject.SetActive(isOpen);
+        rewardText.text = Money.Price(currentTask.data.coinReward);
+        collectedMark.SetActive(currentTask.isRewardClaimed);
+
+        if (canClaim) claimButton.ShowPrice(currentTask.data.coinReward, true);
+        else claimButton.gameObject.SetActive(false);
     }
 
-    private void OnClaimClicked()
+    private void Claim()
     {
-        if (TaskManager.Instance.ClaimReward(currentTask))
-        {
-            UpdateUI(false);
-            Haptics.Success();
-            if (PurchaseEffects.Instance != null) PurchaseEffects.Instance.Play((RectTransform)claimButton.transform, transform);
-        }
-        else
-        {
-            if (AudioManager.Instance != null) AudioManager.Instance.Play("Fail");
-        }
+        if (!TaskManager.Instance.ClaimReward(currentTask)) return;
+
+        Haptics.Success();
+        if (PurchaseEffects.Instance != null) PurchaseEffects.Instance.Play((RectTransform)claimButton.transform, transform);
+        Refresh();
     }
 }

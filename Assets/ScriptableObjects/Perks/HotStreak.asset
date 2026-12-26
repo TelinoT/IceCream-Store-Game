@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: hot_streak
   displayName: Hot Streak
-  description: Every right order in a row pays a little more.
+  description: You earn a bit more for every right order in a row.
   icon: {fileID: 21300000, guid: 38dd69e68b8934335bc41481432b8c9a, type: 3}
   category: 0
   requiredLevel: 4

@@ -20,9 +20,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0ac8d77aad4a84960bcdce2da8f14895, type: 2}
   toppings: []
   price: 6
+  freeScoops: 0
+  freeGroup: 0
+  missingFlavor: {fileID: 0}
   orderLines:
   - I'm hungry! A Cone with Coffee, Raspberry, and Fondente, please!
   correctResponseLines:
   - Wow, look at that tower!
   wrongResponseLines:
-  - Uh... this isn't what I ordered.
+  - Um, that's not what I ordered.

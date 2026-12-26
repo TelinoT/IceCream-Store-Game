@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   taskID: dailySellPerfect2
   taskType: 0
-  goalType: 2
-  targetAmount: 5
+  goalType: 11
+  targetAmount: 3
   ingredient: {fileID: 0}
   minLevel: 4
   maxLevel: 6

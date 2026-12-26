@@ -41,7 +41,7 @@ public class JuicyButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     {
         // Play Sound
         if (clickSound != null && audioSource != null)
-            audioSource.PlayOneShot(clickSound);
+            audioSource.PlayOneShot(clickSound, AudioManager.Instance.SoundVolume);
 
         // Animate to Small
         if (currentRoutine != null) StopCoroutine(currentRoutine);

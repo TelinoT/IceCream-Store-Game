@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_flavor_bubblegum
   displayName: Bubblegum
-  description: 'Blow a big bubble until it pops!
-
-    (+4$)'
+  description: Blow a big bubble until it pops!
   icon: {fileID: 21300000, guid: 321f29e4d13304392bc77099faf969c2, type: 3}
   category: 1
   requiredLevel: 6

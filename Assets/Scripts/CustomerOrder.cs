@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -8,6 +9,8 @@ public class CustomerOrder : MonoBehaviour
 {
     public IceCreamRecipe desiredRecipe;
     public TextMeshProUGUI speechText; 
+    [Tooltip("For the parts of an order")]
+    public Color orderColor = new Color32(217, 105, 95, 255);
     
     [Header("VIP Settings")]
     public bool isVIP = false;
@@ -29,11 +32,11 @@ public class CustomerOrder : MonoBehaviour
     public Gradient patienceColorGradient; 
 
     [Header("Out of Patience Dialogue")]
-    public string[] outOfPatienceLines = new string[] 
+    public string[] outOfPatienceLines = new string[]
     {
-        "I can't wait any longer!",
-        "This is taking forever. I'm out!",
-        "Forget it, I'm going somewhere else!"
+        "Sorry, I really have to go now.",
+        "This is taking too long, I'm leaving.",
+        "Never mind, I'll go somewhere else."
     };
 
     [Header("Perks")]
@@ -45,16 +48,16 @@ public class CustomerOrder : MonoBehaviour
     public int decorationsPerTip = 5;
     [Tooltip("How many customers count as early")]
     public int earlyCustomers = 3;
-    public string secondChanceLine = "Okay okay, I'll wait a little longer...";
+    public string secondChanceLine = "Okay, okay, I'll wait a bit longer.";
 
     [Header("Flavors Picked by the Player")]
     [Tooltip("Share of the tip if nothing fits what they had in mind")]
     [Range(0f, 1f)] public float wrongPickTip = 0.35f;
     [Tooltip("Extra tip for one of the flavors everybody wants today")]
     public int favoriteTip = 2;
-    public string[] goodPickLines = { "Ooh, great choice!", "That's exactly my taste!", "You know me so well!" };
-    public string[] mixedPickLines = { "Interesting mix! I like it.", "Oh, that's a fun combination." };
-    public string[] poorPickLines = { "Hmm, not what I had in mind, but it's nice too.", "Oh... I'll give it a try!" };
+    public string[] goodPickLines = { "Ooh, good choice!", "That's exactly what I like!", "How did you know?" };
+    public string[] mixedPickLines = { "Huh, I like that together.", "Oh, that's a funny mix. I like it!" };
+    public string[] poorPickLines = { "Hmm, not really what I meant, but it's nice too.", "Oh. Okay, I'll try it!" };
 
     [Header("Serving")]
     [Tooltip("Where the ice cream slides to, seen from the customer")]
@@ -62,6 +65,7 @@ public class CustomerOrder : MonoBehaviour
     public float slideTime = 0.45f;
 
     private static int rightOrdersInARow = 0;
+    public static void ForgetStreak() => rightOrdersInARow = 0;
     private static CustomerOrder talkingCustomer;
     
     // True while a speech bubble is open at the counter
@@ -430,16 +434,6 @@ public class CustomerOrder : MonoBehaviour
         float pickedWell = AddPickedFlavors(stack);
         
         IceCreamRecipe perfectOrder = correct ? desiredRecipe : null;
-        bool activatedSweetTalker = false;
-        if (!correct)
-        {
-            float forgivenessChance = UpgradeManager.Instance.GetCurrentStatValueByID("wrong_order_chance");
-            if (Random.Range(0f, 100f) < forgivenessChance)
-            {
-                correct = true; 
-                activatedSweetTalker = true;
-            }
-        }
 
         if (DaySummary.Instance != null) DaySummary.Instance.ReportCustomer(correct, perfectOrder);
 
@@ -455,7 +449,7 @@ public class CustomerOrder : MonoBehaviour
             Haptics.Success();
             float patiencePercentage = currentPatience / maxPatience;
             int earnedTip = Mathf.FloorToInt(patiencePercentage * maxTip * Mathf.Lerp(wrongPickTip, 1f, pickedWell));
-            if (!activatedSweetTalker && NoticeFavorites()) earnedTip += favoriteTip;
+            if (NoticeFavorites()) earnedTip += favoriteTip + Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("favorite_tip")); // --- PERK: Talk of the Town ---
             int perkBonus = Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("base_price_up"));
             int totalCash = desiredRecipe.price + earnedTip + perkBonus;
             
@@ -469,6 +463,7 @@ public class CustomerOrder : MonoBehaviour
             float doubleChance = UpgradeManager.Instance.GetCurrentStatValueByID("double_pay");
             bool isDouble = Random.Range(0f, 100f) < doubleChance;
             if (isDouble) totalCash *= 2;
+            if (DaySummary.Instance != null) DaySummary.Instance.ReportTip(isDouble ? earnedTip * 2 : earnedTip);
             
             float fastLearner = 1f + UpgradeManager.Instance.GetCurrentStatValueByID("fast_learner") / 100f;
             int earnedXP = Mathf.RoundToInt((5 + Mathf.FloorToInt(patiencePercentage * 10f)) * fastLearner);
@@ -483,15 +478,10 @@ public class CustomerOrder : MonoBehaviour
                 typewriter.ShowDialogue(line);
             }
             
-            if (activatedSweetTalker)
-            {
-                typewriter.ShowDialogue("Hmm, this isn't what I ordered, but it looks delicious! I'll take it.");
-            }
-            
             AudioManager.Instance.Play("Success", 1f + Mathf.Min(rightOrdersInARow - 1, 5) * 0.03f); // Climbs with every right order
             CameraLean.Instance.Focus(CameraLean.Instance.customerLean, 2f);
             StartCoroutine(HappyHop());
-            if (!activatedSweetTalker) walker.Cheer();
+            walker.Cheer();
             if (companion != null) companion.Cheer();
             if (ShopCat.Instance != null) ShopCat.Instance.SendHearts(transform.position + Vector3.up * 0.75f, 3);
 
@@ -681,8 +671,38 @@ public class CustomerOrder : MonoBehaviour
         if (currentPatience > maxPatience) currentPatience = maxPatience;
     }
     
+    // What belongs on the ice cream gets a color, so nobody has to search for it. Flavors are written like on their cards.
+    private string MarkOrder(string line)
+    {
+        List<string> flavors = desiredRecipe.flavors.ConvertAll(f => f.ingredientName);
+        if (!string.IsNullOrEmpty(desiredRecipe.recipeName)) flavors.Add(desiredRecipe.recipeName);
+
+        List<string> words = new List<string>(flavors);
+        foreach (IceCreamIngredient part in new List<IceCreamIngredient>(desiredRecipe.toppings) { desiredRecipe.baseCone })
+        {
+            if (part == null) continue;
+            words.Add(part.ingredientName);
+            if (!string.IsNullOrEmpty(part.singularName)) words.Add(part.singularName);
+        }
+        if (desiredRecipe.freeScoops > 0) words.Add("something " + CustomerSpawner.Instance.groupWords[(int)desiredRecipe.freeGroup]);
+        words.Sort((a, b) => b.Length.CompareTo(a.Length));
+
+        const string Amount = @"\b(?:one|two|three|four|five|six)";
+        string pattern = $@"(?:{Amount} )?\b(?:{string.Join("|", words.ConvertAll(Regex.Escape))})\b|{Amount} scoops?\b|\bone(?= of\b)";
+        string color = ColorUtility.ToHtmlStringRGB(orderColor);
+
+        return Regex.Replace(line, pattern, match =>
+        {
+            string text = match.Value;
+            bool startsSentence = match.Index == 0 || ".!?\"".IndexOf(line[Mathf.Max(0, match.Index - 2)]) >= 0;
+            if (!flavors.Exists(text.EndsWith)) text = startsSentence ? text[0] + text.Substring(1).ToLower() : text.ToLower();
+            return $"<color=#{color}>{text}</color>";
+        }, RegexOptions.IgnoreCase);
+    }
+
     private IEnumerator PlayOrderDialogue(string line)
     {
+        line = MarkOrder(line);
         typewriter.ShowDialogue(line);
         
         // Wait for typing to finish OR for a screen tap to skip it
@@ -696,6 +716,8 @@ public class CustomerOrder : MonoBehaviour
             }
             yield return null;
         }
+
+        if (!DialogueTypewriter.IsOn) yield return new WaitForSeconds(typewriter.TypingTime); // Reading takes just as long without the typing
 
         // Only start the timer AFTER they finish talking!
         StartCoroutine(StartPatienceTimer());

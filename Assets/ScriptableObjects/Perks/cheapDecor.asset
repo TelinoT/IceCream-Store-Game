@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   upgradeID: deco_discount
   displayName: Thrifty
-  description: All decorations are cheaper
+  description: All decorations cost less.
   icon: {fileID: 21300000, guid: 4279b2682fc7847e4a7d5c55947d808d, type: 3}
   category: 0
   requiredLevel: 1
+  isOwnedFromStart: 0
   isOneTimeUnlock: 0
   maxLevel: 3
   baseCost: 30

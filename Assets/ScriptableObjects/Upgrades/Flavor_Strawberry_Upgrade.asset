@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_flavor_strawberry
   displayName: Strawberry
-  description: 'A delicious, fruity new flavor.
-
-    (+3$)'
+  description: With little pieces of real strawberry.
   icon: {fileID: 21300000, guid: a54c40804689a49839e3f6b26da49f87, type: 3}
   category: 1
   requiredLevel: 2

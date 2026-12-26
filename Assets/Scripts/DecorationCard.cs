@@ -10,8 +10,7 @@ public class DecorationCard : MonoBehaviour
     public Button cardButton;
     public Image iconImage;
     public TMP_Text nameText;
-    public Button buyButton;
-    public TMP_Text buyText;
+    public PriceButton buyButton;
     public Button placeButton;
     public TMP_Text placeText;
     [Tooltip("Check mark on the decoration that is in the shop right now")]
@@ -51,7 +50,7 @@ public class DecorationCard : MonoBehaviour
         if (decoration.uiIcon != null) iconImage.sprite = decoration.uiIcon;
 
         cardButton.onClick.AddListener(() => onTap(this));
-        buyButton.onClick.AddListener(() => onBuy(this));
+        buyButton.button.onClick.AddListener(() => onBuy(this));
         placeButton.onClick.AddListener(() => onPlace(this));
 
         if (!decoration.HasStyles) return;
@@ -108,8 +107,7 @@ public class DecorationCard : MonoBehaviour
         if (!isOwned)
         {
             int price = GetPrice(discount);
-            buyText.text = Decoration.IsBought() ? $"Color: {price}$" : $"Buy: {price}$";
-            buyButton.interactable = coins >= price;
+            buyButton.Show(Decoration.IsBought() ? "Color " + Money.Price(price) : Money.Price(price), coins >= price);
         }
         else
         {

@@ -18,9 +18,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: aad91707b8976476c9dfdb2c3f6686a3, type: 2}
   toppings: []
   price: 2
+  freeScoops: 0
+  freeGroup: 0
+  missingFlavor: {fileID: 0}
   orderLines:
-  - 'First clue: "One scoop in a cup, green like our shutters." Can you make that?'
+  - The first one says "one scoop in a cup, green like our shutters". Can you make
+    that?
   correctResponseLines:
-  - Green like the shutters! That has to be it!
+  - Green like the shutters! That has to be the one.
   wrongResponseLines:
-  - Hmm, no. Her shutters were green. But thank you for trying.
+  - Hmm, no. Her shutters were green. But thanks for trying!

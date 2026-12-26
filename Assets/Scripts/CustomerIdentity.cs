@@ -1,6 +1,8 @@
 using UnityEngine;
 using TMPro; // Needed for TextMeshPro!
 
+// After RandomObjectActivator has picked the model
+[DefaultExecutionOrder(10)]
 public class CustomerIdentity : MonoBehaviour
 {
     [Header("UI Reference")]
@@ -8,33 +10,21 @@ public class CustomerIdentity : MonoBehaviour
     public TextMeshProUGUI nameText; 
 
     [Header("Name Pool")]
-    [Tooltip("Add as many names as you want here!")]
-    public string[] possibleNames = {
-        "Oliver", "Emma", "Liam", "Mia", "Noah", 
-        "Ava", "Elijah", "Sophia", "Lucas", "Isabella",
-        "Mateo", "Amelia", "Leo", "Harper", "Finn",
-        "Eni", "Felix", "Clara", "Julian", "Giulia"
+    [Tooltip("For the female character models")]
+    public string[] femaleNames = {
+        "Emma", "Mia", "Ava", "Sophia", "Isabella", "Amelia", "Harper", "Eni", "Clara", "Giulia",
+        "Lina", "Zoe", "Hannah", "Maya", "Alma", "Ruby"
+    };
+    [Tooltip("For the male character models")]
+    public string[] maleNames = {
+        "Oliver", "Liam", "Noah", "Elijah", "Lucas", "Mateo", "Leo", "Finn", "Felix", "Julian",
+        "Sam", "Milo", "Emil", "Oscar", "Adam", "Hugo"
     };
 
     private void Start()
     {
-        AssignRandomName();
-    }
-
-    private void AssignRandomName()
-    {
-        // Make sure we actually assigned a text field in the inspector
-        if (nameText != null && possibleNames.Length > 0)
-        {
-            // Pick a random number between 0 and the length of our list
-            int randomIndex = Random.Range(0, possibleNames.Length);
-            
-            // Apply that random name to the UI text
-            nameText.text = possibleNames[randomIndex];
-        }
-        else
-        {
-            Debug.LogWarning("CustomerIdentity: Missing nameText reference or empty name list on " + gameObject.name);
-        }
+        CustomerOutfit model = GetComponentInChildren<CustomerOutfit>(); // Only finds the one that is visible
+        string[] names = model != null && model.name.Contains("_Male_") ? maleNames : femaleNames;
+        nameText.text = names[Random.Range(0, names.Length)];
     }
 }

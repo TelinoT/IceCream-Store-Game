@@ -38,6 +38,37 @@ public class AudioManager : MonoBehaviour
     private readonly HashSet<string> activeLoops = new HashSet<string>();
     private Sound music; // The song that should be playing, the old one fades out first
     
+    // From the settings, 1 = as loud as it was made
+    public float SoundVolume
+    {
+        get => soundVolume;
+        set => SaveVolume(SoundVolumeKey, soundVolume = value);
+    }
+    public float MusicVolume
+    {
+        get => musicVolume;
+        set
+        {
+            SaveVolume(MusicVolumeKey, musicVolume = value);
+            if (music != null && musicSource.clip == music.clips[0]) musicSource.volume = music.volume * value; // No slow fade here
+        }
+    }
+    private float soundVolume = 1f, musicVolume = 1f;
+    // Everything at once, the sliders keep their place
+    public const string OffKey = "SoundOff";
+    public bool IsOn
+    {
+        get => PlayerPrefs.GetInt(OffKey, 0) == 0;
+        set
+        {
+            PlayerPrefs.SetInt(OffKey, value ? 0 : 1);
+            PlayerPrefs.Save();
+            AudioListener.volume = value ? 1f : 0f;
+        }
+    }
+    private const string SoundVolumeKey = "SoundVolume";
+    private const string MusicVolumeKey = "MusicVolume";
+    
     // Fast lookup so we don't loop through the list every time
     private Dictionary<string, Sound> soundDictionary;
 
@@ -54,6 +85,10 @@ public class AudioManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
+        AudioListener.volume = IsOn ? 1f : 0f;
+        soundVolume = PlayerPrefs.GetFloat(SoundVolumeKey, 1f);
+        musicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 1f);
 
         // Initialize Sources
         for (int i = 0; i < sfxSources.Length; i++) sfxSources[i] = gameObject.AddComponent<AudioSource>();
@@ -73,6 +108,12 @@ public class AudioManager : MonoBehaviour
                 Debug.LogWarning("Duplicate sound name found: " + s.name);
             }
         }
+    }
+
+    private void SaveVolume(string key, float value)
+    {
+        PlayerPrefs.SetFloat(key, value);
+        PlayerPrefs.Save();
     }
 
     private void Start()
@@ -97,7 +138,7 @@ public class AudioManager : MonoBehaviour
             sfxSource.pitch = (s.pitch + Random.Range(-s.pitchVariance, s.pitchVariance)) * pitchFactor;
 
             // 3. Randomize Volume
-            sfxSource.volume = s.volume + Random.Range(-s.volumeVariance, s.volumeVariance);
+            sfxSource.volume = (s.volume + Random.Range(-s.volumeVariance, s.volumeVariance)) * soundVolume;
 
             // 4. Play
             sfxSource.PlayOneShot(clip);
@@ -138,9 +179,9 @@ public class AudioManager : MonoBehaviour
         {
             if (!loop.Value.isPlaying) continue;
             
-            float target = activeLoops.Contains(loop.Key) ? soundDictionary[loop.Key].volume : 0f;
+            float target = activeLoops.Contains(loop.Key) ? soundDictionary[loop.Key].volume * soundVolume : 0f;
             loop.Value.volume = Mathf.MoveTowards(loop.Value.volume, target, loopFades[loop.Key] * Time.unscaledDeltaTime);
-            if (target == 0f && loop.Value.volume == 0f) loop.Value.Stop();
+            if (!activeLoops.Contains(loop.Key) && loop.Value.volume == 0f) loop.Value.Stop(); // Muted ones go on
         }
         FadeMusic();
     }
@@ -159,7 +200,7 @@ public class AudioManager : MonoBehaviour
         if (music == null) return;
 
         bool isRightSong = musicSource.clip == music.clips[0];
-        float target = isRightSong ? music.volume : 0f;
+        float target = isRightSong ? music.volume * musicVolume : 0f;
         musicSource.volume = Mathf.MoveTowards(musicSource.volume, target, 0.06f * Time.unscaledDeltaTime);
         if (isRightSong || (musicSource.isPlaying && musicSource.volume > 0f)) return;
 

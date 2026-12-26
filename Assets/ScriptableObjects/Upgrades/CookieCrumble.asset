@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_cookiecrumble
   displayName: Cookie Crumble
-  description: 'Turn the grinder to crush the cookies.
-
-    (+3$)'
+  description: Turn the grinder to crush the cookies on top.
   icon: {fileID: 21300000, guid: 6112d9fe6514f4401bfb50672b04fad5, type: 3}
   category: 2
   requiredLevel: 5

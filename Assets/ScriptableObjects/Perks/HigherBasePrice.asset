@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   upgradeID: base_price_up
   displayName: Gourmet
-  description: Every product you sell costs more
+  description: Everything you sell costs a bit more.
   icon: {fileID: 21300000, guid: e878bb38ae51e4ebb903a9530f67b526, type: 3}
   category: 0
   requiredLevel: 2
+  isOwnedFromStart: 0
   isOneTimeUnlock: 0
   maxLevel: 3
   baseCost: 70

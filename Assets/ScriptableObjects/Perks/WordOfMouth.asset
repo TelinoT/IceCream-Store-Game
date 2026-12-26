@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: more_customers
   displayName: Word of Mouth
-  description: One more customer visits your shop every day.
+  description: One more customer every day.
   icon: {fileID: 21300000, guid: 76143318780554a59801a3714e6606e3, type: 3}
   category: 0
   requiredLevel: 3

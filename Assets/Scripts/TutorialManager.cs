@@ -36,31 +36,31 @@ public class TutorialManager : MonoBehaviour
     public ShopSign sign;
 
     [Header("Messages")]
-    [TextArea] public string customerTalking = "Your first customer! Listen to what they want.";
+    [TextArea] public string customerTalking = "Your first customer! Let's hear what they want.";
     [TextArea] public string goPrepare = "Tap here to turn around and make the ice cream.";
     [TextArea] public string takeBase = "Drag a {0} onto the mat.";
     [TextArea] public string scrapeFlavor = "Scrape back and forth over the {0} until the scoop is full.";
-    [TextArea] public string lookAround = "The {0} is further along the counter. Swipe the counter to look around.";
+    [TextArea] public string lookAround = "The {0} is further to the side. Swipe the counter to look around.";
     [TextArea] public string placeScoop = "Now drop the scoop on the {0}.";
     [TextArea] public string refill = "This one is empty. Tap the plus to refill it.";
     [TextArea] public string refilling = "Refilling...";
-    [TextArea] public string mistake = "That's not what they ordered. Tap the bin to start over.";
-    [TextArea] public string turnBack = "Looks perfect! Turn back to the customer.";
+    [TextArea] public string mistake = "Oops, that's not what they ordered. Tap the bin and start again.";
+    [TextArea] public string turnBack = "That looks good! Turn back to the customer.";
     [TextArea] public string serve = "Tap Serve to hand it over.";
-    [TextArea] public string secondCustomer = "This time the clock is ticking. The faster you serve, the bigger the tip!";
-    [TextArea] public string thirdCustomer = "Three scoops! Try this one on your own.";
-    [TextArea] public string onYourOwn = "You've got it! The next customers are all yours.";
+    [TextArea] public string secondCustomer = "This customer won't wait forever. The faster you are, the bigger the tip!";
+    [TextArea] public string thirdCustomer = "Three scoops! You can do this one on your own.";
+    [TextArea] public string onYourOwn = "You know how it works now. Have fun!";
     [TextArea] public string closeShop = "That's it for today. Tap the sign to close the shop.";
-    [TextArea] public string nightTime = "In the evening you can collect task rewards, buy upgrades and decorate. Tap Next Day when you're ready.";
+    [TextArea] public string nightTime = "In the evening you can collect your rewards, go shopping and decorate. Tap Next Day when you're done.";
     [TextArea] public string openShop = "Good morning! Tap the sign to open the shop.";
 
     [Header("Mini Tutorial Messages (the rest is on each topping)")]
-    [TextArea] public string newOnTheMenu = "They want something new from your menu! Take your time, this customer isn't in a hurry.";
+    [TextArea] public string newOnTheMenu = "They want something new from your menu! Take your time, they're not in a hurry.";
     [TextArea] public string lookForTopping = "Swipe the counter to look around.";
     [TextArea] public string wantedAmount = "This customer wants {0}.";
-    [TextArea] public string keepPlacing = "{0} of {1}! If you add too many, just drag one off again.";
-    [TextArea] public string finishDrawing = "Draw as much as you like, then tap the check mark.";
-    [TextArea] public string dipFirst = "The cone has to be dipped before the ice cream goes on. Tap the bin to start over.";
+    [TextArea] public string keepPlacing = "{0} of {1}! Too many? Just drag one off again.";
+    [TextArea] public string finishDrawing = "Draw as much as you like, then tap Done.";
+    [TextArea] public string dipFirst = "You have to dip the cone before the ice cream goes on. Tap the bin and start again.";
 
     [Header("Notice Board and Packing (once there are more flavors than places)")]
     public RectTransform townNote;
@@ -71,15 +71,15 @@ public class TutorialManager : MonoBehaviour
     public Vector2 bubblePositionOnTop = new Vector2(-85f, 778f);
     [Tooltip("Next to the bubble, because there is no space above it")]
     public Vector2 skipPositionOnTop = new Vector2(184f, -76f);
-    [TextArea] public string newBoard = "Now that you have so many flavors, it's good to know what's going on in town. Have a look!";
-    [TextArea] public string readBoard = "Weather and events change what people feel like eating. The same kind of day always wants the same flavors.";
+    [TextArea] public string newBoard = "You have quite a few flavors now, so it helps to know what's going on in town. Have a look!";
+    [TextArea] public string readBoard = "People want different flavors depending on the weather and what's on in town. The same kind of day always wants the same ones.";
     [TextArea] public string swapFlavor = "Your counter is full. Drag {0} onto a tub to swap them.";
     [TextArea] public string putFlavor = "Drag flavors from the freezer onto the counter.";
-    [TextArea] public string readyToOpen = "Perfect! Swap as much as you like and tap the button when you're ready.";
-    [TextArea] public string missingFlavor = "They wanted {0}, but it's not on the counter. No problem, give them another {1} flavor!";
-    [TextArea] public string pickForMe = "This customer trusts your taste! Pick any flavor you like. Something {0} makes them happiest.";
-    [TextArea] public string newHeart = "You found out what people love on a day like this! It's in your notebook, tap here.";
-    [TextArea] public string openNotebook = "Your notebook remembers every flavor that worked. Have a look!";
+    [TextArea] public string readyToOpen = "Nice! You can keep swapping. Tap the button when you're ready.";
+    [TextArea] public string missingFlavor = "They wanted {0}, but it's not on the counter. That's okay, just give them another {1} flavor!";
+    [TextArea] public string pickForMe = "You get to choose the flavor! Something {0} makes them happiest.";
+    [TextArea] public string newHeart = "Your notebook remembers what people liked on a day like this. You can find it on the notice board.";
+    [TextArea] public string openNotebook = "Everything that worked is in here. Have a look!";
 
     public bool IsRunning { get; private set; } = false;
     

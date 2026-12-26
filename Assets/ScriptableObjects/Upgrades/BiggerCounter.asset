@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: counter_spots
   displayName: Bigger Counter
-  description: One more place, so you can offer another flavor every day.
+  description: Room for one more flavor on your counter.
   icon: {fileID: 21300000, guid: 44f5235a996074a3f9c16746e9e75042, type: 3}
   category: 1
   requiredLevel: 3

@@ -17,100 +17,152 @@ MonoBehaviour:
     type: 3}
   encounters:
   - introLines:
-    - Hi. Um. One ice cream, please. And just ignore the guitar. Everybody does.
-    - I'm Theo. I write songs. I've just never played one in front of another human
-      being.
-    - I've been stuck on the first line of this one for two months. Which one do
+    - Hi. Um, one ice cream, please. Don't mind the guitar, I just carry it around.
+    - I'm Theo. I write songs. Well, I try to. Nobody has heard one yet.
+    - I've been stuck on the first line for two months now. Can I ask you which one
       you like better?
     optionA_Text: The summer tastes like raspberry
     optionB_Text: The street wakes up in yellow light
     responseA_Lines:
-    - '"{0}." Oh. I can already hear the melody. Can I sit here for a while and write?
-      When it''s busy, nobody notices me humming.'
+    - '"{0}." Oh, that''s nice when somebody says it out loud. Can I sit here for
+      a bit and write? When it''s busy, nobody hears me humming.'
     responseB_Lines:
-    - '"{0}." That''s this street, isn''t it? Can I sit here for a while and write?
-      When it''s busy, nobody notices me humming.'
+    - '"{0}." That''s your street in the morning, actually. Can I sit here for a
+      bit and write? When it''s busy, nobody hears me humming.'
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: e7f99459d342c4f5588c521706e12f16, type: 2}
     minDayRequired: 7
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
-    - I played it for my neighbour's dog. He stayed until the end. Best audience
-      I ever had.
-    - Okay, the end came pretty fast. It's one line long.
-    - '"{0}..." And then what?'
+    - I played it for my neighbor's dog. He stayed the whole time!
+    - Okay, it's only one line. It was over pretty quickly.
+    - '"{0}..." I don''t know how it goes on.'
     optionA_Text: and no one here is ever alone
     optionB_Text: with melting stars on every cone
     responseA_Lines:
-    - That's what it feels like in here. I want to practise outside your window next.
-      People with a cone walk slower, so maybe they'll listen.
+    - Yeah, it's a bit like that in here. I want to try playing outside your window.
+      People with a cone walk slower, so maybe somebody listens.
     responseB_Lines:
-    - Melting stars! I'm stealing that. I want to practise outside your window next.
-      People with a cone walk slower, so maybe they'll listen.
+    - Melting stars, I like that. I want to try playing outside your window. People
+      with a cone walk slower, so maybe somebody listens.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: c0c39fde8cfd744249cabbb8db5e690a, type: 2}
     minDayRequired: 11
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
-    - I did it. I played outside. My hands were shaking so much that I dropped the
-      pick into the guitar.
-    - But a little girl stopped and danced. With ice cream all over her chin. She
-      didn't mind the mistakes at all.
-    - Now I need the part where the song opens up. Help me out?
+    - I did it, I played outside! My hands were shaking so badly that my pick fell
+      into the guitar.
+    - And then a little girl stopped and danced. She had ice cream all over her chin.
+      I don't think she noticed a single mistake.
+    - Now I need the part where it gets louder. Do you have an idea?
     optionA_Text: So if your hands are shaking too
     optionB_Text: So when the music stops too soon
     responseA_Lines:
-    - You were watching me through the window, weren't you? Fine. It stays in. Keep
-      the shop full, I play better when there's a crowd to hide in.
+    - You saw me through the window, didn't you? Okay, it stays in. It's easier to
+      play when lots of people are around, so keep them coming, okay?
     responseB_Lines:
-    - Like when I dropped the pick. Fine, it stays in. Keep the shop full, I play
-      better when there's a crowd to hide in.
+    - Like when I lost my pick. Okay, it stays in. It's easier to play when lots
+      of people are around, so keep them coming, okay?
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: dc6a7900360474ed5b5617e4cf1784ae, type: 2}
     minDayRequired: 17
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
-    - So there's a street festival coming up. They had one free spot on the list.
-    - I wrote my name on it. Then I walked around the block and came back to cross
-      it out. Then I didn't.
-    - Which means I need a last line. "{2}..."
+    - There's this street festival soon, and they still had one free spot.
+    - I put my name on the list. Then I went back to cross it out, and then I didn't.
+    - So now I need a last line. "{2}..."
     optionA_Text: come in, this place can be your home
     optionB_Text: just sing it in a braver tone
     responseA_Lines:
-    - Wow. Okay. That one is about your shop now, you know that? I'll be outside
-      your window every day until it sounds right.
+    - Oh. That's about your shop now, you know that? I'll practice outside your window
+      every day until it sounds right.
     responseB_Lines:
-    - Wow. Okay. I think you wrote that one for me. I'll be outside your window every
-      day until it sounds right.
+    - Oh. I think I needed to hear that one myself. I'll practice outside your window
+      every day until it sounds right.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 0aa1597e614dc44308837ab050103b24, type: 2}
     minDayRequired: 24
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
-    - The festival is almost here. I haven't slept. I ate toast for dinner three
+    - The festival is almost here and I can't sleep. I've had toast for dinner three
       days in a row.
-    - What if I forget the words? What if everybody just keeps talking?
-    - You talk to strangers all day long. How do you do it?
-    optionA_Text: Find one friendly face and sing to that.
-    optionB_Text: I get nervous too. I open the door anyway.
+    - What if I forget the words? What if they all just keep talking?
+    - You talk to strangers all day. Don't you get nervous?
+    optionA_Text: Just look at one friendly face.
+    optionB_Text: I do. I open the door anyway.
     responseA_Lines:
-    - One friendly face. Okay. I can do one. If anybody asks, tell your customers
-      there's a guy with a guitar who really hopes they'll come.
+    - One face. Okay, I think I can do that. Could you tell your customers about
+      it? I'd be really happy if a few of them came.
     responseB_Lines:
-    - You? Nervous? That helps more than you think. Tell your customers there's a
-      guy with a guitar who really hopes they'll come.
+    - You too? I never would have guessed. Could you tell your customers about it?
+      I'd be really happy if a few of them came.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 0e50a169cac9244778f66c3e38e222ee, type: 2}
     minDayRequired: 31
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
-    - I played the festival! Half your customers were there. Somebody was holding
-      up a cone like a lighter.
-    - And you missed it because you were working. So I brought it to you. Ready?
+    - I played the festival! Half your customers were there. One of them held up
+      a cone instead of a lighter.
+    - But you had to work, so you missed it. I'll play it for you now, okay?
     - '"{0}, {1}."'
     - '"{2}, {3}."'
-    - They sang the last line with me. All of them. You wrote that with me, you know.
-    - I'm playing again next month. And nobody ignores the guitar anymore.
+    - They sang the last line with me, all of them. And you wrote half of that song!
+    - I'm playing again next month. My neighbor is even bringing the dog.
     optionA_Text: 
     optionB_Text: 
     responseA_Lines: []
@@ -119,4 +171,17 @@ MonoBehaviour:
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 0}
     minDayRequired: 38
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   reviewLines: []
+  inventionName: 
+  inventionTestFlavor: {fileID: 0}

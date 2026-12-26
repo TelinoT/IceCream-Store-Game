@@ -11,6 +11,14 @@ public class PatienceUIManager : MonoBehaviour
     public Image fill;
     public GameObject serveUI;
     public GameObject startPrepareUI;
+
+    [Header("Mood")]
+    public Image face;
+    [Tooltip("From happy to angry")]
+    public Sprite[] faces;
+    [Tooltip("How much patience is left when the next face shows up")]
+    public float[] faceLimits = { 0.75f, 0.5f, 0.3f, 0.13f };
+    public float facePop = 0.35f; // How much the face jumps when the mood changes
     
    [Header("Animation Settings")]
     public float slideDuration = 0.4f;
@@ -47,6 +55,8 @@ public class PatienceUIManager : MonoBehaviour
 
     void Update()
     {
+        if (face != null) face.transform.localScale = Vector3.Lerp(face.transform.localScale, Vector3.one, 10f * Time.unscaledDeltaTime);
+
         // --- NEW: The Shake Logic! ---
         // Only run this if the slider is actually sitting on the screen waiting
         if (!isAnimating && slider != null && slider.gameObject.activeSelf && slider.maxValue > 0)
@@ -84,6 +94,7 @@ public class PatienceUIManager : MonoBehaviour
             slider.gameObject.SetActive(true);
             slider.maxValue = maxValue;
             slider.value = maxValue;
+            face.sprite = faces[0];
 
             if (currentAnim != null) StopCoroutine(currentAnim);
             currentAnim = StartCoroutine(SlideTo(originalPos, true));
@@ -94,6 +105,11 @@ public class PatienceUIManager : MonoBehaviour
     {
         if (slider != null) slider.value = currentValue;
         if (fill != null) fill.color = currentColor;
+
+        Sprite mood = faces[System.Array.FindAll(faceLimits, limit => currentValue < limit * slider.maxValue).Length];
+        if (face.sprite == mood) return;
+        face.sprite = mood;
+        face.transform.localScale = Vector3.one * (1f + facePop);
     }
 
     public void HideSlider()

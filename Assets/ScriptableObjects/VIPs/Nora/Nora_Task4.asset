@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   taskID: nora_task4
   taskType: 1
-  goalType: 2
-  targetAmount: 45
+  goalType: 12
+  targetAmount: 8
+  ingredient: {fileID: 0}
+  minLevel: 1
+  maxLevel: 0
   coinReward: 250
   xpReward: 120

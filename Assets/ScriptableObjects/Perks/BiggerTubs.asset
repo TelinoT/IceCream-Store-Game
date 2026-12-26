@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: tub_size
   displayName: Bigger Tubs
-  description: Every tub holds one more scoop before you have to refill it.
+  description: Tubs hold one more scoop before they're empty.
   icon: {fileID: 21300000, guid: 44f5235a996074a3f9c16746e9e75042, type: 3}
   category: 0
   requiredLevel: 1

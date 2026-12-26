@@ -17,19 +17,20 @@ MonoBehaviour:
     type: 3}
   encounters:
   - introLines:
-    - Hi! I'm Mina. And this is Captain Oink, my piggy bank. I've had him since I
-      was six. Today he's paying.
-    - My big brother Leo is moving away. Really far. Two trains and a bus.
-    - So I'm inventing the best ice cream in the world for him. Step one. What does
-      it go in?
-    optionA_Text: A cone, for waving
-    optionB_Text: A cup, so nothing drips
+    - Hi, I'm Mina! And this is Captain Oink. He's my piggy bank, I've had him since
+      I was six. He's paying today.
+    - My big brother Leo is moving away. Like, really far. You have to take two trains
+      and then a bus.
+    - So I want to invent an ice cream for him before he goes. The best one ever.
+      What should it go in?
+    optionA_Text: A cone, so he can wave with it
+    optionB_Text: A cup, so it doesn't drip
     responseA_Lines:
-    - Yes! Leo waves at everybody. Even at cows. Now I have to study scoops. Lots
-      of them. I'll take notes over there!
+    - Oh yes, Leo waves at everybody. He even waves at cows! Now I need to look at
+      scoops, lots of them. I'll be over there with my notebook!
     responseB_Lines:
-    - Smart. Leo always drips on his shoes. Now I have to study scoops. Lots of them.
-      I'll take notes over there!
+    - Good idea, he always gets it on his shoes. Now I need to look at scoops, lots
+      of them. I'll be over there with my notebook!
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 7d377d33bb7594636b91a0088e26e280, type: 2}
@@ -44,22 +45,22 @@ MonoBehaviour:
     optionB_Ingredient: {fileID: 11400000, guid: aea70e79325584089bfadca0379301b5,
       type: 2}
     ordersInvention: 1
-    inventionOrderLine: Can I test it, please? One {order}!
-    inventionRightLine: Mmmm. I'm writing that down. In my very serious notebook.
-    inventionWrongLine: Hmm. That's not what I invented. But I'll eat it. For science.
+    inventionOrderLine: Can I try it, please? One {order}!
+    inventionRightLine: Mmh, that's good! Wait, I'm writing that down.
+    inventionWrongLine: Hmm, that's not the one I invented. I'll eat it anyway.
   - introLines:
-    - Captain Oink lost some weight. Inventing is expensive.
-    - I asked Leo what his favorite flavor is. He said all of them. He's no help
-      at all.
-    - So you have to be the scientist with me. Which flavor goes first?
-    optionA_Text: Raspberry, it tastes like summer
-    optionB_Text: Pistacchio, it tastes like surprises
+    - Captain Oink is getting pretty light. Inventing things is expensive!
+    - I asked Leo what his favorite flavor is and he said all of them. So that didn't
+      help.
+    - You have to help me instead. Which flavor goes first?
+    optionA_Text: Raspberry, that's like summer
+    optionB_Text: Pistacchio, that's a surprise
     responseA_Lines:
-    - Summer! When we were little he held my hand on the big diving board. He was
-      more scared than me. Next I need to know everything about toppings!
+    - Yes, summer! When we were little he held my hand on the diving board, and he
+      was way more scared than me. Next I need to know everything about toppings!
     responseB_Lines:
-    - He loves surprises! Last year he hid behind the laundry for an hour just to
-      say boo. Next I need to know everything about toppings!
+    - He'll love that! He once hid behind the laundry for an hour just to scare me.
+      Next I need to know everything about toppings!
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 3cbf708a1abe4466598bdb3c41a126e0, type: 2}
@@ -74,23 +75,22 @@ MonoBehaviour:
     optionB_Ingredient: {fileID: 11400000, guid: aad91707b8976476c9dfdb2c3f6686a3,
       type: 2}
     ordersInvention: 1
-    inventionOrderLine: Test number two! One {order}, please!
-    inventionRightLine: It's working! I can feel it in my elbows.
-    inventionWrongLine: Hmm. Something went wrong in the laboratory.
+    inventionOrderLine: Okay, test number two! One {order}, please!
+    inventionRightLine: Oh, it's getting really good! I'm so excited.
+    inventionWrongLine: Hmm, something went wrong there. That's not our recipe.
   - introLines:
-    - I told my boss about our invention. She said it's not part of my job. I said
-      it's more important.
-    - Leo packed his first box today. When he wasn't looking, I put his shoes back
-      on the shelf.
-    - It needs a second scoop. One for him and one for me.
-    optionA_Text: Fondente, like a warm hug
+    - I told my boss about our ice cream. She said maybe I should do some work too.
+    - Leo packed the first box today. I put his shoes back on the shelf when he wasn't
+      looking.
+    - I think it needs a second scoop. One for him and one for me.
+    optionA_Text: Fondente, that's nice and cozy
     optionB_Text: Coffee, he's always tired
     responseA_Lines:
-    - Like a hug! Then he can have one when I'm not there. But it has to be perfect.
-      No mistakes. Okay, tiny mistakes.
+    - Cozy is good! He'll need that when I'm not there. But it has to be perfect,
+      okay? Well, almost perfect.
     responseB_Lines:
-    - True! He falls asleep in every movie. But it has to be perfect. No mistakes.
-      Okay, tiny mistakes.
+    - Ha, true! He falls asleep in every single movie. But it has to be perfect,
+      okay? Well, almost perfect.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: b262593f0b00743f2b2c43594d5a7b88, type: 2}
@@ -106,23 +106,24 @@ MonoBehaviour:
       type: 2}
     ordersInvention: 1
     inventionOrderLine: Test number three! One {order}!
-    inventionRightLine: Two scoops! They're leaning on each other. Like us on the
-      couch.
-    inventionWrongLine: That's not it. Captain Oink agrees with me.
+    inventionRightLine: Look, the scoops are leaning on each other! That's how we
+      sit on the couch.
+    inventionWrongLine: No, that's not it. Captain Oink doesn't think so either.
   - introLines:
-    - His room is almost empty. It makes an echo now. I said hello and it said hello
-      back.
-    - We danced to the guitar man yesterday, right on the street. Leo is so bad at
-      it.
-    - It needs something on top, so he remembers to be silly.
-    optionA_Text: Sprinkles, like confetti
-    optionB_Text: Marshmallows, like clouds
+    - His room is almost empty now. There's even an echo. I tried it out for quite
+      a while.
+    - Yesterday the guy with the guitar was playing and we danced, right there on
+      the street. Leo is so bad at it!
+    - Now it needs something on top. Something silly, because he's been so serious
+      all week.
+    optionA_Text: Sprinkles, like at a party
+    optionB_Text: Marshmallows, like little clouds
     responseA_Lines:
-    - Confetti! Now every day is his birthday. I want to see really tall ice creams
-      next. Three scoops! For science.
+    - A party, yes! Then he can have a birthday whenever he wants. Next I want to
+      see some really tall ice creams. With three scoops!
     responseB_Lines:
-    - Clouds! He can see those from the train. I want to see really tall ice creams
-      next. Three scoops! For science.
+    - Clouds! He can look at those from the train. Next I want to see some really
+      tall ice creams. With three scoops!
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 9574fc1103d0040f3a082a6710faa77d, type: 2}
@@ -138,20 +139,22 @@ MonoBehaviour:
       type: 2}
     ordersInvention: 1
     inventionOrderLine: Test number four! One {order}!
-    inventionRightLine: It looks so silly. He's going to love it.
-    inventionWrongLine: Not silly enough. Or too silly. I have to check my notes.
+    inventionRightLine: Haha, look at it! He's going to love that.
+    inventionWrongLine: Hmm, it was sillier in my head. Wait, I have to check my
+      notes.
   - introLines:
-    - He's leaving soon. I'm not crying. Captain Oink is crying.
-    - He gave me his old jacket. It's way too big. I'm never taking it off.
-    - One last thing. The secret thing that makes it ours.
-    optionA_Text: A cherry, so it has a heart
-    optionB_Text: Whipped cream, so it has a hat
+    - He's leaving soon. I'm fine! Captain Oink is taking it pretty badly, though.
+    - Leo gave me his old jacket. It's way too big and I'm wearing it every day now.
+    - It's almost finished. It just needs one more thing, something that's only ours.
+    optionA_Text: A cherry on top
+    optionB_Text: Whipped cream on top
     responseA_Lines:
-    - A heart! It's finished. I'm calling it The Mina, so he can't forget me. I'll
-      bring him next time. Tell everybody something amazing is coming!
+    - A cherry! He always gives me his. Okay, it's finished, and it's called The
+      Mina, so he can't forget me. I'll bring him next time. Tell everybody!
     responseB_Lines:
-    - A hat! It's finished. I'm calling it The Mina, so he can't forget me. I'll
-      bring him next time. Tell everybody something amazing is coming!
+    - Whipped cream! We used to eat it right out of the can. Okay, it's finished,
+      and it's called The Mina, so he can't forget me. I'll bring him next time.
+      Tell everybody!
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: ef469dee17c934f028b603207747806c, type: 2}
@@ -166,13 +169,14 @@ MonoBehaviour:
     optionB_Ingredient: {fileID: 11400000, guid: 7a75bd0c260ad4d20b8bd4248f47212e,
       type: 2}
     ordersInvention: 1
-    inventionOrderLine: The very last test! One {order}!
-    inventionRightLine: That's it. That's the one. Don't tell anybody the recipe!
-    inventionWrongLine: Almost! We have to get it right when he's here, okay?
+    inventionOrderLine: Last test! One {order}!
+    inventionRightLine: That's it! That's the one! Don't tell anybody how it goes,
+      okay?
+    inventionWrongLine: Almost! But we have to get it right when he's here, okay?
   - introLines:
-    - 'Mina: Leo, close your eyes. No peeking. You''re peeking!'
-    - 'Leo: I''m not peeking. Hi. She hasn''t slept since Tuesday, you know.'
-    - 'Mina: His train goes tonight. So this has to be the best one ever. You remember
+    - 'Mina: Leo, close your eyes. No, really close them. I can see you looking!'
+    - 'Leo: I''m not looking. Hi! She hasn''t talked about anything else for weeks.'
+    - 'Mina: His train leaves tonight, so this one has to be really good. You remember
       how it goes, right?'
     optionA_Text: 
     optionB_Text: 
@@ -191,11 +195,11 @@ MonoBehaviour:
     optionA_Ingredient: {fileID: 0}
     optionB_Ingredient: {fileID: 0}
     ordersInvention: 1
-    inventionOrderLine: One Mina, please! A {order}! It's for my brother.
-    inventionRightLine: He's smiling with his whole face! Can it stay here? I even
-      made a sign. I still draw like I'm eight.
-    inventionWrongLine: It's a little different. But he says it's the best thing
-      he ever ate. Can it stay here? I even made a sign.
+    inventionOrderLine: One Mina, please! That's a {order}. It's for my brother.
+    inventionRightLine: He loves it, look at him! Can you keep it on the menu? I
+      even made a sign. Sorry, I can't draw.
+    inventionWrongLine: It's a bit different, but he says it's the best one he's
+      ever had. Can you keep it on the menu? I even made a sign.
   reviewLines: []
   inventionName: The Mina
   inventionTestFlavor: {fileID: 11400000, guid: 849978bed9f964021a4ea156828dbbbb,

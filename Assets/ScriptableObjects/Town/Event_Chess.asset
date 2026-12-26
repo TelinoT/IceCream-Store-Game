@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_Chess
   m_EditorClassIdentifier: 
   title: Chess tournament
-  notice: Quiet please, everybody is thinking! Dark flavors help them concentrate.
+  notice: Please be quiet, they're thinking! Dark flavors seem to help.
   icon: {fileID: 21300000, guid: ffe6c5624b6034ee194cdb0d28a697ed, type: 3}
   color: {r: 0.41960785, g: 0.35686275, b: 0.3254902, a: 1}
   isWeather: 0

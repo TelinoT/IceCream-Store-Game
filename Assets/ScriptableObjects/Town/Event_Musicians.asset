@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Event_Musicians
   m_EditorClassIdentifier: 
   title: Street musicians
-  notice: Music in every street! The band loves berries, no matter which ones.
+  notice: There's music in every street today. The band wants berries, any kind of
+    berries.
   icon: {fileID: 21300000, guid: cd8e089b18bcd4c41b19fd418d7b91d9, type: 3}
   color: {r: 0.8784314, g: 0.3764706, b: 0.49411765, a: 1}
   isWeather: 0

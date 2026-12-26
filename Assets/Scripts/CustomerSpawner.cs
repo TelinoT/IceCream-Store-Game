@@ -22,30 +22,32 @@ public class CustomerSpawner : MonoBehaviour
     public int forceScoopCount = 0;
 
     [Header("Dialogue Templates")]
-    public string[] baseAndFlavorTemplates = new string[] {
-        "I'd like a {0} with {1}, please!",
-        "Can I get a {1} in a {0}?",
-        "One {0} of {1}, thanks!",
-        "I'm craving some {1}. Put it in a {0}!", 
-        "{1} in a {0}, please."
+    public string[] baseAndFlavorTemplates = new string[]
+    {
+        "Hi! A {0} with {1}, please.",
+        "Can I get a {0} with {1}?",
+        "Just a {0} with {1}, thanks!",
+        "Um, I'll take a {0} with {1}, please.",
+        "I thought about it the whole way here. A {0} with {1}, please!"
     };
 
     [Tooltip("For orders with the same flavor more than once, like \"two scoops of Coffee\"")]
-    public string[] scoopTemplates = new string[] {
-        "I'd like a {0} with {1}, please!",
+    public string[] scoopTemplates = new string[]
+    {
+        "Hi! A {0} with {1}, please.",
         "Can I get {1} in a {0}?",
-        "One {0} with {1}, thanks!",
-        "I'm craving {1}. Put them in a {0}!"
+        "Just a {0} with {1}, thanks!",
+        "Um, I'll take {1} in a {0}, please.",
+        "Could you make me a {0} with {1}?"
     };
 
-    public string[] toppingConnectors = new string[] {
-        " And could you top that off with ",
-        " Oh, and add ",
-        " With ",
-        " And throw on ",
-        " Plus ",
-        " And finish it with ",
-        " Oh, and I also want "
+    public string[] toppingConnectors = new string[]
+    {
+        " And could you add ",
+        " Oh, and can I have ",
+        " Could I also get ",
+        " Maybe with ",
+        " And can you put on "
     };
     
     private static readonly string[] NumberWords = { "no", "one", "two", "three", "four", "five", "six" };
@@ -60,10 +62,11 @@ public class CustomerSpawner : MonoBehaviour
     [Tooltip("How often other customers order an ice cream that a character invented")]
     [Range(0f, 1f)] public float inventionChance = 0.12f;
     [Tooltip("{0} = its name, {1} = what is in it")]
-    public string[] inventionTemplates = new string[] {
+    public string[] inventionTemplates = new string[]
+    {
         "One {0}, please! That's a {1}, right?",
-        "Everybody talks about {0}! A {1}, please.",
-        "My friend told me to try {0}. A {1}!"
+        "Everybody keeps talking about {0}. A {1}, please!",
+        "My friend said I have to try {0}. A {1}, please!"
     };
 
     [Header("Wishes (once the town is interesting)")]
@@ -76,15 +79,17 @@ public class CustomerSpawner : MonoBehaviour
     [Tooltip("How often customers let the player pick the flavor")]
     [Range(0f, 1f)] public float pickForMeChance = 0.13f;
     [Tooltip("For customers who let the player pick: {0} = base, {1} = scoops, {2} = toppings, {3} = what kind of flavor")]
-    public string[] pickForMeTemplates = new string[] {
-        "A {0} with {1}{2}, please. You pick the flavor, something {3}!",
-        "I can't decide! A {0} with {1}{2}. Would you pick something {3} for me?",
+    public string[] pickForMeTemplates = new string[]
+    {
+        "A {0} with {1}{2}, please. You pick the flavor, just something {3}!",
+        "I can't decide. A {0} with {1}{2}, and can you pick something {3} for me?",
         "Surprise me! Something {3} in a {0}. I'd like {1}{2}."
     };
     [Tooltip("{0} = base, {1} = scoops, {2} = toppings, {3} = what kind of flavor, {4} = the missing flavor")]
-    public string[] missingTemplates = new string[] {
-        "Oh, no {4} today? What would you pick for me? A {0} with {1}{2}, please.",
-        "You don't have {4} today? Then pick something else for me! A {0} with {1}{2}."
+    public string[] missingTemplates = new string[]
+    {
+        "Oh, no {4} today? Then you pick something. A {0} with {1}{2}, please.",
+        "You don't have {4} today? Can you pick something else for me? A {0} with {1}{2}."
     };
     public string[] groupWords = new string[] { "fruity", "chocolatey", "cozy", "fun" };
 
@@ -192,8 +197,8 @@ public class CustomerSpawner : MonoBehaviour
 
         string template = inventionTemplates[Random.Range(0, inventionTemplates.Length)];
         invention.orderLines = new string[] { string.Format(template, invention.recipeName, Describe(invention)) };
-        invention.correctResponseLines = new string[] { "Wow. It's as good as everybody says!", "So that's the famous one. I love it!" };
-        invention.wrongResponseLines = new string[] { "Hmm, I think the real one is different." };
+        invention.correctResponseLines = new string[] { "Wow, it really is that good!", "Oh, so this is the one everybody means. I love it!" };
+        invention.wrongResponseLines = new string[] { "Hmm, I think the real one tastes different." };
         return invention;
     }
 
@@ -389,7 +394,7 @@ public class CustomerSpawner : MonoBehaviour
         {
             newRecipe.orderLines = new string[] { DescribeWish(newRecipe, baseName, flavorNames, toppingTexts) };
             newRecipe.correctResponseLines = new string[] { "Yum! Thanks!" }; // Depends on what the player picks, see CustomerOrder
-            newRecipe.wrongResponseLines = new string[] { "Uh... this isn't what I ordered.", "I think you messed up." };
+            newRecipe.wrongResponseLines = new string[] { "Um, that's not what I ordered.", "Sorry, I think you mixed something up." };
             return newRecipe;
         }
 
@@ -420,8 +425,8 @@ public class CustomerSpawner : MonoBehaviour
         }
 
         newRecipe.orderLines = new string[] { dialogue };
-        newRecipe.correctResponseLines = new string[] { "Yum! Thanks!", "Perfect!", "Looks delicious!" };
-        newRecipe.wrongResponseLines = new string[] { "Uh... this isn't what I ordered.", "I think you messed up." };
+        newRecipe.correctResponseLines = new string[] { "Yum! Thanks!", "Perfect, thank you!", "Oh, that looks so good!" };
+        newRecipe.wrongResponseLines = new string[] { "Um, that's not what I ordered.", "Sorry, I think you mixed something up." };
 
         return newRecipe;
     }

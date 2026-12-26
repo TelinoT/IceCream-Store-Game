@@ -16,10 +16,21 @@ public static class Haptics
     private static void HapticSelection() { }
 #endif
 
-    public static void Tick() => HapticSelection();
-    public static void Light() => HapticImpact(0);
-    public static void Medium() => HapticImpact(1);
-    public static void Soft() => HapticImpact(3);
-    public static void Success() => HapticNotification(0);
-    public static void Error() => HapticNotification(2);
+    public const string OffKey = "VibrationOff";
+
+    public static bool IsOn
+    {
+        get => PlayerPrefs.GetInt(OffKey, 0) == 0;
+        set { PlayerPrefs.SetInt(OffKey, value ? 0 : 1); PlayerPrefs.Save(); }
+    }
+
+    private static void Impact(int style) { if (IsOn) HapticImpact(style); }
+    private static void Notify(int type) { if (IsOn) HapticNotification(type); }
+
+    public static void Tick() { if (IsOn) HapticSelection(); }
+    public static void Light() => Impact(0);
+    public static void Medium() => Impact(1);
+    public static void Soft() => Impact(3);
+    public static void Success() => Notify(0);
+    public static void Error() => Notify(2);
 }

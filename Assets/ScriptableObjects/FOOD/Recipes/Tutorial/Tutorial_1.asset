@@ -18,9 +18,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: aad91707b8976476c9dfdb2c3f6686a3, type: 2}
   toppings: []
   price: 2
+  freeScoops: 0
+  freeGroup: 0
+  missingFlavor: {fileID: 0}
   orderLines:
   - Oh, a new ice cream shop! I'd love a Cup with Pistacchio.
   correctResponseLines:
-  - Mmm, so good! I'll tell everyone!
+  - Mmm, so good! I'll tell my friends about you!
   wrongResponseLines:
-  - Uh... this isn't what I ordered.
+  - Um, that's not what I ordered.

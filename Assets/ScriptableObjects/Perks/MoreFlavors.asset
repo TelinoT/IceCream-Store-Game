@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: flavor_craze
   displayName: Flavor Lover
-  description: Customers order more scoops at once.
+  description: People order more scoops at once.
   icon: {fileID: 21300000, guid: 87be2f87239324158bf343ef9f9e0f73, type: 3}
   category: 0
   requiredLevel: 2
+  isOwnedFromStart: 0
   isOneTimeUnlock: 0
   maxLevel: 5
   baseCost: 50

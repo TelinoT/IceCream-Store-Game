@@ -22,13 +22,13 @@ public class NoticeBoardUI : MonoBehaviour
     public Sprite quietIcon;
     public Color quietColor = Color.white;
     public string quietTitle = "A quiet day";
-    [TextArea] public string quietNote = "Nothing special is going on in town. People just follow the weather.";
+    [TextArea] public string quietNote = "Nothing special today. People just order what fits the weather.";
 
     [Header("Story Characters")]
     public Sprite wishIcon;
     public Color wishColor = Color.white;
     [Tooltip("{0} = the flavor")]
-    [TextArea] public string wishNote = "I'll stop by again soon! I'd love some {0}.";
+    [TextArea] public string wishNote = "I'm coming by again soon! I'd love some {0}.";
 
     public bool IsOpen => panel.activeSelf;
 

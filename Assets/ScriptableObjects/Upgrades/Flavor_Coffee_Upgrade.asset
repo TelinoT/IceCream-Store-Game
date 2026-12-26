@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_flavor_coffee
   displayName: Coffee
-  description: For everyone who needs a little wake up.
+  description: For people who got up too early.
   icon: {fileID: 21300000, guid: bdeeae74df20b43379717f997f7f5075, type: 3}
   category: 1
   requiredLevel: 1

@@ -112,6 +112,7 @@ public class DecorationUIManager : MonoBehaviour
     public void ExitShopMode()
     {
         if (isAnimating) return;
+        AudioManager.Instance.Play("ButtonPop");
         if (lookRoutine != null) StopCoroutine(lookRoutine);
         lookRoutine = null;
         

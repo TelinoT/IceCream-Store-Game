@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_FlowerMarket
   m_EditorClassIdentifier: 
   title: Flower market
-  notice: The market square is full of flowers. Pink and yellow ones, mostly!
+  notice: The whole square is full of flowers today, mostly pink and yellow ones.
   icon: {fileID: 21300000, guid: b043741bdd6cf4678a16e40eedc0e25f, type: 3}
   color: {r: 0.93333334, g: 0.5254902, b: 0.65882355, a: 1}
   isWeather: 0

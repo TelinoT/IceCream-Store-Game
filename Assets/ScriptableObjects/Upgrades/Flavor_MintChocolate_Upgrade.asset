@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_flavor_mintchocolate
   displayName: Mint Chocolate
-  description: 'Cool mint and big chunks of chocolate.
-
-    (+4$)'
+  description: Cool mint and big chunks of chocolate.
   icon: {fileID: 21300000, guid: 12a3f4a95207f4729939ebe14627d1a8, type: 3}
   category: 1
   requiredLevel: 4

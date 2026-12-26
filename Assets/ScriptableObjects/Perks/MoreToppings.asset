@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: topping_craze
   displayName: Sweet Tooth
-  description: Increases the chance of customers asking for extra toppings.
+  description: People ask for toppings more often.
   icon: {fileID: 21300000, guid: f9b50a40c5ca347aea4a4190af800274, type: 3}
   category: 0
   requiredLevel: 2
+  isOwnedFromStart: 0
   isOneTimeUnlock: 0
   maxLevel: 5
   baseCost: 50

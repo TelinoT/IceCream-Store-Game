@@ -20,10 +20,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0ac8d77aad4a84960bcdce2da8f14895, type: 2}
   toppings: []
   price: 6
+  freeScoops: 0
+  freeGroup: 0
+  missingFlavor: {fileID: 0}
   orderLines:
   - '"Three scoops in a cup. Garden berries for me, his morning drink for him, dark
     chocolate for little Nora."'
   correctResponseLines:
-  - Dark chocolate for little Nora. She remembered. Of course she did.
+  - The dark chocolate was for me. She even wrote that down.
   wrongResponseLines:
-  - Not quite. Berries, his morning drink and dark chocolate.
+  - Not quite. It was berries, his morning drink and dark chocolate.

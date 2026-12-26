@@ -19,9 +19,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: aad91707b8976476c9dfdb2c3f6686a3, type: 2}
   toppings: []
   price: 4
+  freeScoops: 0
+  freeGroup: 0
+  missingFlavor: {fileID: 0}
   orderLines:
   - Hi! Can I get a Cone with Fondente and Pistacchio?
   correctResponseLines:
   - Yum! Thanks!
   wrongResponseLines:
-  - Uh... this isn't what I ordered.
+  - Um, that's not what I ordered.

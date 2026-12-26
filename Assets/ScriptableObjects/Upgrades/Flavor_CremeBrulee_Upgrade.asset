@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: unlock_flavor_cremebrulee
   displayName: "Cr\xE8me Br\xFBl\xE9e"
-  description: 'Crack the sugar crust before you scoop.
-
-    (+5$)'
+  description: Crack the sugar crust before you scoop.
   icon: {fileID: 21300000, guid: 942ca66b139444bd8bed0669b602c6b4, type: 3}
   category: 1
   requiredLevel: 8

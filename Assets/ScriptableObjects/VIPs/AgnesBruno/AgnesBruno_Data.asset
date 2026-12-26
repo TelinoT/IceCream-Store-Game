@@ -17,19 +17,19 @@ MonoBehaviour:
     type: 3}
   encounters:
   - introLines:
-    - Good morning, dear. One ice cream, please. And no hurry, I have all day.
-    - There is a gentleman who comes on the other days. Brown suit, white beard.
-      He holds the door open even when nobody is coming.
-    - If I wanted to say something to him, and I'm not saying I do, what should it
-      be about?
+    - Good morning, dear. One ice cream, please. Take your time, I'm in no hurry.
+    - There's a gentleman who comes here too, but always on other days. Brown suit,
+      white beard. He holds the door open for everybody.
+    - Let's say I wanted to talk to him. Just as an example. What would I talk about?
     optionA_Text: Old movies
     optionB_Text: Good books
     responseA_Lines:
-    - Movies! I know every black and white kiss by heart. Would you pass that on,
-      dear? He likes his ice cream in a cup. I noticed that by accident.
+    - Movies! Oh, I've seen so many. Would you ask him about it, dear? He likes his
+      ice cream in a cup, by the way. I just happened to notice.
     responseB_Lines:
-    - Books! I read the last page first. Would you pass that on, dear? He likes his
-      ice cream in a cup. I noticed that by accident.
+    - Books! I always read the last page first, don't tell him. Would you ask him
+      about it, dear? He likes his ice cream in a cup, by the way. I just happened
+      to notice.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: a148031f0ad624aa0b32bb58dd7c847a, type: 2}
@@ -47,20 +47,20 @@ MonoBehaviour:
     inventionRightLine: 
     inventionWrongLine: 
   - introLines:
-    - Hello there. I heard this is the place for ice cream and, with a bit of luck,
-      for news.
-    - The lady with the silver bun asked about me? {0}, she said? Oh my. I could
-      talk about that until Christmas.
-    - I would like to answer her. But my hands shake when I write. What should I
-      send?
+    - Hello. They told me you have good ice cream here, and that you know what's
+      going on in town.
+    - The lady with the silver bun asked about me? {0}? Oh my. I could talk about
+      that all day.
+    - I'd like to write to her, but my hands shake so much these days. What should
+      I send her?
     optionA_Text: A little poem
     optionB_Text: A riddle
     responseA_Lines:
-    - Roses are red, my ice cream is cold. I'm awfully nervous for someone this old.
-      Tell her that one. When the shop is full, so nobody hears it.
+    - Roses are red, my ice cream is cold, I'm awfully nervous for someone this old.
+      Can you tell her that? But only when it's busy, so nobody hears it.
     responseB_Lines:
-    - What gets smaller the happier it makes you? An ice cream! Tell her that one.
-      When the shop is full, so nobody hears it.
+    - What gets smaller the more you like it? An ice cream! Can you tell her that?
+      But only when it's busy, so nobody hears it.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: d87f70c6c389d4b9ab219cee26b5f194, type: 2}
@@ -78,18 +78,17 @@ MonoBehaviour:
     inventionRightLine: 
     inventionWrongLine: 
   - introLines:
-    - '{1}? From him? Say it again, dear. Slowly.'
-    - Nobody has sent me anything like that in eleven years. Only the electricity
-      company.
-    - I would like to give him something back. Nothing big. Something for his pocket.
+    - '{1}? From him? Oh. Could you say it again, dear? A bit slower.'
+    - Nobody has sent me anything nice in eleven years. I mostly get bills.
+    - I'd like to give him something too. Just something small that fits in his pocket.
     optionA_Text: A pressed flower
     optionB_Text: A funny drawing
     responseA_Lines:
-    - I have a daisy in my dictionary. Right next to the word daisy. Please give
-      it to him. And be nice to the cat. The cat knows everything.
+    - I've got a daisy in my dictionary, I put it there years ago. Would you give
+      it to him? And pet the cat for me, please. I think it knows about us.
     responseB_Lines:
-    - I drew him holding the door open for a pigeon. Please give it to him. And be
-      nice to the cat. The cat knows everything.
+    - I drew him holding the door open for a pigeon. Would you give it to him? And
+      pet the cat for me, please. I think it knows about us.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 9f1ada98758f74357adb258ec6e483bc, type: 2}
@@ -107,18 +106,18 @@ MonoBehaviour:
     inventionRightLine: 
     inventionWrongLine: 
   - introLines:
-    - Look what I carry in my pocket. {2}! I showed it to the bus driver. Twice.
-    - I want to ask her to come on the same day as me. I practiced in front of the
-      mirror. The mirror said no.
-    - How does one ask such a thing?
+    - Look what I've got in my pocket. {2}! I showed it to the bus driver, twice.
+    - I'd like to ask her to come on the same day as me. I practiced in front of
+      the mirror and it went terribly.
+    - How do you ask somebody something like that?
     optionA_Text: Just be honest
     optionB_Text: Be a little fancy
     responseA_Lines:
-    - Dear Agnes, my knees are shaking, please come anyway. Oh, that's good. I will
-      be brave once I see ten things go right in a row.
+    - '"Dear Agnes, my knees are shaking, but please come." Yes, that''s good. I''ll
+      be brave enough when ten things in a row go right.'
     responseB_Lines:
-    - Dear Agnes, would you do me the honor of melting next to me? Oh, that's good.
-      I will be brave once I see ten things go right in a row.
+    - '"Dear Agnes, would you do me the honor of having an ice cream with me?" Yes,
+      that''s good. I''ll be brave enough when ten things in a row go right.'
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 90c9a352687214436b6d103359cd689b, type: 2}
@@ -138,19 +137,19 @@ MonoBehaviour:
     inventionRightLine: 
     inventionWrongLine: 
   - introLines:
-    - He wrote to me on a napkin. "{3}", was that your advice? It worked. I said
-      yes.
-    - I own nothing but cardigans, dear. I tried on all of them. This one won.
-    - We are going to share one cup. He always takes Fondente. What goes well next
-      to it?
+    - He wrote to me on a napkin! "{3}", did you tell him that? Well, it worked.
+      I said yes.
+    - I tried on every cardigan I own this morning. And I own a lot of cardigans,
+      dear.
+    - We're going to share a cup. He always takes Fondente. What goes well with that?
     optionA_Text: Raspberry
     optionB_Text: Pistacchio
     responseA_Lines:
-    - Raspberry. A little sweet and a little sour. That's us. Keep the shop lively,
-      will you? I'm less nervous when there are people around.
+    - Raspberry, yes. That's a bit sweet and a bit sour, like the two of us. I hope
+      it's nice and busy when we come, then I'm not so nervous.
     responseB_Lines:
-    - Pistacchio. A bit nutty. That's us. Keep the shop lively, will you? I'm less
-      nervous when there are people around.
+    - Pistacchio, yes. We're both a bit nutty, so that fits. I hope it's nice and
+      busy when we come, then I'm not so nervous.
     requiresOrder: 1
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 3b3cb484418f7440fbcf297cba9b3fca, type: 2}
@@ -170,10 +169,11 @@ MonoBehaviour:
     inventionRightLine: 
     inventionWrongLine: 
   - introLines:
-    - 'Bruno: Good evening. Two chairs, please. I mean, one cup. I mean, hello.'
-    - 'Agnes: He has been like this since the bus stop.'
-    - 'Bruno: All those days we came alone, and you carried our words back and forth.'
-    - 'Agnes: You could have charged us for delivery, dear.'
+    - 'Bruno: Good evening. Two chairs, please. I mean one cup. I mean, hello.'
+    - 'Agnes: He''s been like this since we got off the bus.'
+    - 'Bruno: You passed on our messages this whole time, and we never even thanked
+      you.'
+    - 'Agnes: You should have asked us for stamps, dear.'
     optionA_Text: 
     optionB_Text: 
     responseA_Lines: []
@@ -195,10 +195,10 @@ MonoBehaviour:
     optionB_Ingredient: {fileID: 0}
     ordersInvention: 1
     inventionOrderLine: One {order}, please. And two spoons!
-    inventionRightLine: Same day, same table, same cup. Thank you, dear. For every
-      single word.
-    inventionWrongLine: Not quite what we said, dear. But we have all evening. And
-      we have two spoons.
+    inventionRightLine: That's exactly the one. Thank you, dear. Without you we'd
+      still be coming here on different days.
+    inventionWrongLine: That's not quite it, dear, but it doesn't matter. We have
+      two spoons and the whole evening.
   reviewLines: []
   inventionName: 
   inventionTestFlavor: {fileID: 0}

@@ -12,6 +12,13 @@ public static class FlavorNotebook
     private static string HeartKey(TownEvent entry, IceCreamIngredient flavor) => "Fav_" + entry.name + "_" + flavor.name;
     private static string SeenKey(TownEvent entry) => "Seen_" + entry.name;
 
+    public static void Forget()
+    {
+        PlayedDay.Clear();
+        LovedToday.Clear();
+        NewToday.Clear();
+    }
+
     public static bool IsKnown(TownEvent entry, IceCreamIngredient flavor) => PlayerPrefs.GetInt(HeartKey(entry, flavor), 0) == 1;
     public static bool IsSeen(TownEvent entry) => PlayerPrefs.GetInt(SeenKey(entry), 0) == 1;
 

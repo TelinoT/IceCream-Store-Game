@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   upgradeID: trash_patience
   displayName: Smooth Recovery
-  description: Trashing restores some patience
+  description: Throwing a wrong ice cream away calms customers down a bit.
   icon: {fileID: 21300000, guid: 96471879ad70241618ebf066607968be, type: 3}
   category: 0
   requiredLevel: 1
+  isOwnedFromStart: 0
   isOneTimeUnlock: 0
   maxLevel: 4
   baseCost: 20

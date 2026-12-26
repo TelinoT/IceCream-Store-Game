@@ -16,6 +16,17 @@ public class DialogueTypewriter : MonoBehaviour
     [Range(1, 4)]
     public int blipFrequency = 2; // Plays a sound every X letters (so it's not too annoying)
 
+    // For players who want to see the whole text right away
+    public const string OffKey = "TypingOff";
+    public static bool IsOn
+    {
+        get => PlayerPrefs.GetInt(OffKey, 0) == 0;
+        set { PlayerPrefs.SetInt(OffKey, value ? 0 : 1); PlayerPrefs.Save(); }
+    }
+
+    // How long the letters would have taken
+    public float TypingTime => textMesh.GetParsedText().Length * typeSpeed;
+
     private Coroutine typingCoroutine;
     
     public bool isTyping = false;
@@ -59,8 +70,19 @@ public class DialogueTypewriter : MonoBehaviour
         textMesh.maxVisibleCharacters = 0;
         FitText(textToType);
 
-        int totalVisibleCharacters = textToType.Length;
+        // Colors are part of the text, but nobody says them out loud
+        textMesh.ForceMeshUpdate();
+        string letters = textMesh.GetParsedText();
+        int totalVisibleCharacters = letters.Length;
         int visibleCount = 0;
+
+        if (!IsOn)
+        {
+            textMesh.maxVisibleCharacters = totalVisibleCharacters;
+            AudioManager.Instance.Play(blipSoundName);
+            isTyping = false;
+            yield break;
+        }
 
         while (visibleCount <= totalVisibleCharacters)
         {
@@ -69,7 +91,7 @@ public class DialogueTypewriter : MonoBehaviour
             // Play the blip sound, but skip spaces so it feels rhythmic!
             if (visibleCount > 0 && visibleCount % blipFrequency == 0)
             {
-                char lastChar = textToType[visibleCount - 1];
+                char lastChar = letters[visibleCount - 1];
                 if (lastChar != ' ')
                 {
                     AudioManager.Instance.Play(blipSoundName);
@@ -79,7 +101,7 @@ public class DialogueTypewriter : MonoBehaviour
             // Check if we just typed a punctuation mark to add a dramatic pause
             if (visibleCount > 0 && visibleCount < totalVisibleCharacters)
             {
-                char lastChar = textToType[visibleCount - 1];
+                char lastChar = letters[visibleCount - 1];
                 if (lastChar == '.' || lastChar == ',' || lastChar == '!' || lastChar == '?')
                 {
                     yield return new WaitForSeconds(punctuationDelay);

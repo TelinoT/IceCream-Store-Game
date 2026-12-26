@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   upgradeID: fast_learner
   displayName: Fast Learner
-  description: Get more XP from every customer.
+  description: You get more XP from every customer.
   icon: {fileID: 21300000, guid: 647570fcca9d442e6b47e4c4e6058222, type: 3}
   category: 0
   requiredLevel: 1

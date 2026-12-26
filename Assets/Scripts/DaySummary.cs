@@ -29,7 +29,8 @@ public class DaySummary : MonoBehaviour
 
     private const int PhotoLayer = 31; // Not used by anything else, so only the ice cream is in the picture
 
-    private int happyCustomers;
+    public int HappyCustomers { get; private set; }
+    public int Tips { get; private set; }
     private int bestPrice;
     private RenderTexture photoTexture;
     private Vector2 photoPosition;
@@ -51,19 +52,22 @@ public class DaySummary : MonoBehaviour
 
     public void BeginDay()
     {
-        happyCustomers = 0;
+        HappyCustomers = 0;
+        Tips = 0;
         bestPrice = 0;
     }
 
     // "perfectOrder" is the recipe if the ice cream was exactly right, otherwise null
     public void ReportCustomer(bool isHappy, IceCreamRecipe perfectOrder)
     {
-        if (isHappy) happyCustomers++;
+        if (isHappy) HappyCustomers++;
         if (perfectOrder == null || perfectOrder.price <= bestPrice) return;
 
         bestPrice = perfectOrder.price;
         TakePhoto();
     }
+
+    public void ReportTip(int amount) => Tips += amount;
 
     // --- PHOTO ---
 
@@ -128,7 +132,7 @@ public class DaySummary : MonoBehaviour
         }
 
         lovedTitle.text = string.Join("\n", FlavorNotebook.PlayedDay.ConvertAll(e => e.title));
-        lovedText.text = FlavorNotebook.NewToday.Count > 0 ? "New in your notebook!" : loved.Count > 0 ? "People loved it!" : "Today's favorites are still a secret.";
+        lovedText.text = FlavorNotebook.NewToday.Count > 0 ? "New in your notebook!" : loved.Count > 0 ? "People loved it!" : "You didn't find a favorite today.";
         for (int i = 0; i < lovedFlavors.Length; i++)
         {
             if (i < loved.Count) lovedFlavors[i].Show(loved[i], true);
@@ -151,7 +155,7 @@ public class DaySummary : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(0.55f);
 
-        if (happyCustomers > 0)
+        if (HappyCustomers > 0)
         {
             AudioManager.Instance.Play("Perfect");
             Haptics.Light();

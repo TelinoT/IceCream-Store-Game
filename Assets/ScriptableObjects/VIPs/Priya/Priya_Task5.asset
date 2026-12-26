@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   taskID: priya_task5
   taskType: 1
-  goalType: 2
-  targetAmount: 60
+  goalType: 11
+  targetAmount: 35
+  ingredient: {fileID: 0}
+  minLevel: 1
+  maxLevel: 0
   coinReward: 350
   xpReward: 160

@@ -19,9 +19,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: aad91707b8976476c9dfdb2c3f6686a3, type: 2}
   toppings: []
   price: 4
+  freeScoops: 0
+  freeGroup: 0
+  missingFlavor: {fileID: 0}
   orderLines:
   - '"Two scoops in a cone. Red from the garden, green from the market."'
   correctResponseLines:
-  - Oh wow. I can almost hear her calling me in from the garden.
+  - Oh, wow. We used to eat this one in the garden.
   wrongResponseLines:
-  - Hmm. Red from the garden, green from the market. That wasn't it.
+  - Hmm, that wasn't it. Red from the garden, green from the market.
