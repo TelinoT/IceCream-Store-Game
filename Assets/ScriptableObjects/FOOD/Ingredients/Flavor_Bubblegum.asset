@@ -24,6 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 3
   bubble: {fileID: 8460944573650049767, guid: 8a24e9429c553463b92e7bf6b1689b91, type: 3}
+  masteryNote: The kids love it. So do the grown ups, they just don't say it.
   singularName: 
   minPieces: 1
   maxPieces: 1

@@ -59,6 +59,7 @@ public class DecorationExtraUIManager : MonoBehaviour
     public void ShowFloor()     => ShowCategory(DecorationCategory.Floor);
     public void ShowTables()    => ShowCategory(DecorationCategory.Tables);
     public void ShowPaint()     => ShowCategory(DecorationCategory.Paint);
+    public void ShowServing()   => ShowCategory(DecorationCategory.Serving);
 
     public void ShowCategory(DecorationCategory category)
     {
@@ -94,6 +95,7 @@ public class DecorationExtraUIManager : MonoBehaviour
         EndPreview();
         openSpot = spot;
         foreach (KeyValuePair<DecorationSpot, Button> pair in placeButtons) SetSelected(pair.Value, pair.Key == spot);
+        ServingWare.ShowSample(spot.Surface);
         uiManager.LookAt(Decorator.GetMarker(spot));
         ShowCards();
     }
@@ -277,6 +279,7 @@ public class DecorationExtraUIManager : MonoBehaviour
     {
         EndPreview();
         openSpot = null;
+        ServingWare.ShowSample(null);
         arrow.gameObject.SetActive(false);
     }
 

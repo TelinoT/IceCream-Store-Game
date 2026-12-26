@@ -36,6 +36,8 @@ public class IceCreamIngredient : ScriptableObject
     public FlavorGroup group;
     [Tooltip("With a bubble, the scoop isn't scraped: hold the finger down until it pops")]
     public GumBubble bubble;
+    [Tooltip("What the player writes down in the notebook once they're good at this flavor")]
+    [TextArea] public string masteryNote;
     
     [Header("Single Pieces (PlaceFree only)")]
     [Tooltip("Used when only one is ordered, e.g. 'Cherry' for 'Cherries'.")]

@@ -24,6 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 1
   bubble: {fileID: 0}
+  masteryNote: The darkest chocolate I can get. One spoon is never enough.
   singularName: 
   minPieces: 1
   maxPieces: 1

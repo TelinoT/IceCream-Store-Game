@@ -24,6 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 0
   bubble: {fileID: 0}
+  masteryNote: Ripe berries and a pinch of salt. Never too much sugar.
   singularName: 
   minPieces: 1
   maxPieces: 1

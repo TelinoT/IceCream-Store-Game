@@ -460,6 +460,7 @@ public class CustomerOrder : MonoBehaviour
             int streakBonus = Mathf.Min(rightOrdersInARow, Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("hot_streak")));
             rightOrdersInARow++;
             totalCash += streakBonus;
+            totalCash += FlavorMastery.Sell(desiredRecipe.flavors);
             ReportTasks(patiencePercentage, earnedTip);
             
             float doubleChance = UpgradeManager.Instance.GetCurrentStatValueByID("double_pay");

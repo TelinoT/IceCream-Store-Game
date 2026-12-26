@@ -24,6 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 2
   bubble: {fileID: 0}
+  masteryNote: Wait for the sugar to turn gold. Not a second longer.
   singularName: 
   minPieces: 1
   maxPieces: 1

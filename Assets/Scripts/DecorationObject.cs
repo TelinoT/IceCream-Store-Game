@@ -128,4 +128,4 @@ public class DecorationObject : MonoBehaviour
         }
     }
 }
-public enum DecorationCategory { WallLeft, Counter, WallRight, WallFront, Tables, Floor, Paint }
+public enum DecorationCategory { WallLeft, Counter, WallRight, WallFront, Tables, Floor, Paint, Serving }

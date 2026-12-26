@@ -35,7 +35,7 @@ public class ShopSurface : MonoBehaviour
     private Coroutine spreadRoutine;
     private SurfaceLook currentLook = null; // null = original
 
-    public void Show(SurfaceLook look, bool animate)
+    public virtual void Show(SurfaceLook look, bool animate)
     {
         if (look == currentLook) return;
 

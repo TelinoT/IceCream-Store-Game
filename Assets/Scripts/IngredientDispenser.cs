@@ -205,6 +205,7 @@ public class IngredientDispenser : MonoBehaviour
         Vector3 spawnPos = this.transform.position;
 
         GameObject newBaseObj = Instantiate(draggableBasePrefab, spawnPos, Quaternion.identity);
+        if (ingredient.type == IngredientType.Base) ServingWare.Dress(newBaseObj, ingredient);
         DraggableBase newBase = newBaseObj.GetComponent<DraggableBase>();
 
         if (ingredient.type == IngredientType.Flavor)

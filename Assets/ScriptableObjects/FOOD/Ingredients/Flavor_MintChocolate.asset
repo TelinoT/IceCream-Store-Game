@@ -24,6 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 1
   bubble: {fileID: 0}
+  masteryNote: Fresh mint, not toothpaste mint. Chop the chocolate thin.
   singularName: 
   minPieces: 1
   maxPieces: 1

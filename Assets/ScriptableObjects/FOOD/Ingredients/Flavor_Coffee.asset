@@ -24,6 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 2
   bubble: {fileID: 0}
+  masteryNote: Yesterday's coffee is too bitter. Brew it fresh and strong.
   singularName: 
   minPieces: 1
   maxPieces: 1

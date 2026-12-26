@@ -24,6 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 1
   bubble: {fileID: 0}
+  masteryNote: Pour the warm chocolate in slowly while it's still turning.
   singularName: 
   minPieces: 1
   maxPieces: 1

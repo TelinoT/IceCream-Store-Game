@@ -24,6 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 0
   bubble: {fileID: 0}
+  masteryNote: Zest first, juice last. It wakes everybody up.
   singularName: 
   minPieces: 1
   maxPieces: 1

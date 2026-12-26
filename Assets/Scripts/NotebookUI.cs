@@ -28,11 +28,22 @@ public class NotebookUI : MonoBehaviour
     public Color[] groupColors;
     public string[] groupTitles = { "Fruity", "Chocolatey", "Cozy", "Fun" };
 
+    [Header("The Player's Own Flavors")]
+    public MasteryEntry[] masteryEntries;
+    public GameObject masteryPage;
+    [Tooltip("The bookmarks at the edge of the book")]
+    public Image townBookmark;
+    public Image flavorBookmark;
+    public Color openBookmark = Color.white;
+    public Color closedBookmark = Color.gray;
+
     public bool IsOpen => panel.activeSelf;
 
     private Vector2 bookPosition;
     private int page = 0;
     private int EventPages => Mathf.CeilToInt((Mathf.Max(TownCalendar.Instance.weathers.Count, entries.Length / 2) + TownCalendar.Instance.events.Count) / (float)entries.Length);
+    private int FirstFlavorPage => EventPages + 1;
+    private int LastPage => FirstFlavorPage + Mathf.CeilToInt(FlavorShelf.Instance.tubs.Length / (float)masteryEntries.Length) - 1;
 
     void Awake()
     {
@@ -70,11 +81,16 @@ public class NotebookUI : MonoBehaviour
     public void NextPage() => Turn(1);
     public void PreviousPage() => Turn(-1);
 
-    private void Turn(int direction)
+    public void OpenTown() => GoTo(0);
+    public void OpenFlavors() => GoTo(FirstFlavorPage);
+
+    private void Turn(int direction) => GoTo(page + direction);
+
+    private void GoTo(int newPage)
     {
         AudioManager.Instance.Play("PageTurn");
         Haptics.Tick();
-        page = Mathf.Clamp(page + direction, 0, EventPages);
+        page = Mathf.Clamp(newPage, 0, LastPage);
         StopAllCoroutines();
         book.anchoredPosition = bookPosition;
         StartCoroutine(TurnRoutine());
@@ -94,7 +110,17 @@ public class NotebookUI : MonoBehaviour
     private void ShowPage()
     {
         previousButton.interactable = page > 0;
-        nextButton.interactable = page < EventPages;
+        nextButton.interactable = page < LastPage;
+
+        bool isFlavors = page >= FirstFlavorPage;
+        townBookmark.color = isFlavors ? closedBookmark : openBookmark;
+        flavorBookmark.color = isFlavors ? openBookmark : closedBookmark;
+        masteryPage.SetActive(isFlavors);
+        if (isFlavors)
+        {
+            ShowMastery();
+            return;
+        }
 
         if (page == EventPages)
         {
@@ -114,6 +140,24 @@ public class NotebookUI : MonoBehaviour
             if (index >= all.Count || all[index] == null) entries[i].gameObject.SetActive(false);
             else if (FlavorNotebook.IsSeen(all[index])) entries[i].Show(all[index]);
             else entries[i].ShowNote(unknownIcon, unknownColor, "Not yet...", "");
+        }
+    }
+
+    private void ShowMastery()
+    {
+        leftHeading.text = "Your flavors";
+        rightHeading.text = "";
+        foreach (TownPaper entry in entries) entry.gameObject.SetActive(false);
+
+        // The ones the player has come first
+        List<IngredientDispenser> tubs = new List<IngredientDispenser>(FlavorShelf.Instance.tubs);
+        List<IngredientDispenser> sorted = tubs.FindAll(t => t.IsUnlocked);
+        sorted.AddRange(tubs.FindAll(t => !t.IsUnlocked));
+        for (int i = 0; i < masteryEntries.Length; i++)
+        {
+            int index = (page - FirstFlavorPage) * masteryEntries.Length + i;
+            if (index < sorted.Count) masteryEntries[i].Show(sorted[index]);
+            else masteryEntries[i].gameObject.SetActive(false);
         }
     }
 

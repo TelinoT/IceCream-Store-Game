@@ -40,6 +40,7 @@ public class TaskNotificationManager : MonoBehaviour
         public string text, sound;
         public System.Action onShow;
         public TaskData task;
+        public Sprite picture; // Instead of the usual one for news
     }
 
     private readonly Queue<Notification> notificationQueue = new Queue<Notification>();
@@ -63,6 +64,7 @@ public class TaskNotificationManager : MonoBehaviour
         bool isTask = notification.task != null;
         checkMark.SetActive(isTask);
         TaskIcon picture = isTask ? taskUI.GetIcon(notification.task) : new TaskIcon { sprite = newsIcon, color = newsColor };
+        if (notification.picture != null) picture = new TaskIcon { sprite = notification.picture, color = Color.white };
         icon.sprite = picture.sprite;
         icon.color = picture.color;
 
@@ -75,9 +77,9 @@ public class TaskNotificationManager : MonoBehaviour
 
     public void ShowNotification(TaskData task) => Add(new Notification { text = "All done!\n" + task.Goal, sound = "Perfect", task = task });
 
-    public void ShowNotification(string text, string sound = "Perfect", System.Action onShow = null)
+    public void ShowNotification(string text, string sound = "Perfect", System.Action onShow = null, Sprite picture = null)
     {
-        Add(new Notification { text = text, sound = sound, onShow = onShow });
+        Add(new Notification { text = text, sound = sound, onShow = onShow, picture = picture });
     }
 
     private void Add(Notification notification)
