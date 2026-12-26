@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_DogShow
   m_EditorClassIdentifier: 
   title: Dog show
-  notice: There are dogs everywhere! Their owners like everything with spots and
+  notice: There are dogs everywhere! Their owners go for anything with spots and
     dots.
   icon: {fileID: 21300000, guid: e05e23fe3237e455e8269b8acaf3c295, type: 3}
   color: {r: 0.7254902, g: 0.50980395, b: 0.31764707, a: 1}

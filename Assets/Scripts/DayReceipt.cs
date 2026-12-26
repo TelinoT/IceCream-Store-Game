@@ -16,7 +16,7 @@ public class DayReceipt : MonoBehaviour
     [Header("Last Line")]
     public string everybodyHappy = "Everybody was happy today. Good night!";
     public string mostlyHappy = "Most people were happy today. Good night!";
-    public string nobodyHappy = "That wasn't a great day. Tomorrow is a new one!";
+    public string nobodyHappy = "Phew, that was a long day. It'll go better tomorrow!";
 
     public IEnumerator Print(int day, int customers, int iceCreams, int coins, int tips, int xp)
     {

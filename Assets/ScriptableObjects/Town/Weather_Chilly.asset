@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Weather_Chilly
   m_EditorClassIdentifier: 
   title: Chilly day
-  notice: Take a scarf with you. People want something creamy or nutty to warm up.
+  notice: Take a scarf with you! On days like this people like it creamy or nutty.
   icon: {fileID: 21300000, guid: defa5a6c1cb52455a90ac016c61cfb8d, type: 3}
   color: {r: 0.4862745, g: 0.7647059, b: 0.9098039, a: 1}
   isWeather: 1

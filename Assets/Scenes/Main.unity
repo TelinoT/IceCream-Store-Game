@@ -112563,7 +112563,7 @@ MonoBehaviour:
   noteText: {fileID: 1080177178}
   everybodyHappy: Everybody was happy today. Good night!
   mostlyHappy: Most people were happy today. Good night!
-  nobodyHappy: That wasn't a great day. Tomorrow is a new one!
+  nobodyHappy: Phew, that was a long day. It'll go better tomorrow!
 --- !u!224 &1321041309
 RectTransform:
   m_ObjectHideFlags: 0

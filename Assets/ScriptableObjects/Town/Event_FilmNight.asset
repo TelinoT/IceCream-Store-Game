@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Event_FilmNight
   m_EditorClassIdentifier: 
   title: Film night
-  notice: They're showing a film in the park tonight. People want something crunchy
-    or chewy with it.
+  notice: There's a film in the park tonight and somebody forgot the popcorn. Something
+    crunchy or chewy would help.
   icon: {fileID: 21300000, guid: 87e33c3625afb438c9ee56f13bb0355c, type: 3}
   color: {r: 0.49019608, g: 0.41960785, b: 0.76862746, a: 1}
   isWeather: 0

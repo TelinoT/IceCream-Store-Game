@@ -24,7 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 2
   bubble: {fileID: 0}
-  masteryNote: Roast the nuts first. The whole shop smells amazing.
+  masteryNote: Shelling the nuts takes forever, so I do it while I watch TV.
   singularName: 
   minPieces: 1
   maxPieces: 1

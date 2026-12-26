@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Event_Fishing
   m_EditorClassIdentifier: 
   title: Fishing contest
-  notice: Everybody has been sitting at the river since sunrise. They want something
-    as fresh as the morning air.
+  notice: They've been at the river since sunrise and caught nothing. Something really
+    fresh would cheer them up.
   icon: {fileID: 21300000, guid: 57f1d8a46919848a0a1a24a16dd599f3, type: 3}
   color: {r: 0.24705882, g: 0.6392157, b: 0.72156864, a: 1}
   isWeather: 0

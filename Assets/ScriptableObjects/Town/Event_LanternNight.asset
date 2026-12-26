@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Event_LanternNight
   m_EditorClassIdentifier: 
   title: Lantern night
-  notice: There are little lights all over town tonight. People want golden caramel,
-    or something the color of the night sky.
+  notice: Little lights all over town tonight! People want golden caramel, or something
+    the color of the night sky.
   icon: {fileID: 21300000, guid: b5b75d379056d49ffa2d20289870a0d3, type: 3}
   color: {r: 0.9098039, g: 0.6392157, b: 0.23137255, a: 1}
   isWeather: 0

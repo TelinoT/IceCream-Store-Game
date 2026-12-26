@@ -51,9 +51,9 @@ public static class FlavorMastery
     {
         string news = Level(flavor) switch
         {
-            1 => "You're getting good at this one!",
-            2 => "It's a house favorite now!",
-            _ => "It's your signature flavor now!"
+            1 => "You wrote something down about it!",
+            2 => "People keep coming back for this one!",
+            _ => "That's what your shop is known for now!"
         };
         if (TaskNotificationManager.Instance != null) TaskNotificationManager.Instance.ShowNotification(flavor.ingredientName + "\n" + news, "Perfect", MasteryFlag.RefreshAll, flavor.icon);
     }

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Event_Yoga
   m_EditorClassIdentifier: 
   title: Yoga in the park
-  notice: There's yoga in the park this morning. Afterwards they want something yellow
-    or green.
+  notice: There's yoga in the park this morning. Everybody comes out very relaxed
+    and wants something yellow or green.
   icon: {fileID: 21300000, guid: ec8c5989cf20141828022d50aa3c6e74, type: 3}
   color: {r: 0.42745098, g: 0.70980394, b: 0.41960785, a: 1}
   isWeather: 0

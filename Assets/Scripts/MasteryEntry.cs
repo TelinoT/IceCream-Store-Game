@@ -29,7 +29,7 @@ public class MasteryEntry : MonoBehaviour
         nameText.text = isOwned ? flavor.ingredientName : "Not yet...";
         nameText.rectTransform.anchoredPosition = new Vector2(nameText.rectTransform.anchoredPosition.x, isOwned ? nameHeight : 4f); // Next to the question mark
         titleText.text = isOwned ? FlavorMastery.Titles[level] : "";
-        noteText.text = !isOwned ? "" : level == 0 ? "Sell a few more scoops and you'll know what makes it good." : flavor.masteryNote;
+        noteText.text = !isOwned ? "" : level == 0 ? "You haven't written anything here yet. Sell a few more scoops!" : flavor.masteryNote;
 
         bar.SetActive(isOwned);
         fill.anchorMax = new Vector2(Mathf.Max(0.06f, FlavorMastery.Progress(flavor)), 1f);

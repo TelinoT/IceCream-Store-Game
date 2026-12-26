@@ -24,7 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 2
   bubble: {fileID: 0}
-  masteryNote: Wait for the sugar to turn gold. Not a second longer.
+  masteryNote: I only use the little burner when the cat is asleep.
   singularName: 
   minPieces: 1
   maxPieces: 1

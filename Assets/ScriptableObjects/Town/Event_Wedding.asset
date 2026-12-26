@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Event_Wedding
   m_EditorClassIdentifier: 
   title: Wedding
-  notice: Two people are getting married today! The guests all want something pink
-    or red.
+  notice: Two people are getting married today and half the guests are crying already.
+    They all want something pink or red.
   icon: {fileID: 21300000, guid: ec4cb228b6eca48ddb77b48f6f5d96ec, type: 3}
   color: {r: 0.90588236, g: 0.49803922, b: 0.627451, a: 1}
   isWeather: 0

@@ -24,7 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 3
   bubble: {fileID: 0}
-  masteryNote: Keep the colors apart until the very end, or it all turns gray.
+  masteryNote: Don't stir it! I did that once and it all turned gray.
   singularName: 
   minPieces: 1
   maxPieces: 1

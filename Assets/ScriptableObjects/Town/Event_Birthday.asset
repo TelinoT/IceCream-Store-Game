@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Event_Birthday
   m_EditorClassIdentifier: 
   title: Big birthday party
-  notice: Somebody turns seven and the whole class is coming! They want pink bubbles
-    and cool chocolate.
+  notice: Somebody turns seven and invited the whole class. Get the pink bubbles
+    ready, and something cool with chocolate!
   icon: {fileID: 21300000, guid: d972a475d901f4d8eaab30fdfe1194dc, type: 3}
   color: {r: 0.9372549, g: 0.43529412, b: 0.42352942, a: 1}
   isWeather: 0

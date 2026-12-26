@@ -24,7 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 1
   bubble: {fileID: 0}
-  masteryNote: Fresh mint, not toothpaste mint. Chop the chocolate thin.
+  masteryNote: Somebody always says toothpaste. Then they want seconds.
   singularName: 
   minPieces: 1
   maxPieces: 1

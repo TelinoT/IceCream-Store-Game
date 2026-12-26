@@ -24,7 +24,7 @@ MonoBehaviour:
   interactionType: 0
   group: 0
   bubble: {fileID: 0}
-  masteryNote: Leave some seeds in, then it tastes like the garden.
+  masteryNote: I stopped picking the seeds out. Nobody ever noticed.
   singularName: 
   minPieces: 1
   maxPieces: 1
