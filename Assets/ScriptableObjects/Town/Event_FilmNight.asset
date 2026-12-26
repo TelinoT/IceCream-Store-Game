@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b47b2f0f90664af8a27aca2ec9a0b0f, type: 3}
+  m_Name: Event_FilmNight
+  m_EditorClassIdentifier: 
+  title: Film night
+  notice: A film in the park tonight. Snacks with crunchy or chewy bits are a must.
+  icon: {fileID: 21300000, guid: 87e33c3625afb438c9ee56f13bb0355c, type: 3}
+  color: {r: 0.49019608, g: 0.41960785, b: 0.76862746, a: 1}
+  isWeather: 0
+  favorites:
+  - {fileID: 11400000, guid: 1e9d8829a4ad04b3bbd1593289a25598, type: 2}
+  - {fileID: 11400000, guid: 09d56cab5dfaa4868adf8d9a5160eec6, type: 2}
+  extraCustomers: 0
+  weight: 1
+  isRaining: 0
+  hasBunting: 0
+  sunTint: {r: 1, g: 1, b: 1, a: 1}

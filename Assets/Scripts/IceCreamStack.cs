@@ -257,12 +257,13 @@ public class IceCreamStack : MonoBehaviour
         List<IceCreamIngredient> stackFlavors = addedIngredients
             .Where(i => i.type == IngredientType.Flavor).ToList();
 
+        int chosenByPlayer = 0;
         foreach (var flavor in stackFlavors)
         {
-            if (!flavorCopy.Remove(flavor)) return false;
+            if (!flavorCopy.Remove(flavor)) chosenByPlayer++;
         }
 
-        if (flavorCopy.Count > 0) return false;
+        if (flavorCopy.Count > 0 || chosenByPlayer != recipe.freeScoops) return false;
 
         List<IceCreamIngredient> toppingCopy = new(recipe.toppings);
         List<IceCreamIngredient> stackToppings = addedIngredients
@@ -276,6 +277,13 @@ public class IceCreamStack : MonoBehaviour
         return toppingCopy.Count == 0;
     } 
     
+    // The flavors the player picked for the customer
+    public List<IceCreamIngredient> GetChosenFlavors(IceCreamRecipe recipe)
+    {
+        List<IceCreamIngredient> ordered = new(recipe.flavors);
+        return addedIngredients.Where(i => i.type == IngredientType.Flavor && !ordered.Remove(i)).Take(recipe.freeScoops).ToList();
+    }
+
     public float GetCurrentHeight()
     {
         return currentHeight;

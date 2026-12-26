@@ -24,6 +24,8 @@ public class DayManager : MonoBehaviour
     public Color nightEquatorColor = new Color32(96, 59, 100, 255); 
     public Color nightGroundColor = new Color32(30, 31, 54, 255);
 
+    public bool IsMorning { get; private set; } = false; // From waking up until the sign can be flipped
+
     [Header("Day Settings")]
     public int currentDay = 1;
     public int baseCustomersPerDay = 5;
@@ -49,6 +51,7 @@ public class DayManager : MonoBehaviour
     public float baseClockSpeed = 0.05f; 
     public float catchUpMultiplier = 2f; 
     private float currentTimeOfDay;
+    public float DayProgress => Mathf.InverseLerp(openingHour, closingHour, currentTimeOfDay); // 0 = opening, 1 = closing
 
     [Header("In-World UI References")]
     public TextMeshProUGUI dayText;      
@@ -57,6 +60,8 @@ public class DayManager : MonoBehaviour
 
     [Header("Lighting & Environment")]
     public GameObject dayLight;    
+    [Tooltip("How long the day waits for the last customer to walk out")]
+    public float maxGoodbyeTime = 7f;
     public GameObject nightLight;  
     public Material daySkybox;     
     public Material nightSkybox;   
@@ -84,6 +89,7 @@ public class DayManager : MonoBehaviour
     public Camera signCameraTarget; 
     public Transform gameplayCameraTarget;
     public float cameraTransitionDuration = 0.4f;
+    public float sunriseDuration = 1.6f;
 
     private Vector3 originalCamPos;
     private Quaternion originalCamRot;
@@ -145,11 +151,14 @@ public class DayManager : MonoBehaviour
     public void StartDay(bool instantSetup = false)
     {
         targetCustomersToday = baseCustomersPerDay + Random.Range(-customerVariance, customerVariance + 1);
+        targetCustomersToday += Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("more_customers")); // --- PERK: Word of Mouth ---
+        targetCustomersToday += TownCalendar.Instance.ExtraCustomers;
         if (targetCustomersToday < 1) targetCustomersToday = 1; 
         
         if (TutorialManager.Instance != null && TutorialManager.Instance.TryBegin(currentDay)) targetCustomersToday = TutorialManager.Instance.customersOnFirstDay;
         
         if (DaySummary.Instance != null) DaySummary.Instance.BeginDay();
+        FlavorNotebook.BeginDay();
         if (TipJar.Instance != null) TipJar.Instance.Empty();
         
         customersServedToday = 0;
@@ -176,11 +185,13 @@ public class DayManager : MonoBehaviour
             }
             if (nightLight != null) nightLight.SetActive(false);
             if (daySkybox != null) RenderSettings.skybox = daySkybox; 
+            TownWeather.Instance.ShowToday();
             
             // --- FIX: Tell the game we are NOT waiting to open on Day 1! ---
             isWaitingToOpen = false;
             Time.timeScale = 1f;
-            FindObjectOfType<CustomerManager>().SpawnFirstCustomer();
+            if (PackingUI.Instance.IsNeeded) StartCoroutine(PackAfterLoading()); // The game was closed in the evening
+            else FindObjectOfType<CustomerManager>().SpawnFirstCustomer();
         }
         else
         {
@@ -192,6 +203,17 @@ public class DayManager : MonoBehaviour
         nightImage.SetActive(false);
     }
     
+    private IEnumerator PackAfterLoading()
+    {
+        DayTimeUI.SetActive(false);
+        yield return null; // The camera and the input set themselves up first
+        CameraSwipeMover.Instance.enabled = false;
+        MobileInputManager.Instance.enabled = false;
+        Time.timeScale = 0f;
+        yield return PackingUI.Instance.Run(gameplayCamera);
+        yield return MorningOpeningSequence();
+    }
+
     public void ConfirmShopOpened()
     {
         isWaitingToOpen = false;
@@ -226,7 +248,6 @@ public class DayManager : MonoBehaviour
     {
         isDayActive = false;
         isBetweenDays = true; 
-        Time.timeScale = 0f; 
         
         // The player may still be standing at the prep station when the last customer leaves
         if (Buttons.Instance != null) Buttons.Instance.ReturnToCounter();
@@ -272,9 +293,9 @@ public class DayManager : MonoBehaviour
         
         int startingBank = finalBank - targetCoins;
 
-        if (dailyEarningsText != null) dailyEarningsText.text = "+ 0 $$";
+        if (dailyEarningsText != null) dailyEarningsText.text = "+ " + Money.Text(0);
         if (dailyXPText != null) dailyXPText.text = "+ 0 XP";
-        if (totalCoinsText != null) totalCoinsText.text = "Bank: " + startingBank + " $$";
+        if (totalCoinsText != null) totalCoinsText.text = "Bank: " + Money.Text(startingBank);
 
         yield return new WaitForSecondsRealtime(0.2f);
 
@@ -288,16 +309,16 @@ public class DayManager : MonoBehaviour
             int currentXP = Mathf.RoundToInt(Mathf.Lerp(0, targetXP, easeT));
             int currentBank = Mathf.RoundToInt(Mathf.Lerp(startingBank, finalBank, easeT));
 
-            if (dailyEarningsText != null) dailyEarningsText.text = "+ " + currentCoins + " $$";
+            if (dailyEarningsText != null) dailyEarningsText.text = "+ " + Money.Text(currentCoins);
             if (dailyXPText != null) dailyXPText.text = "+ " + currentXP + " XP";
-            if (totalCoinsText != null) totalCoinsText.text = "Bank: " + currentBank + " $$";
+            if (totalCoinsText != null) totalCoinsText.text = "Bank: " + Money.Text(currentBank);
 
             yield return null;
         }
 
-        if (dailyEarningsText != null) dailyEarningsText.text = "+ " + targetCoins + " $$";
+        if (dailyEarningsText != null) dailyEarningsText.text = "+ " + Money.Text(targetCoins);
         if (dailyXPText != null) dailyXPText.text = "+ " + targetXP + " XP";
-        if (totalCoinsText != null) totalCoinsText.text = "Bank: " + finalBank + " $$";
+        if (totalCoinsText != null) totalCoinsText.text = "Bank: " + Money.Text(finalBank);
     }
 
     public void TransitionToNight()
@@ -320,6 +341,7 @@ public class DayManager : MonoBehaviour
 
     private IEnumerator FadeLightingToNight()
     {
+        if (ShopMood.Instance != null) ShopMood.Instance.SetEvening(true);
         if (dayLight == null || nightLight == null) yield break;
 
         Light dLight = dayLight.GetComponent<Light>();
@@ -332,6 +354,7 @@ public class DayManager : MonoBehaviour
         StartCoroutine(LerpAmbientLighting(daySkyColor, nightSkyColor, dayEquatorColor, nightEquatorColor, dayGroundColor, nightGroundColor));
 
         if (nightSkybox != null) RenderSettings.skybox = nightSkybox;
+        TownWeather.Instance.EndDay();
 
         float elapsed = 0f;
         while (elapsed < cameraTransitionDuration)
@@ -460,7 +483,11 @@ public class DayManager : MonoBehaviour
     // --- NEW: Sunrise Lighting Coroutine ---
     private IEnumerator FadeLightingToDay()
     {
+        if (ShopMood.Instance != null) ShopMood.Instance.SetEvening(false);
         if (dayLight == null || nightLight == null) yield break;
+
+        // The lamps are switched on before the sun comes up
+        if (ShopMood.Instance != null) yield return new WaitForSecondsRealtime(ShopMood.Instance.sunriseDelay);
 
         Light dLight = dayLight.GetComponent<Light>();
         Light nLight = nightLight.GetComponent<Light>();
@@ -473,12 +500,13 @@ public class DayManager : MonoBehaviour
 
         // Swap to the beautiful morning skybox immediately
         if (daySkybox != null) RenderSettings.skybox = daySkybox;
+        TownWeather.Instance.ShowToday();
 
         float elapsed = 0f;
-        while (elapsed < cameraTransitionDuration)
+        while (elapsed < sunriseDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            float t = elapsed / cameraTransitionDuration;
+            float t = elapsed / sunriseDuration;
             float easeT = 1f - Mathf.Pow(1f - t, 3f);
 
             // Moon goes down, Sun comes up!
@@ -508,6 +536,17 @@ public class DayManager : MonoBehaviour
         if (MobileInputManager.Instance != null) 
             MobileInputManager.Instance.enabled = false;
 
+        IsMorning = true;
+        bool hasToPack = PackingUI.Instance.IsNeeded;
+        if (hasToPack) isGlidingToSign = false; // Taps are for the counter now
+        if (ShopMood.Instance != null) yield return ShopMood.Instance.Morning(gameplayCamera.transform, gameplayCameraTarget);
+
+        if (hasToPack)
+        {
+            yield return PackingUI.Instance.Run(gameplayCamera);
+            isGlidingToSign = true;
+        }
+
         // Start from CURRENT position (in the Night Hub)
         Vector3 startPos = gameplayCamera.transform.position;
         Quaternion startRot = gameplayCamera.transform.rotation;
@@ -533,6 +572,7 @@ public class DayManager : MonoBehaviour
         
         isGlidingToSign = false;
         isWaitingToOpen = true; 
+        IsMorning = false;
     }
 
     private void SaveDay()
@@ -636,6 +676,15 @@ public class DayManager : MonoBehaviour
             MobileInputManager.Instance.enabled = false;
 
         isGlidingToSign = true;
+
+        // The last customer says goodbye first, a tap skips the wait
+        yield return null;
+        for (float t = 0f; t < maxGoodbyeTime && GuestManager.Instance != null && GuestManager.Instance.IsAnyoneWalking; t += Time.unscaledDeltaTime)
+        {
+            if (t > 0.5f && Input.GetMouseButtonDown(0)) break;
+            yield return null;
+        }
+        Time.timeScale = 0f;
 
         // Start from wherever the camera currently is
         Vector3 startPos = gameplayCamera.transform.position;

@@ -17,12 +17,13 @@ MonoBehaviour:
   description: 'One of the best combinations there is.
 
     (+4$)'
-  icon: {fileID: 21300000, guid: 3ea8daee3ae0d4c15a577d2b7bc2be76, type: 3}
+  icon: {fileID: 21300000, guid: 55058c0455ef84f1a8fb3151677e2aa3, type: 3}
   category: 1
   requiredLevel: 5
+  isOwnedFromStart: 0
   isOneTimeUnlock: 1
   maxLevel: 1
-  baseCost: 340
+  baseCost: 290
   costMultiplier: 1
   baseStatValue: 0
   statIncreasePerLevel: 0

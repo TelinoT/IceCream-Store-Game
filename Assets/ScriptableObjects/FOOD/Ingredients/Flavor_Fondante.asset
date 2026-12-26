@@ -14,14 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ingredientName: Fondente
   type: 1
-  prefab: {fileID: 8328587732403449730, guid: b3accc9a989708b4a8f534372d159a20, type: 3}
-  icon: {fileID: 0}
+  prefab: {fileID: 8328587732403449730, guid: 08abed952c8e54c5ea0be33ba295645d, type: 3}
+  icon: {fileID: 21300000, guid: c6c1e3bd037934c17a8cb4b08a621cd6, type: 3}
   paletteUV: {x: 0.084911406, y: 0.56014323}
   stackHeight: 0.05
   price: 2
-  unlockID: 
+  unlockID: unlock_flavor_fondente
   dialoguePrefix: some
   interactionType: 0
+  group: 1
+  bubble: {fileID: 0}
   singularName: 
   minPieces: 1
   maxPieces: 1

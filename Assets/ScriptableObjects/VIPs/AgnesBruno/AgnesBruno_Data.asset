@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b760dc1ea6914a94a79c1e8374132d0, type: 3}
+  m_Name: AgnesBruno_Data
+  m_EditorClassIdentifier: 
+  characterName: Agnes and Bruno
+  vipPrefab: {fileID: 5869912559315440639, guid: eeb52b28210574f34b758442af198ca2,
+    type: 3}
+  encounters:
+  - introLines:
+    - Good morning, dear. One ice cream, please. And no hurry, I have all day.
+    - There is a gentleman who comes on the other days. Brown suit, white beard.
+      He holds the door open even when nobody is coming.
+    - If I wanted to say something to him, and I'm not saying I do, what should it
+      be about?
+    optionA_Text: Old movies
+    optionB_Text: Good books
+    responseA_Lines:
+    - Movies! I know every black and white kiss by heart. Would you pass that on,
+      dear? He likes his ice cream in a cup. I noticed that by accident.
+    responseB_Lines:
+    - Books! I read the last page first. Would you pass that on, dear? He likes his
+      ice cream in a cup. I noticed that by accident.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: a148031f0ad624aa0b32bb58dd7c847a, type: 2}
+    minDayRequired: 36
+    visitorPrefab: {fileID: 5869912559315440639, guid: eeb52b28210574f34b758442af198ca2,
+      type: 3}
+    visitorName: Agnes
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
+  - introLines:
+    - Hello there. I heard this is the place for ice cream and, with a bit of luck,
+      for news.
+    - The lady with the silver bun asked about me? {0}, she said? Oh my. I could
+      talk about that until Christmas.
+    - I would like to answer her. But my hands shake when I write. What should I
+      send?
+    optionA_Text: A little poem
+    optionB_Text: A riddle
+    responseA_Lines:
+    - Roses are red, my ice cream is cold. I'm awfully nervous for someone this old.
+      Tell her that one. When the shop is full, so nobody hears it.
+    responseB_Lines:
+    - What gets smaller the happier it makes you? An ice cream! Tell her that one.
+      When the shop is full, so nobody hears it.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: d87f70c6c389d4b9ab219cee26b5f194, type: 2}
+    minDayRequired: 40
+    visitorPrefab: {fileID: 1895345764607984654, guid: ed2f44b3d1906457883c1f07e123b327,
+      type: 3}
+    visitorName: Bruno
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
+  - introLines:
+    - '{1}? From him? Say it again, dear. Slowly.'
+    - Nobody has sent me anything like that in eleven years. Only the electricity
+      company.
+    - I would like to give him something back. Nothing big. Something for his pocket.
+    optionA_Text: A pressed flower
+    optionB_Text: A funny drawing
+    responseA_Lines:
+    - I have a daisy in my dictionary. Right next to the word daisy. Please give
+      it to him. And be nice to the cat. The cat knows everything.
+    responseB_Lines:
+    - I drew him holding the door open for a pigeon. Please give it to him. And be
+      nice to the cat. The cat knows everything.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 9f1ada98758f74357adb258ec6e483bc, type: 2}
+    minDayRequired: 45
+    visitorPrefab: {fileID: 5869912559315440639, guid: eeb52b28210574f34b758442af198ca2,
+      type: 3}
+    visitorName: Agnes
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
+  - introLines:
+    - Look what I carry in my pocket. {2}! I showed it to the bus driver. Twice.
+    - I want to ask her to come on the same day as me. I practiced in front of the
+      mirror. The mirror said no.
+    - How does one ask such a thing?
+    optionA_Text: Just be honest
+    optionB_Text: Be a little fancy
+    responseA_Lines:
+    - Dear Agnes, my knees are shaking, please come anyway. Oh, that's good. I will
+      be brave once I see ten things go right in a row.
+    responseB_Lines:
+    - Dear Agnes, would you do me the honor of melting next to me? Oh, that's good.
+      I will be brave once I see ten things go right in a row.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 90c9a352687214436b6d103359cd689b, type: 2}
+    minDayRequired: 51
+    visitorPrefab: {fileID: 1895345764607984654, guid: ed2f44b3d1906457883c1f07e123b327,
+      type: 3}
+    visitorName: Bruno
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 11400000, guid: 0ac8d77aad4a84960bcdce2da8f14895,
+      type: 2}
+    optionB_Ingredient: {fileID: 11400000, guid: 0ac8d77aad4a84960bcdce2da8f14895,
+      type: 2}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
+  - introLines:
+    - He wrote to me on a napkin. "{3}", was that your advice? It worked. I said
+      yes.
+    - I own nothing but cardigans, dear. I tried on all of them. This one won.
+    - We are going to share one cup. He always takes Fondente. What goes well next
+      to it?
+    optionA_Text: Raspberry
+    optionB_Text: Pistacchio
+    responseA_Lines:
+    - Raspberry. A little sweet and a little sour. That's us. Keep the shop lively,
+      will you? I'm less nervous when there are people around.
+    responseB_Lines:
+    - Pistacchio. A bit nutty. That's us. Keep the shop lively, will you? I'm less
+      nervous when there are people around.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 3b3cb484418f7440fbcf297cba9b3fca, type: 2}
+    minDayRequired: 58
+    visitorPrefab: {fileID: 5869912559315440639, guid: eeb52b28210574f34b758442af198ca2,
+      type: 3}
+    visitorName: Agnes
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 11400000, guid: 849978bed9f964021a4ea156828dbbbb,
+      type: 2}
+    optionB_Ingredient: {fileID: 11400000, guid: aad91707b8976476c9dfdb2c3f6686a3,
+      type: 2}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
+  - introLines:
+    - 'Bruno: Good evening. Two chairs, please. I mean, one cup. I mean, hello.'
+    - 'Agnes: He has been like this since the bus stop.'
+    - 'Bruno: All those days we came alone, and you carried our words back and forth.'
+    - 'Agnes: You could have charged us for delivery, dear.'
+    optionA_Text: 
+    optionB_Text: 
+    responseA_Lines: []
+    responseB_Lines: []
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 0}
+    minDayRequired: 65
+    visitorPrefab: {fileID: 5869912559315440639, guid: eeb52b28210574f34b758442af198ca2,
+      type: 3}
+    visitorName: Agnes
+    companionPrefab: {fileID: 6218361042206188237, guid: 5ff1231ef803b4ef7889aa3a81ee982c,
+      type: 3}
+    companionEats: 0
+    servedWith: {fileID: 7638830838914728876, guid: d9f21a3ce006f4b858e163dd36fa8d07,
+      type: 3}
+    optionA_Ingredient: {fileID: 11400000, guid: aea70e79325584089bfadca0379301b5,
+      type: 2}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 1
+    inventionOrderLine: One {order}, please. And two spoons!
+    inventionRightLine: Same day, same table, same cup. Thank you, dear. For every
+      single word.
+    inventionWrongLine: Not quite what we said, dear. But we have all evening. And
+      we have two spoons.
+  reviewLines: []
+  inventionName: 
+  inventionTestFlavor: {fileID: 0}

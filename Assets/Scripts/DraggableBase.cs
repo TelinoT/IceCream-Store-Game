@@ -18,7 +18,7 @@ public class DraggableBase : MonoBehaviour
     private Vector3 squeezePosition;
     private int lastSqueezeFrame = -1;
     
-    private ScoopCurl scoopCurl; // Only there while the scoop is still being scraped
+    private ScoopShape scoopShape; // Only there while the scoop is still being taken out of the tub
     private int carveTicks = 0;
     
     public bool isShakingMode = false;
@@ -159,19 +159,28 @@ public class DraggableBase : MonoBehaviour
     {
         if (percentage < 1f)
         {
-            if (scoopCurl == null) scoopCurl = ScoopCurl.Create(transform, ingredient.paletteUV);
-            if (scoopCurl != null) scoopCurl.SetProgress(percentage);
+            if (scoopShape == null) scoopShape = CreateScoopShape();
+            if (scoopShape != null) scoopShape.SetProgress(percentage);
             
             int ticks = Mathf.FloorToInt(percentage * 8f);
             if (ticks > carveTicks) Haptics.Tick();
             carveTicks = ticks;
         }
-        else if (scoopCurl != null)
+        else if (scoopShape != null)
         {
-            scoopCurl.ShowBall();
-            scoopCurl = null;
+            scoopShape.ShowBall();
+            scoopShape = null;
             Haptics.Light();
         }
+    }
+
+    private ScoopShape CreateScoopShape()
+    {
+        if (ingredient.bubble == null) return ScoopCurl.Create(transform);
+
+        GumBubble bubble = Instantiate(ingredient.bubble);
+        bubble.Begin(transform);
+        return bubble;
     }
 
     public void MoveTo(Vector2 screenPosition)
@@ -388,8 +397,8 @@ public class DraggableBase : MonoBehaviour
 
         if (ingredient.type == IngredientType.Flavor)
         {
-            // A scoop that wasn't scraped to the end doesn't count
-            if (scoopCurl == null && (onTopBase || IsAboveBase()))
+            // A scoop that wasn't finished doesn't count
+            if (scoopShape == null && (onTopBase || IsAboveBase()))
             {
                 PlaceOnPlate();
                 return;
@@ -530,7 +539,9 @@ public class DraggableBase : MonoBehaviour
 
         if (ingredient.type != IngredientType.Base)
         {
-            AudioManager.Instance.Play("ScoopPlace");
+            // Every scoop on top sounds a bit higher
+            int scoopsBelow = ingredient.type == IngredientType.Flavor ? stack.GetFlavorCount() - 1 : 0;
+            AudioManager.Instance.Play("ScoopPlace", 1f + scoopsBelow * 0.12f);
         }
         
         JellyBounce jelly = GetComponent<JellyBounce>();

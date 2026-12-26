@@ -34,6 +34,14 @@ public class TipJar : MonoBehaviour
     public void AddTip(int dollars, Vector3 from)
     {
         StartCoroutine(DropCoins(dollars * coinsPerDollar, from));
+        StartCoroutine(ShowTip(dollars));
+    }
+
+    // Shows the amount as soon as the first coin lands
+    private IEnumerator ShowTip(int dollars)
+    {
+        yield return new WaitForSeconds(0.55f);
+        EconomyManager.Instance.ShowAmount(dollars, opening.position + Vector3.up * 0.06f);
     }
 
     // The money is already in the bank, so the jar starts empty every morning

@@ -35,6 +35,27 @@ public class VIPEncounter
 
     [Tooltip("The game day (DayManager.currentDay) that must be reached before this encounter can trigger. 1 = no restriction, available from the first day.")]
     public int minDayRequired = 1;
+
+    [Header("Who Comes In")]
+    [Tooltip("Only for stories about more than one person. Leave blank for the character itself.")]
+    public GameObject visitorPrefab;
+    public string visitorName;
+    [Tooltip("Someone who comes along. Start a line with \"Name: \" to change who is talking.")]
+    public GameObject companionPrefab;
+    [Tooltip("The one who came along gets the ice cream")]
+    public bool companionEats = false;
+    [Tooltip("Put into the finished ice cream, like two spoons")]
+    public GameObject servedWith;
+
+    [Header("Invention")]
+    [Tooltip("What each choice adds to the ice cream that this character invents")]
+    public IceCreamIngredient optionA_Ingredient;
+    public IceCreamIngredient optionB_Ingredient;
+    [Tooltip("Orders the invention as far as it is decided. {order} in the order lines below becomes the ingredients.")]
+    public bool ordersInvention = false;
+    [TextArea(2, 4)] public string inventionOrderLine;
+    [TextArea(2, 4)] public string inventionRightLine;
+    [TextArea(2, 4)] public string inventionWrongLine;
 }
 
 [CreateAssetMenu(fileName = "NewVIP", menuName = "Shop/VIP Character")]
@@ -53,4 +74,10 @@ public class VIPCharacterData : ScriptableObject
     [Tooltip("Optional. {review} in a line becomes one of these: the first if no order was right, the next for one good order, and so on.")]
     [TextArea(2, 4)]
     public List<string> reviewLines;
+
+    [Header("Invention (optional)")]
+    [Tooltip("Other customers order it by this name once the story is over")]
+    public string inventionName;
+    [Tooltip("Used until a flavor was chosen")]
+    public IceCreamIngredient inventionTestFlavor;
 }

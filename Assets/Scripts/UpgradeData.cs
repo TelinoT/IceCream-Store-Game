@@ -14,6 +14,8 @@ public class UpgradeData : ScriptableObject
     
     public UpgradeCategory category = UpgradeCategory.Perk; 
     public int requiredLevel = 1; 
+    [Tooltip("New players already have this, like the first flavors")]
+    public bool isOwnedFromStart = false;
     public bool isOneTimeUnlock = false; 
 
     [Header("Leveling & Costs")]

@@ -36,6 +36,11 @@ public class IngredientDispenser : MonoBehaviour
     // Public properties for the Input Manager to read
     public bool IsEmpty => usesDepletion && currentScoops <= 0;
     public bool IsRefilling { get; private set; } = false;
+    public bool IsUnlocked => string.IsNullOrEmpty(ingredient.unlockID) || UpgradeManager.Instance.GetUpgradeLevel(ingredient.unlockID) >= 1;
+
+    // --- PERKS: Bigger Tubs, Quick Refill ---
+    private int MaxScoops => maxScoops + Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("tub_size"));
+    private float RefillDuration => refillDuration * (1f - UpgradeManager.Instance.GetCurrentStatValueByID("quick_refill") / 100f);
 
     public void SetVisuals(bool state)
     {
@@ -56,7 +61,7 @@ public class IngredientDispenser : MonoBehaviour
         
         if (usesDepletion)
         {
-            currentScoops = maxScoops;
+            currentScoops = MaxScoops;
             
             if (visualModel != null)
             {
@@ -84,17 +89,16 @@ public class IngredientDispenser : MonoBehaviour
     
     public void CheckUnlockState()
     {
-        if (ingredient != null && !string.IsNullOrEmpty(ingredient.unlockID))
-        {
-            if (UpgradeManager.Instance.GetUpgradeLevel(ingredient.unlockID) < 1)
-            {
-                gameObject.SetActive(false);
-            }
-            else
-            {
-                gameObject.SetActive(true);
-            }
-        }
+        if (ingredient == null) return;
+
+        bool isOnCounter = ingredient.type != IngredientType.Flavor || FlavorShelf.Instance == null || FlavorShelf.Instance.IsOnCounter(ingredient);
+        gameObject.SetActive(IsUnlocked && isOnCounter);
+    }
+
+    // The refill can't go on while the tub is put away
+    void OnDisable()
+    {
+        if (IsRefilling) FinishRefill();
     }
     
     // --- NEW IN THE SHOP: falls onto the counter and bounces ---
@@ -112,6 +116,31 @@ public class IngredientDispenser : MonoBehaviour
         dropPosition = transform.localPosition;
         dropScale = transform.localScale;
         dropRoutine = StartCoroutine(DropRoutine());
+    }
+
+    // Back into the freezer: hops up and shrinks away
+    public void HopOut()
+    {
+        FinishDrop();
+        dropPosition = transform.localPosition;
+        dropScale = transform.localScale;
+        dropRoutine = StartCoroutine(HopOutRoutine());
+    }
+
+    private IEnumerator HopOutRoutine()
+    {
+        Vector3 up = transform.parent != null ? transform.parent.InverseTransformVector(Vector3.up) : Vector3.up;
+        float elapsed = 0f;
+        while (elapsed < DropTime)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / DropTime);
+            transform.localPosition = dropPosition + up * 0.3f * (1f - Mathf.Pow(1f - t, 2f));
+            transform.localScale = dropScale * Mathf.Max(0.01f, 1f + 0.15f * Mathf.Sin(t * Mathf.PI) - t * t);
+            yield return null;
+        }
+        FinishDrop();
+        CheckUnlockState();
     }
 
     // Puts it into its place at once
@@ -141,19 +170,30 @@ public class IngredientDispenser : MonoBehaviour
 
         AudioManager.Instance.Play("BaseDrop");
         Haptics.Medium();
+        yield return SquashRoutine(up, 1f);
+        FinishDrop();
+    }
 
-        // Squash, then one small hop while it swings back into shape
-        elapsed = 0f;
+    // Squash, then one small hop while it swings back into shape
+    private IEnumerator SquashRoutine(Vector3 up, float strength)
+    {
+        float elapsed = 0f;
         while (elapsed < SquashTime)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / SquashTime);
-            float squash = Mathf.Cos(t * Mathf.PI * 3f) * 0.3f * Mathf.Pow(1f - t, 2f);
-            float hop = Mathf.Sin(Mathf.Clamp01((t - 0.15f) / 0.5f) * Mathf.PI) * 0.05f;
+            float squash = Mathf.Cos(t * Mathf.PI * 3f) * 0.3f * strength * Mathf.Pow(1f - t, 2f);
+            float hop = Mathf.Sin(Mathf.Clamp01((t - 0.15f) / 0.5f) * Mathf.PI) * 0.05f * strength;
             transform.localPosition = dropPosition + up * hop;
             transform.localScale = Vector3.Scale(dropScale, new Vector3(1f + squash * 0.5f, 1f - squash, 1f + squash * 0.5f));
             yield return null;
         }
+    }
+
+    private IEnumerator FullAgainRoutine()
+    {
+        Vector3 up = transform.parent != null ? transform.parent.InverseTransformVector(Vector3.up) : Vector3.up;
+        yield return SquashRoutine(up, 0.6f);
         FinishDrop();
     }
 
@@ -212,7 +252,7 @@ public class IngredientDispenser : MonoBehaviour
     {
         if (visualModel == null) return;
         
-        float fillRatio = (float)currentScoops / maxScoops;
+        float fillRatio = (float)currentScoops / MaxScoops;
         visualModel.transform.localPosition = Vector3.Lerp(emptyLocalPos, originalLocalPos, fillRatio);
     }
 
@@ -245,11 +285,12 @@ public class IngredientDispenser : MonoBehaviour
             if (progressSlider != null) progressSlider.value = 0f;
         }
 
+        float duration = RefillDuration;
         float elapsed = 0f;
-        while (elapsed < refillDuration)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime; 
-            float t = elapsed / refillDuration;
+            float t = elapsed / duration;
 
             if (progressSlider != null) progressSlider.value = t;
             
@@ -261,15 +302,25 @@ public class IngredientDispenser : MonoBehaviour
             yield return null;
         }
 
+        FinishRefill();
+        AudioManager.Instance.Play("Success"); 
+        Haptics.Medium();
+        
+        FinishDrop();
+        dropPosition = transform.localPosition;
+        dropScale = transform.localScale;
+        dropRoutine = StartCoroutine(FullAgainRoutine());
+    }
+
+    private void FinishRefill()
+    {
         // Lock in final values
-        currentScoops = maxScoops;
+        currentScoops = MaxScoops;
         
         SaveScoops(); // --- FIX 2: Save the fact that we just refilled! ---
         
         if (visualModel != null) visualModel.transform.localPosition = originalLocalPos;
         if (refillCanvas != null) refillCanvas.SetActive(false);
-
-        AudioManager.Instance.Play("Success"); 
         IsRefilling = false;
     }
     
@@ -316,13 +367,13 @@ public class IngredientDispenser : MonoBehaviour
     private void LoadScoops()
     {
         // Loads the saved amount, but defaults to 'maxScoops' if they've never played before!
-        currentScoops = PlayerPrefs.GetInt(GetSaveKey(), maxScoops);
+        currentScoops = PlayerPrefs.GetInt(GetSaveKey(), MaxScoops);
     }
     
     private float GetVisualFillRatio(int scoops)
     {
         // Get the linear percentage (e.g., 4 / 8 = 0.5)
-        float linearRatio = (float)scoops / maxScoops;
+        float linearRatio = (float)scoops / MaxScoops;
         
         // Apply the curve! (Using 0.5 acts like a Square Root)
         return Mathf.Pow(linearRatio, depletionCurve);

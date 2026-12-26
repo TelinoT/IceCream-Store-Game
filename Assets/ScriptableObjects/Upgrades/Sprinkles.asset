@@ -18,9 +18,10 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 535a126b64cea4dffbd8d370d46a4f4a, type: 3}
   category: 2
   requiredLevel: 1
+  isOwnedFromStart: 0
   isOneTimeUnlock: 1
   maxLevel: 1
-  baseCost: 60
+  baseCost: 55
   costMultiplier: 1
   baseStatValue: 0
   statIncreasePerLevel: 0

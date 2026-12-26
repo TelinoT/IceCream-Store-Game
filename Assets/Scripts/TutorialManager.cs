@@ -62,16 +62,46 @@ public class TutorialManager : MonoBehaviour
     [TextArea] public string finishDrawing = "Draw as much as you like, then tap the check mark.";
     [TextArea] public string dipFirst = "The cone has to be dipped before the ice cream goes on. Tap the bin to start over.";
 
+    [Header("Notice Board and Packing (once there are more flavors than places)")]
+    public RectTransform townNote;
+    public RectTransform packingNote;
+    public RectTransform notebookButton;
+    public RectTransform readyButton;
+    [Tooltip("The bubble moves up here while the freezer or the notice board is open")]
+    public Vector2 bubblePositionOnTop = new Vector2(-85f, 778f);
+    [Tooltip("Next to the bubble, because there is no space above it")]
+    public Vector2 skipPositionOnTop = new Vector2(184f, -76f);
+    [TextArea] public string newBoard = "Now that you have so many flavors, it's good to know what's going on in town. Have a look!";
+    [TextArea] public string readBoard = "Weather and events change what people feel like eating. The same kind of day always wants the same flavors.";
+    [TextArea] public string swapFlavor = "Your counter is full. Drag {0} onto a tub to swap them.";
+    [TextArea] public string putFlavor = "Drag flavors from the freezer onto the counter.";
+    [TextArea] public string readyToOpen = "Perfect! Swap as much as you like and tap the button when you're ready.";
+    [TextArea] public string missingFlavor = "They wanted {0}, but it's not on the counter. No problem, give them another {1} flavor!";
+    [TextArea] public string pickForMe = "This customer trusts your taste! Pick any flavor you like. Something {0} makes them happiest.";
+    [TextArea] public string newHeart = "You found out what people love on a day like this! It's in your notebook, tap here.";
+    [TextArea] public string openNotebook = "Your notebook remembers every flavor that worked. Have a look!";
+
     public bool IsRunning { get; private set; } = false;
     
     // The very first order and orders with a new topping have no time limit, the next two on day 1 are relaxed
-    public bool IsTimerOff => IsRunning ? CustomerIndex == 0 : GetNewTopping() != null;
+    public bool IsTimerOff => IsRunning ? CustomerIndex == 0 : GetNewTopping() != null || IsNewWish(Buttons.Instance.currentCustomer);
     public float PatienceMultiplier => IsRunning && CustomerIndex < firstOrders.Count ? 2f : 1f;
     private int CustomerIndex => DayManager.Instance.CustomersServedToday;
 
     private const string SkippedKey = "TutorialSkipped";
     private const string LearnedKey = "ToppingLearned_";
+    private const string BoardKey = "NoticeBoard";
+    private const string PackingKey = "Packing";
+    private const string HeartKey = "Notebook";
+    private const string MissingKey = "MissingFlavor";
+    private const string PickKey = "PickForMe";
     private const float OnYourOwnDuration = 5f;
+
+    private RectTransform bubbleRect;
+    private Vector2 bubblePosition;
+    private Vector2 skipPosition;
+    private RectTransform skipRect;
+    private string wishLearned;
 
     private IngredientDispenser[] dispensers;
     private IceCreamIngredient newTopping;
@@ -92,6 +122,10 @@ public class TutorialManager : MonoBehaviour
         Instance = this;
         bubble.alpha = 0f;
         bubble.blocksRaycasts = false;
+        bubbleRect = (RectTransform)bubble.transform;
+        bubblePosition = bubbleRect.anchoredPosition;
+        skipRect = (RectTransform)skipButton.transform;
+        skipPosition = skipRect.anchoredPosition;
         hand.gameObject.SetActive(false);
     }
 
@@ -118,6 +152,13 @@ public class TutorialManager : MonoBehaviour
         if (!IsRunning)
         {
             if (newTopping != null) SetLearned(newTopping);
+            else if (PackingUI.Instance.IsOpen || NoticeBoardUI.Instance.IsOpen || townNote.gameObject.activeInHierarchy)
+            {
+                if (IsLearned(BoardKey)) SetLearned(HeartKey);
+                SetLearned(BoardKey);
+                SetLearned(PackingKey);
+            }
+            else if (IsNewWish(Buttons.Instance.currentCustomer)) SetLearned(Buttons.Instance.currentCustomer.desiredRecipe.missingFlavor != null ? MissingKey : PickKey);
             return;
         }
         
@@ -132,11 +173,118 @@ public class TutorialManager : MonoBehaviour
         motion = HandMotion.None;
         newTopping = null;
 
-        if (IsRunning) UpdateGuide();
+        bool isOnTop = PackingUI.Instance.IsOpen || NoticeBoardUI.Instance.IsOpen;
+        bubbleRect.anchoredPosition = isOnTop ? bubblePositionOnTop : bubblePosition;
+        skipRect.anchoredPosition = isOnTop ? skipPositionOnTop : skipPosition;
+        if (UpdateTownGuide()) { }
+        else if (IsRunning) UpdateGuide();
         else UpdateToppingGuide();
 
         ShowBubble();
         MoveHand();
+    }
+
+    // --- NOTICE BOARD AND PACKING ---
+
+    private bool IsLearned(string key) => PlayerPrefs.GetInt(LearnedKey + key, 0) == 1;
+
+    private void SetLearned(string key)
+    {
+        PlayerPrefs.SetInt(LearnedKey + key, 1);
+        PlayerPrefs.Save();
+    }
+
+    public void BoardWasRead()
+    {
+        if (!IsLearned(BoardKey)) SetLearned(BoardKey);
+    }
+
+    // Returns true if this is more important than the other guides right now
+    private bool UpdateTownGuide()
+    {
+        PackingUI packing = PackingUI.Instance;
+        if (NotebookUI.Instance.IsOpen)
+        {
+            if (!IsLearned(HeartKey) && FlavorNotebook.NewToday.Count > 0) SetLearned(HeartKey);
+            return true;
+        }
+        if (NoticeBoardUI.Instance.IsOpen)
+        {
+            if (!IsLearned(BoardKey)) Point(readBoard, NoticeBoardUI.Instance.closeButton);
+            else if (!IsLearned(HeartKey) && FlavorNotebook.NewToday.Count > 0) Point(openNotebook, notebookButton);
+            return true;
+        }
+
+        if (packing.IsOpen)
+        {
+            if (packing.CanPack && !IsLearned(PackingKey)) GuidePacking(packing);
+            return true;
+        }
+
+        // The first hearts are in the notebook, so show where it is
+        if (nextDayButton.gameObject.activeInHierarchy && townNote.gameObject.activeInHierarchy && IsLearned(BoardKey) && !IsLearned(HeartKey) && FlavorNotebook.NewToday.Count > 0)
+        {
+            Point(newHeart, townNote);
+            return true;
+        }
+
+        if (!IsLearned(BoardKey) && townNote.gameObject.activeInHierarchy)
+        {
+            Point(newBoard, townNote);
+            return true;
+        }
+        return false;
+    }
+
+    private void GuidePacking(PackingUI packing)
+    {
+        if (!IsLearned(BoardKey))
+        {
+            Point(newBoard, packingNote);
+            return;
+        }
+
+        FlavorShelf shelf = FlavorShelf.Instance;
+        if (packing.HasSwapped)
+        {
+            Point(readyToOpen, readyButton);
+            return;
+        }
+
+        FlavorCard card = null;
+        foreach (FlavorCard option in packing.Cards)
+        {
+            if (!shelf.IsOnCounter(option.Tub.ingredient)) card = option;
+        }
+        if (card == null) return;
+
+        int place = shelf.Capacity - 1;
+        for (int i = shelf.Capacity - 1; i >= 0; i--)
+        {
+            if (shelf.TubAt(i) == null) place = i;
+        }
+        Drag(shelf.IsFull ? string.Format(swapFlavor, card.Tub.ingredient.ingredientName) : putFlavor, Vector3.zero, shelf.PlacePosition(place));
+        handFrom = card.transform.position;
+    }
+
+    // Called when the player opens the shop
+    public void PackingIsDone() => SetLearned(PackingKey);
+
+    private bool IsNewWish(CustomerOrder customer)
+    {
+        if (customer == null || customer.isVIP || customer.desiredRecipe == null || customer.desiredRecipe.freeScoops == 0) return false;
+        return !IsLearned(customer.desiredRecipe.missingFlavor != null ? MissingKey : PickKey);
+    }
+
+    // Customers who leave a scoop to the player. Learned as soon as the first one is served.
+    private void GuideWish(CustomerOrder customer)
+    {
+        IceCreamRecipe recipe = customer.desiredRecipe;
+        string word = CustomerSpawner.Instance.groupWords[(int)recipe.freeGroup];
+        if (customer.IsTalking) return;
+
+        if (IceCreamStack.Instance.MatchesRecipe(recipe)) wishLearned = recipe.missingFlavor != null ? MissingKey : PickKey;
+        else Say(recipe.missingFlavor != null ? string.Format(missingFlavor, recipe.missingFlavor.ingredientName, word) : string.Format(pickForMe, word));
     }
 
     // --- DAY 1 ---
@@ -153,7 +301,7 @@ public class TutorialManager : MonoBehaviour
         {
             // Morning of day 2: opening the shop is the last thing to learn
             if (day.isWaitingToOpen) Point(openShop, sign.transform.position);
-            else if (!day.isGlidingToSign) IsRunning = false;
+            else if (!day.isGlidingToSign && !day.IsMorning) IsRunning = false;
         }
         else if (day.isWaitingToClose)
         {
@@ -298,10 +446,13 @@ public class TutorialManager : MonoBehaviour
         // Dipping comes first, because it has to happen before anything is on the cone
         List<IceCreamIngredient> toppings = customer.desiredRecipe.toppings;
         IceCreamIngredient dip = toppings.Find(t => IsNew(t) && t.interactionType == ToppingInteraction.DipBase);
-        return dip != null ? dip : toppings.Find(IsNew);
+        if (dip != null) return dip;
+        
+        IceCreamIngredient flavor = customer.desiredRecipe.flavors.Find(IsNew);
+        return flavor != null ? flavor : toppings.Find(IsNew);
     }
 
-    private bool IsNew(IceCreamIngredient topping)
+    public bool IsNew(IceCreamIngredient topping)
     {
         return !string.IsNullOrEmpty(topping.firstTimeHint) && PlayerPrefs.GetInt(LearnedKey + topping.name, 0) == 0;
     }
@@ -315,10 +466,19 @@ public class TutorialManager : MonoBehaviour
     private void UpdateToppingGuide()
     {
         CustomerOrder customer = Buttons.Instance.currentCustomer;
-        if (customer == null || !customer.CanBeServed) return; // Story characters talk before they order
+        if (customer == null || !customer.CanBeServed)
+        {
+            if (wishLearned != null && customer == null) SetLearned(wishLearned);
+            wishLearned = null;
+            return; // Story characters talk before they order
+        }
         
         newTopping = GetNewTopping();
-        if (newTopping == null) return;
+        if (newTopping == null)
+        {
+            if (IsNewWish(customer)) GuideWish(customer);
+            return;
+        }
 
         if (!Buttons.Instance.IsAtPrepStation)
         {
@@ -330,6 +490,12 @@ public class TutorialManager : MonoBehaviour
         IceCreamStack stack = IceCreamStack.Instance;
         DraggableBase held = MobileInputManager.Instance.CurrentItem;
         bool isHeld = held != null && held.Ingredient == newTopping;
+        if (newTopping.type == IngredientType.Flavor)
+        {
+            GuideSpecialFlavor(stack, isHeld);
+            return;
+        }
+        
         int placed = stack.CountOf(newTopping);
         int wanted = recipe.toppings.FindAll(t => t == newTopping).Count;
 
@@ -356,7 +522,7 @@ public class TutorialManager : MonoBehaviour
         }
 
         // Scoops are nothing new, so wait until they are all on
-        if (stack.GetFlavorCount() < recipe.flavors.Count) return;
+        if (stack.GetFlavorCount() < recipe.ScoopCount) return;
 
         if (isHeld && held.isShakingMode) Gesture(HandMotion.Tap, stack);
         else if (isHeld && held.isSqueezingMode) Gesture(HandMotion.Hold, stack);
@@ -373,6 +539,25 @@ public class TutorialManager : MonoBehaviour
             if (isHeld) Drag(text, held.transform.position, TopOf(stack));
             else if (dispenser != null && !LookAt(dispenser)) Drag(text, Center(dispenser), TopOf(stack));
         }
+    }
+
+    // Only flavors with their own way of getting a scoop have a hint
+    private void GuideSpecialFlavor(IceCreamStack stack, bool isHeld)
+    {
+        if (stack.CountOf(newTopping) > 0)
+        {
+            SetLearned(newTopping);
+            return;
+        }
+
+        bool isScooping = MobileInputManager.Instance.IsCarving;
+        IngredientDispenser tub = GetDispenser(newTopping);
+        if (tub == null || !stack.HasBase() || tub.IsEmpty || tub.IsRefilling || (isHeld && !isScooping) || LookAt(tub)) return;
+
+        bool hasStarted = tub.TryGetComponent(out SugarCrust crust) ? crust.IsBroken : isScooping;
+        Say(hasStarted ? newTopping.firstTimeUseHint : newTopping.firstTimeHint);
+        motion = crust == null ? HandMotion.Hold : hasStarted ? HandMotion.Scrape : HandMotion.Tap;
+        handFrom = ToScreen(Center(tub));
     }
 
     private void GuideDipping(IceCreamRecipe recipe, IceCreamStack stack, DraggableBase held)

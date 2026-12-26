@@ -19,10 +19,9 @@ public class TaskUIItem : MonoBehaviour
         currentTask = task;
         uiManager = manager;
 
-        // Automatically format the enum into a readable sentence
-        goalText.text = FormatGoalString(task.data.goalType);
+        goalText.text = task.data.Title;
         
-        rewardText.text = $"{task.data.coinReward} $$"; 
+        rewardText.text = Money.Text(task.data.coinReward); 
 
         UpdateUI(isPreview);
 
@@ -69,25 +68,12 @@ public class TaskUIItem : MonoBehaviour
         if (TaskManager.Instance.ClaimReward(currentTask))
         {
             UpdateUI(false);
+            Haptics.Success();
+            if (PurchaseEffects.Instance != null) PurchaseEffects.Instance.Play((RectTransform)claimButton.transform, transform);
         }
         else
         {
             if (AudioManager.Instance != null) AudioManager.Instance.Play("Fail");
-        }
-    }
-
-    // Helper method to make the GoalType enum look nice in the UI
-    private string FormatGoalString(TaskGoalType type)
-    {
-        switch(type)
-        {
-            case TaskGoalType.ServeCustomers: return "Serve Customers";
-            case TaskGoalType.EarnMoney: return "Earn Money";
-            case TaskGoalType.SellPerfectIceCream: return "Perfect Ice Creams";
-            case TaskGoalType.AddSprinkles: return "Add Sprinkles";
-            case TaskGoalType.ServeCones: return "Serve Cones";
-            case TaskGoalType.BuyUpgrades: return "Buy Upgrades";
-            default: return type.ToString();
         }
     }
 }

@@ -13,6 +13,13 @@ public class UpgradeUIManager : MonoBehaviour
     public Transform scrollViewContent;
     public GameObject upgradeButtonPrefab;
 
+    [Tooltip("How many flavors are on the counter, only shown next to the flavors")]
+    public TMP_Text counterText;
+
+    [Tooltip("A lamp above the counter, only on while shopping, because it is night")]
+    public Light counterLight;
+    private float counterLightIntensity;
+
     [Header("Camera References")]
     public Camera mainCamera;
     public Camera upgradeCameraTarget; 
@@ -42,6 +49,9 @@ public class UpgradeUIManager : MonoBehaviour
 
     void Start()
     {
+        counterLightIntensity = counterLight.intensity;
+        counterLight.intensity = 0f;
+
         if (upgradesPanelRect == null && upgradesPanel != null)
         {
             upgradesPanelRect = upgradesPanel.GetComponent<RectTransform>();
@@ -78,15 +88,7 @@ public class UpgradeUIManager : MonoBehaviour
         
         if (PersistentUIController.Instance != null) PersistentUIController.Instance.ShowUI();
 
-        // --- NEW: Clear the preview if we close the menu without buying! ---
-        if (currentlyPreviewedDispenser != null)
-        {
-            if (popAnim != null) StopCoroutine(popAnim);
-            currentlyPreviewedDispenser.transform.localScale = savedPreviewScale;
-            currentlyPreviewedDispenser.transform.localPosition = savedPreviewPosition; // --- NEW ---
-            currentlyPreviewedDispenser.CheckUnlockState();
-            currentlyPreviewedDispenser = null;
-        }
+        EndPreview();
 
         if (currentAnim != null) StopCoroutine(currentAnim);
         currentAnim = StartCoroutine(SlideOut());
@@ -101,17 +103,10 @@ public class UpgradeUIManager : MonoBehaviour
         currentCategory = category;
         AudioManager.Instance.Play("ButtonPop");
         
-        // Hide previous preview when switching tabs
-        if (currentlyPreviewedDispenser != null)
-        {
-            if (popAnim != null) StopCoroutine(popAnim);
-            currentlyPreviewedDispenser.transform.localScale = savedPreviewScale;
-            currentlyPreviewedDispenser.transform.localPosition = savedPreviewPosition; // --- NEW ---
-            currentlyPreviewedDispenser.CheckUnlockState();
-            currentlyPreviewedDispenser = null;
-        }
+        EndPreview();
         
         PopulateUpgrades();
+        RefreshCounterText();
     }
 
     // --- ANIMATION COROUTINES WITH CAMERA LOGIC ---
@@ -137,6 +132,7 @@ public class UpgradeUIManager : MonoBehaviour
             float easeT = 1f - Mathf.Pow(1f - t, 3f);
 
             upgradesPanelRect.anchoredPosition = Vector2.Lerp(offScreenBottom, originalUIPosition, easeT);
+            counterLight.intensity = counterLightIntensity * easeT;
             
             // --- NEW: Glide Camera to Kitchen Aisle ---
             if (mainCamera != null && upgradeCameraTarget != null)
@@ -173,6 +169,7 @@ public class UpgradeUIManager : MonoBehaviour
             float easeT = 1f - Mathf.Pow(1f - t, 3f);
 
             upgradesPanelRect.anchoredPosition = Vector2.Lerp(originalUIPosition, offScreenBottom, easeT);
+            counterLight.intensity = counterLightIntensity * (1f - easeT);
             
             // --- NEW: Glide Camera back to Night Hub ---
             if (mainCamera != null && upgradeCameraTarget != null)
@@ -252,21 +249,21 @@ public class UpgradeUIManager : MonoBehaviour
             {
                 if (UpgradeManager.Instance.TryBuyUpgrade(upgrade))
                 {
+                    FlavorShelf.Instance.Refresh(); // Maybe there is a new place now
+
                     // Refresh every card, since the others may be too expensive now
                     foreach (System.Action refresh in buttonRefreshers) refresh();
+                    RefreshCounterText();
+                    TownNote note = FindFirstObjectByType<TownNote>();
+                    if (note != null) note.Refresh(); // The fifth flavor makes the town interesting
                     if (PurchaseEffects.Instance != null) PurchaseEffects.Instance.Play((RectTransform)buyBtn.transform, child.transform);
                     
-                    // Force the previewed item to stay forever now that it's owned
-                    if (currentlyPreviewedDispenser != null && currentlyPreviewedDispenser.ingredient.unlockID == upgrade.upgradeID)
-                    {
-                        if (popAnim != null) StopCoroutine(popAnim);
-                        currentlyPreviewedDispenser.transform.localScale = savedPreviewScale;
-                        currentlyPreviewedDispenser.transform.localPosition = savedPreviewPosition;
-                        currentlyPreviewedDispenser = null; 
-                    }
+                    EndPreview();
                     
+                    // With a full counter, a new flavor goes into the freezer first
                     IngredientDispenser newDispenser = FindDispenser(upgrade);
-                    if (newDispenser != null) newDispenser.DropIn();
+                    if (newDispenser != null && newDispenser.gameObject.activeInHierarchy) newDispenser.DropIn();
+                    else if (upgrade.category == UpgradeCategory.Flavor && upgrade.isOneTimeUnlock) counterText.text = $"{upgrade.displayName} is in the freezer until morning!";
                 }
                 else
                 {
@@ -276,6 +273,15 @@ public class UpgradeUIManager : MonoBehaviour
         }
     }
 
+    // --- FLAVORS ON THE COUNTER ---
+
+    private void RefreshCounterText()
+    {
+        FlavorShelf shelf = FlavorShelf.Instance;
+        counterText.transform.parent.gameObject.SetActive(currentCategory == UpgradeCategory.Flavor);
+        counterText.text = $"Places on the counter: {shelf.Capacity}";
+    }
+
     private IngredientDispenser FindDispenser(UpgradeData upgrade)
     {
         IngredientDispenser[] allDispensers = FindObjectsOfType<IngredientDispenser>(true);
@@ -283,23 +289,30 @@ public class UpgradeUIManager : MonoBehaviour
     }
 
     // --- NEW: The Preview System ---
+    private void EndPreview()
+    {
+        if (currentlyPreviewedDispenser == null) return;
+
+        if (popAnim != null) StopCoroutine(popAnim);
+        currentlyPreviewedDispenser.transform.localScale = savedPreviewScale;
+        currentlyPreviewedDispenser.transform.localPosition = savedPreviewPosition;
+        currentlyPreviewedDispenser.CheckUnlockState();
+        currentlyPreviewedDispenser = null;
+        FlavorShelf.Instance.EndPreview();
+    }
+
     private void PreviewUpgrade(UpgradeData upgrade)
     {
         AudioManager.Instance.Play("ButtonPop");
 
-        if (currentlyPreviewedDispenser != null)
-        {
-            if (popAnim != null) StopCoroutine(popAnim);
-            currentlyPreviewedDispenser.transform.localScale = savedPreviewScale;
-            currentlyPreviewedDispenser.transform.localPosition = savedPreviewPosition; // --- NEW ---
-            currentlyPreviewedDispenser.CheckUnlockState();
-        }
+        EndPreview();
 
         IngredientDispenser targetDispenser = FindDispenser(upgrade);
 
         if (targetDispenser != null)
         {
             targetDispenser.FinishDrop();
+            if (upgrade.category == UpgradeCategory.Flavor) FlavorShelf.Instance.Preview(targetDispenser);
             currentlyPreviewedDispenser = targetDispenser;
             savedPreviewScale = targetDispenser.transform.localScale;
             savedPreviewPosition = targetDispenser.transform.localPosition; // --- NEW ---

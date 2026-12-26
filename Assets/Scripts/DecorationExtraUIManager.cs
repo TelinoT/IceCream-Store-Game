@@ -118,7 +118,7 @@ public class DecorationExtraUIManager : MonoBehaviour
         foreach (DecorationObject decoration in spot.options)
         {
             DecorationCard card = Instantiate(cardPrefab, scrollViewContent);
-            card.Setup(decoration, (c, style) => Select(spot, c, style), c => Buy(spot, c), c => Place(spot, c));
+            card.Setup(decoration, c => Tap(spot, c), (c, style) => Select(spot, c, style), c => Buy(spot, c), c => Place(spot, c));
             cards.Add(card);
         }
 
@@ -173,6 +173,21 @@ public class DecorationExtraUIManager : MonoBehaviour
         int coins = EconomyManager.Instance.coins;
         int discount = Discount;
         foreach (DecorationCard card in cards) card.Refresh(coins, discount, card == selectedCard);
+    }
+
+    // Opens the card, or closes its colors again if it's already open. What the player tries on stays in the shop.
+    private void Tap(DecorationSpot spot, DecorationCard card)
+    {
+        if (card != selectedCard || !card.Decoration.HasStyles)
+        {
+            Select(spot, card, card.Style);
+            return;
+        }
+
+        AudioManager.Instance.Play("ButtonPop");
+        selectedCard = null;
+        RefreshCards();
+        SlideCards();
     }
 
     // Shows it in the shop, without buying or placing it

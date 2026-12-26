@@ -29,6 +29,8 @@ public class MobileInputManager : MonoBehaviour
     private Vector2 lastTouchPos;
     
     private float currentCarveDistance = 0f;  
+    private float bubbleProgress = 0f;
+    private bool isTappingCrust = false;
     
     // --- RESTORED: We remember the exact 3D collider we are carving ---
     private Collider activeDispenserCollider; 
@@ -131,6 +133,10 @@ public class MobileInputManager : MonoBehaviour
                 {
                     if (dispenser.ingredient.type == IngredientType.Flavor)
                     {
+                        // Some tubs have a crust that has to be cracked first
+                        isTappingCrust = dispenser.TryGetComponent(out SugarCrust crust) && crust.Tap(hit.point);
+                        if (isTappingCrust) return;
+                        
                         StartCarvingItem(dispenser, screenPos);
                     }
                     else
@@ -169,6 +175,8 @@ public class MobileInputManager : MonoBehaviour
             return;
         }
         
+        if (isTappingCrust) return;
+        
         // 1. Lock movement entirely if we are using a tool (Shaker or Spray Can)
         if (currentItem != null && currentItem.isShakingMode) return;
         if (currentItem != null && currentItem.isSqueezingMode) return; 
@@ -205,8 +213,19 @@ public class MobileInputManager : MonoBehaviour
                 return;
             }
 
-            currentCarveDistance += Vector2.Distance(lastTouchPos, screenPos);
-            float progress = Mathf.Clamp01(currentCarveDistance / (carveDistance * Mathf.Min(Screen.width, Screen.height)));
+            float smoothness = 1f - UpgradeManager.Instance.GetCurrentStatValueByID("smooth_scoops") / 100f; // --- PERK: Smooth Scoops ---
+            float progress;
+            if (currentItem.Ingredient.bubble != null)
+            {
+                // Bubblegum only needs a held finger, the bubble grows by itself
+                bubbleProgress += Time.deltaTime / (currentItem.Ingredient.bubble.blowTime * smoothness);
+                progress = Mathf.Clamp01(bubbleProgress);
+            }
+            else
+            {
+                currentCarveDistance += Vector2.Distance(lastTouchPos, screenPos);
+                progress = Mathf.Clamp01(currentCarveDistance / (carveDistance * smoothness * Mathf.Min(Screen.width, Screen.height)));
+            }
 
             currentItem.SetCarveProgress(progress);
             currentItem.MoveTo(screenPos); 
@@ -217,6 +236,7 @@ public class MobileInputManager : MonoBehaviour
                 {
                     IngredientDispenser activeDisp = activeDispenserCollider.GetComponent<IngredientDispenser>();
                     if (activeDisp != null) activeDisp.ConsumeScoop();
+                    if (activeDispenserCollider.TryGetComponent(out SugarCrust crust)) crust.ScoopTaken();
                 }
                 
                 isCarving = false;
@@ -248,6 +268,12 @@ public class MobileInputManager : MonoBehaviour
 
     void HandleTouchEnd()
     {
+        if (isTappingCrust)
+        {
+            isTappingCrust = false;
+            return;
+        }
+        
         if (isPettingCat)
         {
             isPettingCat = false;
@@ -298,6 +324,7 @@ public class MobileInputManager : MonoBehaviour
             isDraggingItem = false;
             
             currentCarveDistance = 0f; 
+            bubbleProgress = 0f;
             
             // --- RESTORED: Save the actual 3D collider ---
             activeDispenserCollider = dispenser.GetComponent<Collider>(); 

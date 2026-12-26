@@ -3,6 +3,8 @@ using System.Collections.Generic;
 
 public class CustomerSpawner : MonoBehaviour
 {
+    public static CustomerSpawner Instance;
+
     public GameObject customerPrefab;
     public Transform spawnPoint;
     
@@ -28,6 +30,14 @@ public class CustomerSpawner : MonoBehaviour
         "{1} in a {0}, please."
     };
 
+    [Tooltip("For orders with the same flavor more than once, like \"two scoops of Coffee\"")]
+    public string[] scoopTemplates = new string[] {
+        "I'd like a {0} with {1}, please!",
+        "Can I get {1} in a {0}?",
+        "One {0} with {1}, thanks!",
+        "I'm craving {1}. Put them in a {0}!"
+    };
+
     public string[] toppingConnectors = new string[] {
         " And could you top that off with ",
         " Oh, and add ",
@@ -40,8 +50,51 @@ public class CustomerSpawner : MonoBehaviour
     
     private static readonly string[] NumberWords = { "no", "one", "two", "three", "four", "five", "six" };
     
+    [Tooltip("How often customers order something that today's tasks ask for")]
+    [Range(0f, 1f)] public float taskOrderChance = 0.3f;
+    
     [Range(0f, 1f)] public float chanceOneScoop = 0.6f;
     [Range(0f, 1f)] public float chanceTwoScoops = 0.3f;
+
+    [Header("Inventions of Story Characters")]
+    [Tooltip("How often other customers order an ice cream that a character invented")]
+    [Range(0f, 1f)] public float inventionChance = 0.12f;
+    [Tooltip("{0} = its name, {1} = what is in it")]
+    public string[] inventionTemplates = new string[] {
+        "One {0}, please! That's a {1}, right?",
+        "Everybody talks about {0}! A {1}, please.",
+        "My friend told me to try {0}. A {1}!"
+    };
+
+    [Header("Wishes (once the town is interesting)")]
+    [Tooltip("How often a scoop is one of today's favorites")]
+    [Range(0f, 1f)] public float favoriteChance = 0.6f;
+    [Tooltip("How often customers ask for a favorite that is in the freezer")]
+    [Range(0f, 1f)] public float missingChance = 0.45f;
+    [Tooltip("How often they ask for one the player could buy already")]
+    [Range(0f, 1f)] public float notOwnedChance = 0.15f;
+    [Tooltip("How often customers let the player pick the flavor")]
+    [Range(0f, 1f)] public float pickForMeChance = 0.13f;
+    [Tooltip("For customers who let the player pick: {0} = base, {1} = scoops, {2} = toppings, {3} = what kind of flavor")]
+    public string[] pickForMeTemplates = new string[] {
+        "A {0} with {1}{2}, please. You pick the flavor, something {3}!",
+        "I can't decide! A {0} with {1}{2}. Would you pick something {3} for me?",
+        "Surprise me! Something {3} in a {0}. I'd like {1}{2}."
+    };
+    [Tooltip("{0} = base, {1} = scoops, {2} = toppings, {3} = what kind of flavor, {4} = the missing flavor")]
+    public string[] missingTemplates = new string[] {
+        "Oh, no {4} today? What would you pick for me? A {0} with {1}{2}, please.",
+        "You don't have {4} today? Then pick something else for me! A {0} with {1}{2}."
+    };
+    public string[] groupWords = new string[] { "fruity", "chocolatey", "cozy", "fun" };
+
+    [Tooltip("Where someone who comes along stands, seen from the spawn point")]
+    public Vector3 companionOffset = new Vector3(0.45f, 0f, 0.45f);
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     public void SpawnCustomer()
     {
@@ -52,7 +105,15 @@ public class CustomerSpawner : MonoBehaviour
         VIPCharacterData readyVIP = tutorialRecipe == null && VIPManager.Instance != null ? VIPManager.Instance.GetReadyVIP() : null;
         
         // 2. Pick the correct 3D Model
-        GameObject prefabToSpawn = readyVIP != null ? readyVIP.vipPrefab : customerPrefab;
+        VIPEncounter encounter = null;
+        int encounterIndex = 0;
+        if (readyVIP != null)
+        {
+            encounterIndex = PlayerPrefs.GetInt("VIP_Encounter_" + readyVIP.characterName, 0);
+            encounter = readyVIP.encounters[encounterIndex];
+        }
+        GameObject prefabToSpawn = customerPrefab;
+        if (encounter != null) prefabToSpawn = encounter.visitorPrefab != null ? encounter.visitorPrefab : readyVIP.vipPrefab;
         
         GameObject customer = Instantiate(prefabToSpawn, spawnPoint.position, Quaternion.identity);
         customer.transform.Rotate(0f, 90f, 0f);
@@ -64,18 +125,28 @@ public class CustomerSpawner : MonoBehaviour
         {
             order.isVIP = true;
             order.vipData = readyVIP;
-            int encounterIndex = PlayerPrefs.GetInt("VIP_Encounter_" + readyVIP.characterName, 0);
-            order.currentEncounter = readyVIP.encounters[encounterIndex];
+            order.currentEncounter = encounter;
+            if (encounter.companionPrefab != null)
+            {
+                GameObject companion = Instantiate(encounter.companionPrefab, spawnPoint.position + companionOffset, customer.transform.rotation);
+                order.companion = companion.AddComponent<CustomerWalker>();
+            }
             
             // Allow story-specific recipes!
-            if (order.currentEncounter.requiresOrder)
+            if (encounter.ordersInvention)
+            {
+                // Decided while talking, but all flavors have to be ready
+                order.PrepareInvention(encounterIndex);
+            }
+            else if (order.currentEncounter.requiresOrder)
             {
                 order.desiredRecipe = order.currentEncounter.specificOrder != null ? order.currentEncounter.specificOrder : GenerateDynamicRecipe();
+                FlavorShelf.Instance.MakeRoomFor(order.desiredRecipe);
             }
         }
         else
         {
-            order.desiredRecipe = tutorialRecipe != null ? tutorialRecipe : GenerateDynamicRecipe();
+            order.desiredRecipe = tutorialRecipe != null ? tutorialRecipe : GenerateCustomerRecipe();
         }
 
         Buttons.Instance.currentCustomer = order;
@@ -86,14 +157,124 @@ public class CustomerSpawner : MonoBehaviour
         }
     }
     
+    private bool IsTaskOrder(IceCreamIngredient ingredient)
+    {
+        return TaskManager.Instance.IsWantedToday(ingredient) && Random.value < taskOrderChance;
+    }
+
+    // "Coffee and Pistacchio", "two scoops of Coffee" or "two scoops of Coffee and one of Pistacchio"
+    private static string DescribeFlavors(List<string> names, out bool hasDoubles)
+    {
+        List<string> different = new List<string>();
+        foreach (string name in names)
+        {
+            if (!different.Contains(name)) different.Add(name);
+        }
+        hasDoubles = different.Count < names.Count;
+
+        if (hasDoubles)
+        {
+            int CountOf(string name) => names.FindAll(n => n == name).Count;
+            different.Sort((a, b) => CountOf(b).CompareTo(CountOf(a)));
+            string text = $"{NumberWords[CountOf(different[0])]} scoops of {different[0]}";
+            return different.Count > 1 ? $"{text} and one of {different[1]}" : text;
+        }
+
+        if (different.Count == 1) return different[0];
+        if (different.Count == 2) return $"{different[0]} and {different[1]}";
+        return $"{different[0]}, {different[1]}, and {different[2]}";
+    }
+
+    private IceCreamRecipe GenerateCustomerRecipe()
+    {
+        IceCreamRecipe invention = VIPManager.Instance != null && Random.value < inventionChance ? VIPManager.Instance.GetFamousInvention() : null;
+        if (invention == null) return GenerateDynamicRecipe();
+
+        string template = inventionTemplates[Random.Range(0, inventionTemplates.Length)];
+        invention.orderLines = new string[] { string.Format(template, invention.recipeName, Describe(invention)) };
+        invention.correctResponseLines = new string[] { "Wow. It's as good as everybody says!", "So that's the famous one. I love it!" };
+        invention.wrongResponseLines = new string[] { "Hmm, I think the real one is different." };
+        return invention;
+    }
+
+    // "Cone with Raspberry and Coffee, and some Sprinkles on top"
+    public static string Describe(IceCreamRecipe recipe)
+    {
+        string text = $"{recipe.baseCone.ingredientName} with {DescribeFlavors(recipe.flavors.ConvertAll(f => f.ingredientName), out _)}";
+        foreach (IceCreamIngredient topping in recipe.toppings)
+        {
+            string amount = topping.interactionType == ToppingInteraction.PlaceFree ? $"one {topping.singularName}" : $"{topping.dialoguePrefix} {topping.ingredientName}";
+            text += $", and {amount} on top";
+        }
+        return text;
+    }
+
+    // --- WISHES ---
+
+    // Decides what is special about this order. Returns true if the player picks all the flavors.
+    private bool PlanWishes(IceCreamRecipe recipe, List<IceCreamIngredient> onCounter, int scoopCount)
+    {
+        recipe.missingFlavor = null;
+        if (!TownCalendar.Instance.IsOn) return false;
+
+        // Flavors with their own way of scooping are explained when they are ordered, so that comes first
+        TutorialManager tutorial = TutorialManager.Instance;
+        if (tutorial != null && onCounter.Exists(tutorial.IsNew)) return false;
+
+        if (Random.value < pickForMeChance)
+        {
+            recipe.freeScoops = scoopCount;
+            recipe.freeGroup = onCounter[Random.Range(0, onCounter.Count)].group; // There is always something that fits
+            return true;
+        }
+
+        int level = LevelManager.Instance.GetLevel(EconomyManager.Instance.xp);
+        List<IceCreamIngredient> missing = TownCalendar.Instance.Favorites.FindAll(f => !FlavorShelf.Instance.IsOnCounter(f));
+        List<IceCreamIngredient> inFreezer = missing.FindAll(FlavorShelf.Instance.IsOwned);
+        List<IceCreamIngredient> inShop = missing.FindAll(f => !FlavorShelf.Instance.IsOwned(f) && UpgradeManager.Instance.allUpgrades.Exists(u => u.upgradeID == f.unlockID && u.requiredLevel <= level));
+
+        List<IceCreamIngredient> wanted = null;
+        if (inFreezer.Count > 0 && Random.value < missingChance) wanted = inFreezer;
+        else if (inShop.Count > 0 && Random.value < notOwnedChance) wanted = inShop;
+        if (wanted == null) return false;
+
+        recipe.missingFlavor = wanted[Random.Range(0, wanted.Count)];
+        recipe.freeGroup = recipe.missingFlavor.group;
+        return false;
+    }
+
+    // One of today's favorites, or null if this scoop has nothing to do with the day
+    private IceCreamIngredient PickFavorite(IceCreamRecipe recipe)
+    {
+        if (!TownCalendar.Instance.IsOn || Random.value >= favoriteChance) return null;
+
+        List<IceCreamIngredient> favorites = TownCalendar.Instance.Favorites.FindAll(f => FlavorShelf.Instance.IsOnCounter(f) || f == recipe.missingFlavor);
+        return favorites.Count > 0 ? favorites[Random.Range(0, favorites.Count)] : null;
+    }
+
+    // Toppings, cone and the number of scoops are always decided by the customer, only the flavor is up to the player
+    private string DescribeWish(IceCreamRecipe recipe, string baseName, List<string> flavorNames, List<string> toppingTexts)
+    {
+        string word = groupWords[(int)recipe.freeGroup];
+        string scoops = recipe.freeScoops == 1 ? "one scoop" : $"{NumberWords[recipe.freeScoops]} scoops";
+        bool isPickForMe = recipe.missingFlavor == null;
+        if (!isPickForMe) scoops += $" of something {word}";
+        if (flavorNames.Count > 0) scoops = $"{DescribeFlavors(flavorNames, out _)} and {scoops}";
+
+        string toppings = "";
+        for (int i = 0; i < toppingTexts.Count; i++) toppings += (i == toppingTexts.Count - 1 ? " and " : ", ") + toppingTexts[i];
+
+        string[] templates = isPickForMe ? pickForMeTemplates : missingTemplates;
+        return string.Format(templates[Random.Range(0, templates.Length)], baseName, scoops, toppings, word, isPickForMe ? "" : recipe.missingFlavor.ingredientName);
+    }
+
     private IceCreamRecipe GenerateDynamicRecipe()
     {
         IceCreamRecipe newRecipe = ScriptableObject.CreateInstance<IceCreamRecipe>();
         newRecipe.flavors = new List<IceCreamIngredient>();
         newRecipe.toppings = new List<IceCreamIngredient>();
         
-        List<IceCreamIngredient> unlockedFlavors = availableFlavors.FindAll(f => 
-            string.IsNullOrEmpty(f.unlockID) || UpgradeManager.Instance.GetUpgradeLevel(f.unlockID) >= 1);
+        List<IceCreamIngredient> unlockedFlavors = availableFlavors.FindAll(FlavorShelf.Instance.IsOnCounter);
             
         List<IceCreamIngredient> unlockedToppings = availableToppings.FindAll(t => 
             string.IsNullOrEmpty(t.unlockID) || UpgradeManager.Instance.GetUpgradeLevel(t.unlockID) >= 1);
@@ -107,7 +288,7 @@ public class CustomerSpawner : MonoBehaviour
         string baseName = chosenBase.ingredientName;
         
         bool isCone = chosenBase.prefab != null && chosenBase.prefab.TryGetComponent(out DraggableBase baseObject) && baseObject.isCone;
-        if (coneDip != null && isCone && UpgradeManager.Instance.GetUpgradeLevel(coneDip.unlockID) >= 1 && Random.value < dippedConeChance)
+        if (coneDip != null && isCone && UpgradeManager.Instance.GetUpgradeLevel(coneDip.unlockID) >= 1 && (Random.value < dippedConeChance || IsTaskOrder(coneDip)))
         {
             newRecipe.toppings.Add(coneDip);
             totalPrice += coneDip.price;
@@ -126,10 +307,22 @@ public class CustomerSpawner : MonoBehaviour
         }
         scoopCount = Mathf.Clamp(scoopCount, 1, 3);
         
+        bool isPickForMe = PlanWishes(newRecipe, unlockedFlavors, scoopCount);
+        
         List<string> flavorNames = new List<string>();
-        for (int i = 0; i < scoopCount; i++)
+        for (int i = 0; i < scoopCount && !isPickForMe; i++)
         {
             IceCreamIngredient chosenFlavor = unlockedFlavors[Random.Range(0, unlockedFlavors.Count)];
+            IceCreamIngredient taskFlavor = unlockedFlavors.Find(IsTaskOrder);
+            IceCreamIngredient favorite = PickFavorite(newRecipe);
+            if (favorite != null) chosenFlavor = favorite;
+            if (taskFlavor != null) chosenFlavor = taskFlavor;
+            
+            if (!FlavorShelf.Instance.IsOnCounter(chosenFlavor) && chosenFlavor == newRecipe.missingFlavor)
+            {
+                newRecipe.freeScoops++;
+                continue;
+            }
             newRecipe.flavors.Add(chosenFlavor);
             totalPrice += chosenFlavor.price;
             Debug.Log(totalPrice);
@@ -164,6 +357,13 @@ public class CustomerSpawner : MonoBehaviour
             unlockedToppings[randomIndex] = temp;
         }
 
+        int taskTopping = unlockedToppings.FindIndex(IsTaskOrder);
+        if (taskTopping >= 0)
+        {
+            (unlockedToppings[0], unlockedToppings[taskTopping]) = (unlockedToppings[taskTopping], unlockedToppings[0]);
+            toppingCount = Mathf.Max(toppingCount, 1);
+        }
+
         // Add them to the recipe
         List<string> toppingTexts = new List<string>();
         for (int i = 0; i < toppingCount; i++)
@@ -184,12 +384,18 @@ public class CustomerSpawner : MonoBehaviour
         newRecipe.price = totalPrice;
         Debug.Log(totalPrice);
 
-        string flavorText = "";
-        if (scoopCount == 1) flavorText = flavorNames[0];
-        else if (scoopCount == 2) flavorText = $"{flavorNames[0]} and {flavorNames[1]}";
-        else if (scoopCount == 3) flavorText = $"{flavorNames[0]}, {flavorNames[1]}, and {flavorNames[2]}";
+        if (newRecipe.freeScoops == 0) newRecipe.missingFlavor = null;
+        if (newRecipe.freeScoops > 0)
+        {
+            newRecipe.orderLines = new string[] { DescribeWish(newRecipe, baseName, flavorNames, toppingTexts) };
+            newRecipe.correctResponseLines = new string[] { "Yum! Thanks!" }; // Depends on what the player picks, see CustomerOrder
+            newRecipe.wrongResponseLines = new string[] { "Uh... this isn't what I ordered.", "I think you messed up." };
+            return newRecipe;
+        }
 
-        string dialogue = baseAndFlavorTemplates[Random.Range(0, baseAndFlavorTemplates.Length)];
+        string flavorText = DescribeFlavors(flavorNames, out bool hasDoubles);
+        string[] templates = hasDoubles ? scoopTemplates : baseAndFlavorTemplates;
+        string dialogue = templates[Random.Range(0, templates.Length)];
         dialogue = string.Format(dialogue, baseName, flavorText, "");
 
         if (toppingCount > 0)

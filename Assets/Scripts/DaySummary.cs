@@ -15,6 +15,12 @@ public class DaySummary : MonoBehaviour
     public TMP_Text photoCaption;
     public Color photoBackground = new Color(1f, 0.9f, 0.86f);
 
+    [Header("What People Loved Today")]
+    public RectTransform lovedPage;
+    public TMP_Text lovedTitle;
+    public TMP_Text lovedText;
+    public FlavorHeart[] lovedFlavors;
+
     [Header("Confetti")]
     public RectTransform confettiArea;
     public Sprite confettiSprite;
@@ -28,12 +34,14 @@ public class DaySummary : MonoBehaviour
     private RenderTexture photoTexture;
     private Vector2 photoPosition;
     private Quaternion photoRotation;
+    private Vector2 lovedPosition;
 
     void Awake()
     {
         Instance = this;
         photoPosition = photo.anchoredPosition;
         photoRotation = photo.localRotation;
+        lovedPosition = lovedPage.anchoredPosition;
     }
 
     void OnDestroy()
@@ -105,7 +113,38 @@ public class DaySummary : MonoBehaviour
     public void Show()
     {
         photo.gameObject.SetActive(false);
+        lovedPage.gameObject.SetActive(false);
         StartCoroutine(PartyRoutine());
+        if (FlavorNotebook.PlayedDay.Count > 0) StartCoroutine(ShowLoved());
+    }
+
+    // A page of the notebook: what sold well, and the hearts that are new are drawn in
+    private IEnumerator ShowLoved()
+    {
+        List<IceCreamIngredient> loved = new List<IceCreamIngredient>(FlavorNotebook.LovedToday);
+        foreach (IceCreamIngredient flavor in FlavorNotebook.NewToday)
+        {
+            if (!loved.Contains(flavor)) loved.Add(flavor);
+        }
+
+        lovedTitle.text = string.Join("\n", FlavorNotebook.PlayedDay.ConvertAll(e => e.title));
+        lovedText.text = FlavorNotebook.NewToday.Count > 0 ? "New in your notebook!" : loved.Count > 0 ? "People loved it!" : "Today's favorites are still a secret.";
+        for (int i = 0; i < lovedFlavors.Length; i++)
+        {
+            if (i < loved.Count) lovedFlavors[i].Show(loved[i], true);
+            else lovedFlavors[i].gameObject.SetActive(false);
+            if (i < loved.Count && FlavorNotebook.NewToday.Contains(loved[i])) lovedFlavors[i].heart.gameObject.SetActive(false);
+        }
+
+        yield return new WaitForSecondsRealtime(0.9f);
+        lovedPage.gameObject.SetActive(true);
+        AudioManager.Instance.Play("ButtonPop");
+        yield return PanelMotion.Slide(lovedPage, lovedPosition + new Vector2(-600f, 0f), lovedPosition, 0.5f);
+
+        for (int i = 0; i < Mathf.Min(loved.Count, lovedFlavors.Length); i++)
+        {
+            if (FlavorNotebook.NewToday.Contains(loved[i])) yield return lovedFlavors[i].DrawHeart(0.15f);
+        }
     }
 
     private IEnumerator PartyRoutine()

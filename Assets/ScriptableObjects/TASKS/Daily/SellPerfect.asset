@@ -15,6 +15,9 @@ MonoBehaviour:
   taskID: dailySellPerfect
   taskType: 0
   goalType: 2
-  targetAmount: 5
+  targetAmount: 4
+  ingredient: {fileID: 0}
+  minLevel: 1
+  maxLevel: 3
   coinReward: 10
-  xpReward: 0
+  xpReward: 5

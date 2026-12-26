@@ -2,7 +2,7 @@ using UnityEngine;
 
 // While scraping, the ice cream rolls up like a thick ribbon. Once the scoop is full, the finished ball takes over.
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-public class ScoopCurl : MonoBehaviour
+public class ScoopCurl : ScoopShape
 {
     private const int Steps = 90;
     private const int Corners = 8;
@@ -10,32 +10,22 @@ public class ScoopCurl : MonoBehaviour
     private const float Thickness = 0.011f;
 
     private Mesh mesh;
-    private float radius;
-    private Renderer[] ballRenderers;
     private readonly Vector3[] vertices = new Vector3[Steps * Corners];
 
-    public static ScoopCurl Create(Transform scoop, Vector2 paletteUV)
+    public static ScoopCurl Create(Transform scoop)
     {
-        Renderer[] renderers = scoop.GetComponentsInChildren<Renderer>();
-        if (renderers.Length == 0) return null;
+        Renderer ball = scoop.GetComponentInChildren<Renderer>();
+        if (ball == null) return null;
 
-        Renderer ball = renderers[0];
         GameObject obj = new GameObject("ScoopCurl", typeof(MeshFilter), typeof(MeshRenderer));
-        obj.transform.SetParent(scoop, false);
-        obj.transform.position = ball.bounds.center;
-        obj.transform.rotation = Quaternion.Euler(0f, 35f, 0f);
-        Vector3 scale = scoop.lossyScale;
-        obj.transform.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
         obj.GetComponent<MeshRenderer>().sharedMaterial = ball.sharedMaterial;
-
         ScoopCurl curl = obj.AddComponent<ScoopCurl>();
-        curl.radius = ball.bounds.extents.x;
-        curl.ballRenderers = renderers;
-        foreach (Renderer r in renderers) r.enabled = false;
-        curl.SetProgress(0f);
-        
+        curl.Begin(scoop);
+        obj.transform.rotation = Quaternion.Euler(0f, 35f, 0f);
+
+        // Rolls up through all colors of the flavor, along the middle of the scoop's half of the texture
         Vector2[] uv = new Vector2[Steps * Corners];
-        System.Array.Fill(uv, paletteUV);
+        for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2((i / Corners + 0.5f) / Steps, 0.75f);
         curl.mesh.uv = uv;
         return curl;
     }
@@ -52,7 +42,7 @@ public class ScoopCurl : MonoBehaviour
         Destroy(mesh);
     }
 
-    public void SetProgress(float progress)
+    public override void SetProgress(float progress)
     {
         float fullAngle = Turns * Mathf.PI * 2f;
         float outerAngle = fullAngle * Mathf.Lerp(0.12f, 1f, Mathf.Pow(progress, 0.7f));
@@ -86,15 +76,6 @@ public class ScoopCurl : MonoBehaviour
         if (mesh.GetIndexCount(0) == 0) mesh.triangles = BuildTriangles();
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
-    }
-
-    public void ShowBall()
-    {
-        foreach (Renderer r in ballRenderers)
-        {
-            if (r != null) r.enabled = true;
-        }
-        Destroy(gameObject);
     }
 
     private static int[] BuildTriangles()

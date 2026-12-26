@@ -13,6 +13,7 @@ public class CustomerOrder : MonoBehaviour
     public bool isVIP = false;
     public VIPCharacterData vipData;
     public VIPEncounter currentEncounter;
+    [HideInInspector] public CustomerWalker companion; // Someone who came along
     
     [Header("VIP Speech Bubble UI")]
     public TextMeshProUGUI nameText;
@@ -35,11 +36,47 @@ public class CustomerOrder : MonoBehaviour
         "Forget it, I'm going somewhere else!"
     };
 
+    [Header("Perks")]
+    [Tooltip("How often one customer can be cheered up by petting the cat")]
+    public int maxCatHearts = 3;
+    [Tooltip("Seconds that a second chance adds")]
+    public float secondChanceTime = 8f;
+    [Tooltip("Decorations for each extra dollar of tip")]
+    public int decorationsPerTip = 5;
+    [Tooltip("How many customers count as early")]
+    public int earlyCustomers = 3;
+    public string secondChanceLine = "Okay okay, I'll wait a little longer...";
+
+    [Header("Flavors Picked by the Player")]
+    [Tooltip("Share of the tip if nothing fits what they had in mind")]
+    [Range(0f, 1f)] public float wrongPickTip = 0.35f;
+    [Tooltip("Extra tip for one of the flavors everybody wants today")]
+    public int favoriteTip = 2;
+    public string[] goodPickLines = { "Ooh, great choice!", "That's exactly my taste!", "You know me so well!" };
+    public string[] mixedPickLines = { "Interesting mix! I like it.", "Oh, that's a fun combination." };
+    public string[] poorPickLines = { "Hmm, not what I had in mind, but it's nice too.", "Oh... I'll give it a try!" };
+
+    [Header("Serving")]
+    [Tooltip("Where the ice cream slides to, seen from the customer")]
+    public Vector3 handOverOffset = new Vector3(-0.5f, 0f, -0.12f);
+    public float slideTime = 0.45f;
+
+    private static int rightOrdersInARow = 0;
+    private static CustomerOrder talkingCustomer;
+    
+    // True while a speech bubble is open at the counter
+    public static bool IsAnyoneTalking => talkingCustomer != null;
+
     private float currentPatience;
+    private int catHearts = 0;
+    private bool hadSecondChance = false;
     private bool orderHandled = false;
     private bool vipReadyToOrder = false;
     private bool hasArrived = false;
     private GameObject speechBubble;
+    private CustomerWalker walker;
+    private CustomerWalker speaker; // Who says the current line
+    private GameObject servedIceCream;
     
     // VIPs can only be served once their conversation is over and they have actually ordered
     public bool CanBeServed => hasArrived && !orderHandled && (!isVIP || vipReadyToOrder);
@@ -66,10 +103,16 @@ public class CustomerOrder : MonoBehaviour
         
         int tipBonus = Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("max_tip_up"));
         maxTip += tipBonus;
+
+        // --- PERK: Pretty Shop ---
+        int prettyShop = Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("pretty_shop"));
+        if (prettyShop > 0) maxTip += Mathf.Min(prettyShop, ShopDecorator.Instance.PlacedCount / decorationsPerTip);
         
         typewriter = speechText.GetComponent<DialogueTypewriter>();
         if (optionsContainer != null) optionsContainer.SetActive(false);
 
+        walker = GetComponent<CustomerWalker>();
+        speaker = walker;
         speechBubble = transform.Find("SpeechBubble").gameObject;
         speechBubble.SetActive(false);
         StartCoroutine(ArriveAndTalk());
@@ -77,10 +120,12 @@ public class CustomerOrder : MonoBehaviour
 
     private IEnumerator ArriveAndTalk()
     {
-        yield return GetComponent<CustomerWalker>().WalkIn();
+        if (companion != null) StartCoroutine(companion.WalkIn(0.5f));
+        yield return walker.WalkIn();
         
         hasArrived = true;
         speechBubble.SetActive(true);
+        talkingCustomer = this;
         AudioManager.Instance.Play("Talking");
         if (Buttons.Instance != null) Buttons.Instance.UpdateServeUI();
 
@@ -93,13 +138,53 @@ public class CustomerOrder : MonoBehaviour
         {
             string line = desiredRecipe.orderLines.Length > 0 ? desiredRecipe.orderLines[Random.Range(0, desiredRecipe.orderLines.Length)] : "I'd like an ice cream!";
             StartCoroutine(PlayOrderDialogue(line));
+            if (desiredRecipe.missingFlavor != null) FlavorNotebook.Notice(desiredRecipe.missingFlavor, false);
         }
     }
 
     private IEnumerator nameHim()
     {
         yield return new WaitForSeconds(0.01f);
-        if (nameText != null) nameText.text = vipData.characterName;
+        if (nameText != null) nameText.text = VisitorName;
+    }
+
+    private string VisitorName => string.IsNullOrEmpty(currentEncounter.visitorName) ? vipData.characterName : currentEncounter.visitorName;
+
+    // "Bruno: Hello!" shows Bruno's name while he talks
+    private void SayStoryLine(string line)
+    {
+        line = VIPManager.Instance.FillInStory(vipData, line);
+        int colon = line.IndexOf(": ");
+        if (companion != null && colon > 0 && colon < 12)
+        {
+            string speaker = line.Substring(0, colon);
+            line = line.Substring(colon + 2);
+            nameText.text = speaker;
+            this.speaker = speaker == VisitorName ? walker : companion;
+            this.speaker.Nod();
+        }
+        typewriter.ShowDialogue(line);
+    }
+
+    // The last choice decides what is ordered now, so both answers have to be on the counter
+    public void PrepareInvention(int encounterIndex)
+    {
+        desiredRecipe = VIPManager.Instance.BuildInvention(vipData, encounterIndex);
+        IceCreamRecipe possible = ScriptableObject.CreateInstance<IceCreamRecipe>();
+        possible.flavors = new List<IceCreamIngredient>(desiredRecipe.flavors);
+        foreach (IceCreamIngredient option in new[] { currentEncounter.optionA_Ingredient, currentEncounter.optionB_Ingredient })
+        {
+            if (option != null && option.type == IngredientType.Flavor && !possible.flavors.Contains(option)) possible.flavors.Add(option);
+        }
+        FlavorShelf.Instance.MakeRoomFor(possible);
+    }
+
+    private void OrderInvention()
+    {
+        desiredRecipe = VIPManager.Instance.BuildInvention(vipData, vipData.encounters.IndexOf(currentEncounter));
+        desiredRecipe.orderLines = new[] { currentEncounter.inventionOrderLine.Replace("{order}", CustomerSpawner.Describe(desiredRecipe)) };
+        desiredRecipe.correctResponseLines = new[] { currentEncounter.inventionRightLine };
+        desiredRecipe.wrongResponseLines = new[] { currentEncounter.inventionWrongLine };
     }
     
     // --- UPDATED: The Auto-Flowing In-Bubble Dialogue with Fades ---
@@ -109,7 +194,7 @@ public class CustomerOrder : MonoBehaviour
         bool hasOptions = !string.IsNullOrEmpty(currentEncounter.optionA_Text);
         for (int i = 0; i < currentEncounter.introLines.Count; i++)
         {
-            typewriter.ShowDialogue(VIPManager.Instance.FillInStory(vipData, currentEncounter.introLines[i]));
+            SayStoryLine(currentEncounter.introLines[i]);
             
             // Wait for typing to finish OR for a screen tap to skip it
             while (typewriter.isTyping)
@@ -171,7 +256,7 @@ public class CustomerOrder : MonoBehaviour
             List<string> responses = choseA ? currentEncounter.responseA_Lines : currentEncounter.responseB_Lines;
             foreach (string line in responses)
             {
-                typewriter.ShowDialogue(VIPManager.Instance.FillInStory(vipData, line));
+                SayStoryLine(line);
                 
                 // Wait for typing to finish OR for a screen tap to skip it
                 while (typewriter.isTyping)
@@ -215,6 +300,7 @@ public class CustomerOrder : MonoBehaviour
     
     private void FinishDialoguePhase()
     {
+        if (currentEncounter.ordersInvention) OrderInvention();
         VIPManager.Instance.AssignVIPTask(vipData);
         
         if (!currentEncounter.requiresOrder)
@@ -266,9 +352,14 @@ public class CustomerOrder : MonoBehaviour
 
     void Update()
     {
+        bool isSpeaking = hasArrived && typewriter.isTyping;
+        walker.IsSpeaking = isSpeaking && speaker != companion;
+        if (companion != null) companion.IsSpeaking = isSpeaking && speaker == companion;
+
         if (orderHandled || !isTimerActive || isTimerPaused) return;
         
         currentPatience -= Time.deltaTime;
+        walker.IsImpatient = currentPatience < maxPatience * 0.35f;
 
         if (PatienceUIManager.Instance != null)
         {
@@ -277,16 +368,41 @@ public class CustomerOrder : MonoBehaviour
             PatienceUIManager.Instance.UpdateSlider(currentPatience, newColor);
         }
 
-        if (currentPatience <= 0)
+        if (currentPatience <= 0 && !TrySecondChance())
         {
             StartCoroutine(LeaveAngry());
         }
+    }
+
+    // --- PERK: Second Chance ---
+    private bool TrySecondChance()
+    {
+        if (hadSecondChance) return false;
+        hadSecondChance = true;
+        if (Random.Range(0f, 100f) >= UpgradeManager.Instance.GetCurrentStatValueByID("second_chance")) return false;
+
+        currentPatience = Mathf.Min(secondChanceTime, maxPatience);
+        typewriter.ShowDialogue(secondChanceLine);
+        AudioManager.Instance.Play("Talking");
+        Haptics.Medium();
+        return true;
+    }
+
+    // --- PERK: Cat's Luck ---
+    public void WatchCat()
+    {
+        float seconds = UpgradeManager.Instance.GetCurrentStatValueByID("cat_luck");
+        if (seconds <= 0f || !isTimerActive || catHearts >= maxCatHearts) return;
+
+        catHearts++;
+        RestorePatience(seconds);
     }
 
     public void ReceiveOrder(IceCreamStack stack)
     {
         if (!CanBeServed) return;
         orderHandled = true;
+        walker.IsImpatient = false;
         
         if (Buttons.Instance != null)
         {
@@ -304,12 +420,14 @@ public class CustomerOrder : MonoBehaviour
     {
         if (PatienceUIManager.Instance != null) PatienceUIManager.Instance.HideSlider();
         
-        if (IceCreamStack.hasCone) TaskManager.Instance.ReportProgress(TaskGoalType.ServeCones, 1);
+        TaskManager.Instance.ReportProgress(IceCreamStack.hasCone ? TaskGoalType.ServeCones : TaskGoalType.ServeCups, 1);
 
         bool correct = stack.MatchesRecipe(desiredRecipe);
         TaskManager.Instance.ReportProgress(TaskGoalType.ServeCustomers, 1);
 
         if (correct) TaskManager.Instance.ReportProgress(TaskGoalType.SellPerfectIceCream, 1);
+        
+        float pickedWell = AddPickedFlavors(stack);
         
         IceCreamRecipe perfectOrder = correct ? desiredRecipe : null;
         bool activatedSweetTalker = false;
@@ -324,30 +442,45 @@ public class CustomerOrder : MonoBehaviour
         }
 
         if (DaySummary.Instance != null) DaySummary.Instance.ReportCustomer(correct, perfectOrder);
+
+        // The ice cream slides over the counter. The plate is free for the next one right away.
+        servedIceCream = stack.TakeAway();
+        if (correct && isVIP && currentEncounter.servedWith != null && servedIceCream != null) Instantiate(currentEncounter.servedWith, servedIceCream.transform);
+        stack.ResetStack();
+        yield return SlideOver();
         
         if (correct)
         {
             if (isVIP) VIPManager.Instance.SaveGoodOrder(vipData, currentEncounter);
             Haptics.Success();
             float patiencePercentage = currentPatience / maxPatience;
-            int earnedTip = Mathf.FloorToInt(patiencePercentage * maxTip);
+            int earnedTip = Mathf.FloorToInt(patiencePercentage * maxTip * Mathf.Lerp(wrongPickTip, 1f, pickedWell));
+            if (!activatedSweetTalker && NoticeFavorites()) earnedTip += favoriteTip;
             int perkBonus = Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("base_price_up"));
             int totalCash = desiredRecipe.price + earnedTip + perkBonus;
+            
+            // --- PERKS: Early Bird, Hot Streak ---
+            if (DayManager.Instance.CustomersServedToday < earlyCustomers) totalCash += Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("early_bird"));
+            int streakBonus = Mathf.Min(rightOrdersInARow, Mathf.RoundToInt(UpgradeManager.Instance.GetCurrentStatValueByID("hot_streak")));
+            rightOrdersInARow++;
+            totalCash += streakBonus;
+            ReportTasks(patiencePercentage, earnedTip);
             
             float doubleChance = UpgradeManager.Instance.GetCurrentStatValueByID("double_pay");
             bool isDouble = Random.Range(0f, 100f) < doubleChance;
             if (isDouble) totalCash *= 2;
             
-            int earnedXP = 5 + Mathf.FloorToInt(patiencePercentage * 10f);
+            float fastLearner = 1f + UpgradeManager.Instance.GetCurrentStatValueByID("fast_learner") / 100f;
+            int earnedXP = Mathf.RoundToInt((5 + Mathf.FloorToInt(patiencePercentage * 10f)) * fastLearner);
 
-            EconomyManager.Instance.AddReward(totalCash, earnedXP, transform.position);
+            EconomyManager.Instance.AddReward(totalCash, earnedXP, transform.position + new Vector3(-0.55f, -0.85f, -0.7f)); // Over the counter, where nothing covers it
+            MoneyDisplay.Instance.Receive(totalCash, transform.position + Vector3.up * 0.2f);
             if (earnedTip > 0 && TipJar.Instance != null) TipJar.Instance.AddTip(earnedTip, transform.position + new Vector3(-0.25f, 0.2f, 0f));
 
             if (desiredRecipe.correctResponseLines.Length > 0)
             {
                 string line = desiredRecipe.correctResponseLines[Random.Range(0, desiredRecipe.correctResponseLines.Length)];
-                string fullLine = line + (earnedTip > 0 ? $" (+{earnedTip}$ Tip!)" : "");
-                typewriter.ShowDialogue(fullLine);
+                typewriter.ShowDialogue(line);
             }
             
             if (activatedSweetTalker)
@@ -355,11 +488,25 @@ public class CustomerOrder : MonoBehaviour
                 typewriter.ShowDialogue("Hmm, this isn't what I ordered, but it looks delicious! I'll take it.");
             }
             
-            AudioManager.Instance.Play("Success");
+            AudioManager.Instance.Play("Success", 1f + Mathf.Min(rightOrdersInARow - 1, 5) * 0.03f); // Climbs with every right order
+            CameraLean.Instance.Focus(CameraLean.Instance.customerLean, 2f);
             StartCoroutine(HappyHop());
+            if (!activatedSweetTalker) walker.Cheer();
+            if (companion != null) companion.Cheer();
+            if (ShopCat.Instance != null) ShopCat.Instance.SendHearts(transform.position + Vector3.up * 0.75f, 3);
+
+            yield return new WaitForSeconds(0.9f);
+            if (servedIceCream != null)
+            {
+                CustomerWalker eater = companion != null && currentEncounter.companionEats ? companion : walker;
+                yield return eater.Take(servedIceCream);
+                yield return eater.Taste();
+            }
+            yield return new WaitForSeconds(0.3f);
         }
         else
         {
+            BreakStreak();
             if (desiredRecipe.wrongResponseLines.Length > 0)
             {
                 string line = desiredRecipe.wrongResponseLines[Random.Range(0, desiredRecipe.wrongResponseLines.Length)];
@@ -367,19 +514,114 @@ public class CustomerOrder : MonoBehaviour
             }
             AudioManager.Instance.Play("Fail");
             Haptics.Error();
-            StartCoroutine(AngryShake());
+            walker.Disagree();
+            yield return new WaitForSeconds(0.5f);
+            yield return PushBack();
+            yield return new WaitForSeconds(1.8f);
         }
 
-        yield return new WaitForSeconds(3f);
-        GameObject boughtIceCream = correct ? stack.TakeAway() : null;
-        stack.ResetStack();
+        GameObject boughtIceCream = correct ? servedIceCream : null;
+        if (correct) servedIceCream = null; // It belongs to the guest now
         DayManager.Instance.CustomerServed();
         WalkAway(boughtIceCream);
+    }
+
+    // From here on the order contains what the player picked. Returns how many of the picks fit, 0 to 1.
+    private float AddPickedFlavors(IceCreamStack stack)
+    {
+        if (desiredRecipe.freeScoops == 0) return 1f;
+
+        List<IceCreamIngredient> picked = stack.GetChosenFlavors(desiredRecipe);
+        desiredRecipe.flavors.AddRange(picked);
+        desiredRecipe.freeScoops = 0;
+        foreach (IceCreamIngredient flavor in picked) desiredRecipe.price += flavor.price;
+
+        int fitting = picked.FindAll(f => f.group == desiredRecipe.freeGroup).Count;
+        desiredRecipe.correctResponseLines = fitting == picked.Count ? goodPickLines : fitting > 0 ? mixedPickLines : poorPickLines;
+        return picked.Count > 0 ? (float)fitting / picked.Count : 0f;
+    }
+
+    // Writes down what worked. Returns true if there was a favorite of the day in it.
+    private bool NoticeFavorites()
+    {
+        bool hasFavorite = false;
+        foreach (IceCreamIngredient flavor in desiredRecipe.flavors) hasFavorite |= FlavorNotebook.Notice(flavor, true);
+        return hasFavorite;
+    }
+
+    private IEnumerator SlideOver()
+    {
+        if (servedIceCream == null) yield break;
+
+        AudioManager.Instance.Play("Slide");
+        Haptics.Soft();
+        walker.LookAt(servedIceCream.transform);
+        if (companion != null) companion.LookAt(servedIceCream.transform);
+        Transform iceCream = servedIceCream.transform;
+        Vector3 start = iceCream.position;
+        Vector3 end = transform.position + handOverOffset;
+        end.y = start.y;
+
+        for (float t = 0f; t < 1f; t += Time.deltaTime / slideTime)
+        {
+            float easeT = 1f - Mathf.Pow(1f - t, 3f);
+            iceCream.position = Vector3.Lerp(start, end, easeT);
+            // Leans back while it is fast, and swings forward when it stops
+            iceCream.rotation = Quaternion.AngleAxis(Mathf.Sin(t * Mathf.PI * 2f) * 9f, Vector3.Cross(end - start, Vector3.up));
+            yield return null;
+        }
+        iceCream.SetPositionAndRotation(end, Quaternion.identity);
+    }
+
+    // The wrong ice cream goes back
+    private IEnumerator PushBack()
+    {
+        if (servedIceCream == null) yield break;
+
+        AudioManager.Instance.Play("Slide", 0.85f);
+        Transform iceCream = servedIceCream.transform;
+        Vector3 start = iceCream.position;
+        for (float t = 0f; t < 1f; t += Time.deltaTime / 0.7f)
+        {
+            iceCream.position = start + new Vector3(-0.35f, 0f, -0.25f) * (1f - Mathf.Pow(1f - t, 3f));
+            iceCream.localScale = Vector3.one * (1f - Mathf.Pow(t, 6f));
+            yield return null;
+        }
+        Destroy(servedIceCream);
+    }
+
+    void OnDestroy()
+    {
+        if (servedIceCream != null) Destroy(servedIceCream);
+    }
+
+    private void ReportTasks(float patienceLeft, int tip)
+    {
+        TaskManager tasks = TaskManager.Instance;
+        tasks.ReportProgress(TaskGoalType.ServeInARow, 1);
+        tasks.ReportProgress(TaskGoalType.ServeScoops, desiredRecipe.flavors.Count);
+        if (desiredRecipe.flavors.Count >= 3) tasks.ReportProgress(TaskGoalType.ServeTripleScoops, 1);
+        if (patienceLeft > 0.5f) tasks.ReportProgress(TaskGoalType.ServeFast, 1);
+        if (tip > 0) tasks.ReportProgress(TaskGoalType.EarnTips, tip);
+
+        foreach (IceCreamIngredient flavor in desiredRecipe.flavors) tasks.ReportProgress(TaskGoalType.ServeIngredient, 1, flavor);
+        foreach (IceCreamIngredient topping in new HashSet<IceCreamIngredient>(desiredRecipe.toppings))
+        {
+            tasks.ReportProgress(TaskGoalType.ServeIngredient, 1, topping);
+            tasks.ReportProgress(TaskGoalType.ServeToppings, 1);
+        }
+    }
+
+    private void BreakStreak()
+    {
+        rightOrdersInARow = 0;
+        TaskManager.Instance.ReportMistake();
     }
 
     private IEnumerator LeaveAngry()
     {
         orderHandled = true;
+        BreakStreak();
         if (DaySummary.Instance != null) DaySummary.Instance.ReportCustomer(false, null);
         Haptics.Error();
         
@@ -402,7 +644,7 @@ public class CustomerOrder : MonoBehaviour
         }
         
         AudioManager.Instance.Play("Fail");
-        StartCoroutine(AngryShake());
+        walker.Disagree();
 
         yield return new WaitForSeconds(3f);
         DayManager.Instance.CustomerServed(); 
@@ -413,34 +655,25 @@ public class CustomerOrder : MonoBehaviour
     private void WalkAway(GameObject boughtIceCream)
     {
         speechBubble.SetActive(false);
-        GuestManager.Instance.SendOff(GetComponent<CustomerWalker>(), boughtIceCream);
+        talkingCustomer = null;
+        if (companion != null) GuestManager.Instance.SendOffTogether(walker, companion, boughtIceCream, currentEncounter.companionEats);
+        else GuestManager.Instance.SendOff(walker, boughtIceCream);
         Destroy(this);
     }
     
+    // Two soft bounces, the second one is smaller
     IEnumerator HappyHop()
     {
         float yStart = transform.position.y;
-        for (float t = 0; t < 0.5f; t += Time.deltaTime)
+        for (float t = 0f; t < 1f; t += Time.deltaTime / 0.7f)
         {
-            float y = yStart + Mathf.Sin(t * Mathf.PI * 2) * 0.5f; 
-            transform.position = new Vector3(transform.position.x, y, transform.position.z);
+            float height = t < 0.55f ? 0.085f * Mathf.Sin(t / 0.55f * Mathf.PI) : 0.045f * Mathf.Sin((t - 0.55f) / 0.45f * Mathf.PI);
+            transform.position = new Vector3(transform.position.x, yStart + height, transform.position.z);
             yield return null;
         }
         transform.position = new Vector3(transform.position.x, yStart, transform.position.z);
     }
 
-    IEnumerator AngryShake()
-    {
-        Vector3 startPos = transform.position;
-        for (float t = 0; t < 0.5f; t += Time.deltaTime)
-        {
-            float x = startPos.x + Mathf.Sin(t * 30f) * 0.2f; 
-            transform.position = new Vector3(x, transform.position.y, transform.position.z);
-            yield return null;
-        }
-        transform.position = startPos;
-    }
-    
     public void RestorePatience(float amount)
     {
         if (orderHandled) return;

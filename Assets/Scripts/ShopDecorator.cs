@@ -71,6 +71,7 @@ public class ShopDecorator : MonoBehaviour
     public SpotMarker[] markers;
 
     public readonly List<DecorationSpot> Spots = new List<DecorationSpot>();
+    public int PlacedCount => Spots.FindAll(s => s.Placed != null).Count;
 
     void Awake()
     {

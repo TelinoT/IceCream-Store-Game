@@ -15,6 +15,7 @@ public class ShopDoor : MonoBehaviour
     private Vector3 closedPosition;
     private Quaternion closedRotation;
     private float currentAngle = 0f;
+    private bool wasSomeoneNear = false;
 
     void Start()
     {
@@ -31,6 +32,9 @@ public class ShopDoor : MonoBehaviour
             offset.y = 0f;
             if (walker.IsWalking && offset.magnitude < openDistance) isSomeoneNear = true;
         }
+
+        if (isSomeoneNear && !wasSomeoneNear) AudioManager.Instance.Play("DoorBell");
+        wasSomeoneNear = isSomeoneNear;
 
         float target = isSomeoneNear ? openAngle : 0f;
         if (Mathf.Abs(currentAngle - target) < 0.05f) return;

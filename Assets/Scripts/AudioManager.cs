@@ -29,10 +29,14 @@ public class AudioManager : MonoBehaviour
     [Header("Sound List")]
     public Sound[] sounds;
 
-    private AudioSource sfxSource;
+    // Several sources, because changing the pitch of one also bends the sounds it is still playing
+    private readonly AudioSource[] sfxSources = new AudioSource[8];
+    private int nextSfxSource = 0;
     private AudioSource musicSource;
     private readonly Dictionary<string, AudioSource> loopSources = new Dictionary<string, AudioSource>();
+    private readonly Dictionary<string, float> loopFades = new Dictionary<string, float>();
     private readonly HashSet<string> activeLoops = new HashSet<string>();
+    private Sound music; // The song that should be playing, the old one fades out first
     
     // Fast lookup so we don't loop through the list every time
     private Dictionary<string, Sound> soundDictionary;
@@ -52,7 +56,7 @@ public class AudioManager : MonoBehaviour
         }
 
         // Initialize Sources
-        sfxSource = gameObject.AddComponent<AudioSource>();
+        for (int i = 0; i < sfxSources.Length; i++) sfxSources[i] = gameObject.AddComponent<AudioSource>();
         musicSource = gameObject.AddComponent<AudioSource>();
         musicSource.loop = true;
 
@@ -76,7 +80,8 @@ public class AudioManager : MonoBehaviour
         PlayMusic("BackgroundMusic");
     }
 
-    public void Play(string soundName)
+    // pitchFactor lets a row of sounds climb up, like coins that are counted
+    public void Play(string soundName, float pitchFactor = 1f)
     {
         if (soundDictionary.TryGetValue(soundName, out Sound s))
         {
@@ -84,9 +89,12 @@ public class AudioManager : MonoBehaviour
             if (s.clips.Length == 0) return;
             AudioClip clip = s.clips[Random.Range(0, s.clips.Length)];
 
+            AudioSource sfxSource = sfxSources[nextSfxSource];
+            nextSfxSource = (nextSfxSource + 1) % sfxSources.Length;
+
             // 2. Randomize Pitch
             // Example: If Pitch is 1.0 and Variance is 0.1, random between 0.9 and 1.1
-            sfxSource.pitch = s.pitch + Random.Range(-s.pitchVariance, s.pitchVariance);
+            sfxSource.pitch = (s.pitch + Random.Range(-s.pitchVariance, s.pitchVariance)) * pitchFactor;
 
             // 3. Randomize Volume
             sfxSource.volume = s.volume + Random.Range(-s.volumeVariance, s.volumeVariance);
@@ -101,8 +109,10 @@ public class AudioManager : MonoBehaviour
     }
     
     // For sounds that last as long as the player does something. They fade in and out quickly.
-    public void SetLoop(string soundName, bool isOn)
+    // Higher "fadeSpeed" = faster
+    public void SetLoop(string soundName, bool isOn, float fadeSpeed = 6f)
     {
+        loopFades[soundName] = fadeSpeed;
         if (!isOn)
         {
             activeLoops.Remove(soundName);
@@ -129,9 +139,10 @@ public class AudioManager : MonoBehaviour
             if (!loop.Value.isPlaying) continue;
             
             float target = activeLoops.Contains(loop.Key) ? soundDictionary[loop.Key].volume : 0f;
-            loop.Value.volume = Mathf.MoveTowards(loop.Value.volume, target, 6f * Time.unscaledDeltaTime);
+            loop.Value.volume = Mathf.MoveTowards(loop.Value.volume, target, loopFades[loop.Key] * Time.unscaledDeltaTime);
             if (target == 0f && loop.Value.volume == 0f) loop.Value.Stop();
         }
+        FadeMusic();
     }
     
     // Optional: Play a loop (Background Noise)
@@ -139,9 +150,21 @@ public class AudioManager : MonoBehaviour
     {
         if (soundDictionary.TryGetValue(soundName, out Sound s))
         {
-            musicSource.clip = s.clips[0];
-            musicSource.volume = s.volume;
-            musicSource.Play();
+            music = s;
         }
+    }
+
+    private void FadeMusic()
+    {
+        if (music == null) return;
+
+        bool isRightSong = musicSource.clip == music.clips[0];
+        float target = isRightSong ? music.volume : 0f;
+        musicSource.volume = Mathf.MoveTowards(musicSource.volume, target, 0.06f * Time.unscaledDeltaTime);
+        if (isRightSong || (musicSource.isPlaying && musicSource.volume > 0f)) return;
+
+        musicSource.clip = music.clips[0];
+        musicSource.volume = 0f;
+        musicSource.Play();
     }
 }

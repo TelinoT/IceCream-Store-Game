@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public class VIPManager : MonoBehaviour
 {
     public static VIPManager Instance;
+    public static event System.Action StoryMovedOn;
     
     [Header("VIP Roster")]
     public List<VIPCharacterData> allVIPs;
@@ -80,6 +81,29 @@ public class VIPManager : MonoBehaviour
         return DayManager.Instance.currentDay >= vip.encounters[encounterIndex].minDayRequired;
     }
 
+    // A flavor that a character will ask for on their next visit, so the player can have it ready
+    public IceCreamIngredient GetWish(out string characterName)
+    {
+        characterName = null;
+        int runningStories = allVIPs.FindAll(IsStoryRunning).Count;
+        foreach (VIPCharacterData vip in allVIPs)
+        {
+            if ((!IsStoryRunning(vip) && runningStories >= maxRunningStories) || !IsReady(vip)) continue;
+
+            int encounterIndex = PlayerPrefs.GetInt("VIP_Encounter_" + vip.characterName, 0);
+            VIPEncounter encounter = vip.encounters[encounterIndex];
+            if (!IsStoryRunning(vip) || !encounter.requiresOrder) continue; // Nobody knows new characters yet
+
+            IceCreamRecipe recipe = encounter.ordersInvention ? BuildInvention(vip, encounterIndex) : encounter.specificOrder;
+            IceCreamIngredient flavor = recipe != null ? recipe.flavors.Find(FlavorShelf.Instance.IsOwned) : null;
+            if (flavor == null) continue;
+
+            characterName = string.IsNullOrEmpty(encounter.visitorName) ? vip.characterName : encounter.visitorName;
+            return flavor;
+        }
+        return null;
+    }
+
     // Stories can bring up earlier choices again: {0} is what the player picked in the first encounter, {1} in the second...
     public void SaveChoice(VIPCharacterData vip, bool choseA)
     {
@@ -101,6 +125,57 @@ public class VIPManager : MonoBehaviour
         int goodOrders = 0;
         for (int i = 0; i < vip.encounters.Count; i++) goodOrders += PlayerPrefs.GetInt("VIP_GoodOrder_" + vip.characterName + "_" + i, 0);
         return line.Replace("{review}", vip.reviewLines[Mathf.Min(goodOrders, vip.reviewLines.Count - 1)]);
+    }
+
+    public bool IsStoryOver(VIPCharacterData vip)
+    {
+        return PlayerPrefs.GetInt("VIP_Encounter_" + vip.characterName, 0) >= vip.encounters.Count;
+    }
+
+    public bool ChoseA(VIPCharacterData vip, int encounterIndex)
+    {
+        return PlayerPrefs.GetInt("VIP_Choice_" + vip.characterName + "_" + encounterIndex, 0) == 0;
+    }
+
+    // --- INVENTIONS ---
+
+    // Everything that was chosen up to this encounter. Toppings the shop doesn't have yet are left out.
+    public IceCreamRecipe BuildInvention(VIPCharacterData vip, int lastEncounter)
+    {
+        IceCreamRecipe recipe = ScriptableObject.CreateInstance<IceCreamRecipe>();
+        recipe.recipeName = vip.inventionName;
+        recipe.flavors = new List<IceCreamIngredient>();
+        recipe.toppings = new List<IceCreamIngredient>();
+
+        for (int i = 0; i <= Mathf.Min(lastEncounter, vip.encounters.Count - 1); i++)
+        {
+            VIPEncounter encounter = vip.encounters[i];
+            IceCreamIngredient chosen = ChoseA(vip, i) ? encounter.optionA_Ingredient : encounter.optionB_Ingredient;
+            if (chosen == null) continue;
+
+            if (chosen.type == IngredientType.Base) recipe.baseCone = chosen;
+            else if (chosen.type == IngredientType.Flavor) recipe.flavors.Add(chosen);
+            else if (UpgradeManager.Instance.GetUpgradeLevel(chosen.unlockID) >= 1) recipe.toppings.Add(chosen);
+        }
+        if (recipe.flavors.Count == 0) recipe.flavors.Add(vip.inventionTestFlavor);
+
+        recipe.price = recipe.baseCone.price;
+        foreach (IceCreamIngredient flavor in recipe.flavors) recipe.price += flavor.price;
+        foreach (IceCreamIngredient topping in recipe.toppings) recipe.price += topping.price;
+        return recipe;
+    }
+
+    // An ice cream that a character invented, if everything for it is on the counter
+    public IceCreamRecipe GetFamousInvention()
+    {
+        foreach (VIPCharacterData vip in allVIPs)
+        {
+            if (string.IsNullOrEmpty(vip.inventionName) || !IsStoryOver(vip)) continue;
+
+            IceCreamRecipe recipe = BuildInvention(vip, vip.encounters.Count - 1);
+            if (recipe.flavors.TrueForAll(FlavorShelf.Instance.IsOnCounter)) return recipe;
+        }
+        return null;
     }
 
     // Remembers which orders a VIP was happy with, for the {review} at the end of a story
@@ -127,6 +202,7 @@ public class VIPManager : MonoBehaviour
             // If they just wanted to chat with no task, prep the next encounter instantly
             PlayerPrefs.SetInt("VIP_Encounter_" + vip.characterName, encounterIndex + 1);
             PlayerPrefs.Save();
+            StoryMovedOn?.Invoke();
         }
     }
 }

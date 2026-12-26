@@ -1,0 +1,202 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b760dc1ea6914a94a79c1e8374132d0, type: 3}
+  m_Name: Mina_Data
+  m_EditorClassIdentifier: 
+  characterName: Mina
+  vipPrefab: {fileID: 5260227510031931360, guid: f04dbf0a8dbc54b7e9dac0b8fc3e6981,
+    type: 3}
+  encounters:
+  - introLines:
+    - Hi! I'm Mina. And this is Captain Oink, my piggy bank. I've had him since I
+      was six. Today he's paying.
+    - My big brother Leo is moving away. Really far. Two trains and a bus.
+    - So I'm inventing the best ice cream in the world for him. Step one. What does
+      it go in?
+    optionA_Text: A cone, for waving
+    optionB_Text: A cup, so nothing drips
+    responseA_Lines:
+    - Yes! Leo waves at everybody. Even at cows. Now I have to study scoops. Lots
+      of them. I'll take notes over there!
+    responseB_Lines:
+    - Smart. Leo always drips on his shoes. Now I have to study scoops. Lots of them.
+      I'll take notes over there!
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 7d377d33bb7594636b91a0088e26e280, type: 2}
+    minDayRequired: 32
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 11400000, guid: 3a7dcc2f6c91c439f9d58b7007e838d4,
+      type: 2}
+    optionB_Ingredient: {fileID: 11400000, guid: aea70e79325584089bfadca0379301b5,
+      type: 2}
+    ordersInvention: 1
+    inventionOrderLine: Can I test it, please? One {order}!
+    inventionRightLine: Mmmm. I'm writing that down. In my very serious notebook.
+    inventionWrongLine: Hmm. That's not what I invented. But I'll eat it. For science.
+  - introLines:
+    - Captain Oink lost some weight. Inventing is expensive.
+    - I asked Leo what his favorite flavor is. He said all of them. He's no help
+      at all.
+    - So you have to be the scientist with me. Which flavor goes first?
+    optionA_Text: Raspberry, it tastes like summer
+    optionB_Text: Pistacchio, it tastes like surprises
+    responseA_Lines:
+    - Summer! When we were little he held my hand on the big diving board. He was
+      more scared than me. Next I need to know everything about toppings!
+    responseB_Lines:
+    - He loves surprises! Last year he hid behind the laundry for an hour just to
+      say boo. Next I need to know everything about toppings!
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 3cbf708a1abe4466598bdb3c41a126e0, type: 2}
+    minDayRequired: 37
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 11400000, guid: 849978bed9f964021a4ea156828dbbbb,
+      type: 2}
+    optionB_Ingredient: {fileID: 11400000, guid: aad91707b8976476c9dfdb2c3f6686a3,
+      type: 2}
+    ordersInvention: 1
+    inventionOrderLine: Test number two! One {order}, please!
+    inventionRightLine: It's working! I can feel it in my elbows.
+    inventionWrongLine: Hmm. Something went wrong in the laboratory.
+  - introLines:
+    - I told my boss about our invention. She said it's not part of my job. I said
+      it's more important.
+    - Leo packed his first box today. When he wasn't looking, I put his shoes back
+      on the shelf.
+    - It needs a second scoop. One for him and one for me.
+    optionA_Text: Fondente, like a warm hug
+    optionB_Text: Coffee, he's always tired
+    responseA_Lines:
+    - Like a hug! Then he can have one when I'm not there. But it has to be perfect.
+      No mistakes. Okay, tiny mistakes.
+    responseB_Lines:
+    - True! He falls asleep in every movie. But it has to be perfect. No mistakes.
+      Okay, tiny mistakes.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: b262593f0b00743f2b2c43594d5a7b88, type: 2}
+    minDayRequired: 43
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 11400000, guid: 0ac8d77aad4a84960bcdce2da8f14895,
+      type: 2}
+    optionB_Ingredient: {fileID: 11400000, guid: d5ae678c53d294717ab3554c13dbea74,
+      type: 2}
+    ordersInvention: 1
+    inventionOrderLine: Test number three! One {order}!
+    inventionRightLine: Two scoops! They're leaning on each other. Like us on the
+      couch.
+    inventionWrongLine: That's not it. Captain Oink agrees with me.
+  - introLines:
+    - His room is almost empty. It makes an echo now. I said hello and it said hello
+      back.
+    - We danced to the guitar man yesterday, right on the street. Leo is so bad at
+      it.
+    - It needs something on top, so he remembers to be silly.
+    optionA_Text: Sprinkles, like confetti
+    optionB_Text: Marshmallows, like clouds
+    responseA_Lines:
+    - Confetti! Now every day is his birthday. I want to see really tall ice creams
+      next. Three scoops! For science.
+    responseB_Lines:
+    - Clouds! He can see those from the train. I want to see really tall ice creams
+      next. Three scoops! For science.
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: 9574fc1103d0040f3a082a6710faa77d, type: 2}
+    minDayRequired: 49
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 11400000, guid: 873f765eb4dbe4022866fb806db6018b,
+      type: 2}
+    optionB_Ingredient: {fileID: 11400000, guid: 9ac5300154f414dcd96b972305d1e4c9,
+      type: 2}
+    ordersInvention: 1
+    inventionOrderLine: Test number four! One {order}!
+    inventionRightLine: It looks so silly. He's going to love it.
+    inventionWrongLine: Not silly enough. Or too silly. I have to check my notes.
+  - introLines:
+    - He's leaving soon. I'm not crying. Captain Oink is crying.
+    - He gave me his old jacket. It's way too big. I'm never taking it off.
+    - One last thing. The secret thing that makes it ours.
+    optionA_Text: A cherry, so it has a heart
+    optionB_Text: Whipped cream, so it has a hat
+    responseA_Lines:
+    - A heart! It's finished. I'm calling it The Mina, so he can't forget me. I'll
+      bring him next time. Tell everybody something amazing is coming!
+    responseB_Lines:
+    - A hat! It's finished. I'm calling it The Mina, so he can't forget me. I'll
+      bring him next time. Tell everybody something amazing is coming!
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 11400000, guid: ef469dee17c934f028b603207747806c, type: 2}
+    minDayRequired: 56
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 11400000, guid: 2aa0669b4fd334ce7b9d3feb674215ba,
+      type: 2}
+    optionB_Ingredient: {fileID: 11400000, guid: 7a75bd0c260ad4d20b8bd4248f47212e,
+      type: 2}
+    ordersInvention: 1
+    inventionOrderLine: The very last test! One {order}!
+    inventionRightLine: That's it. That's the one. Don't tell anybody the recipe!
+    inventionWrongLine: Almost! We have to get it right when he's here, okay?
+  - introLines:
+    - 'Mina: Leo, close your eyes. No peeking. You''re peeking!'
+    - 'Leo: I''m not peeking. Hi. She hasn''t slept since Tuesday, you know.'
+    - 'Mina: His train goes tonight. So this has to be the best one ever. You remember
+      how it goes, right?'
+    optionA_Text: 
+    optionB_Text: 
+    responseA_Lines: []
+    responseB_Lines: []
+    requiresOrder: 1
+    specificOrder: {fileID: 0}
+    taskToAssign: {fileID: 0}
+    minDayRequired: 63
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 7216146427688219132, guid: 7e11894488a2d48f6a215065158de5cc,
+      type: 3}
+    companionEats: 1
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 1
+    inventionOrderLine: One Mina, please! A {order}! It's for my brother.
+    inventionRightLine: He's smiling with his whole face! Can it stay here? I even
+      made a sign. I still draw like I'm eight.
+    inventionWrongLine: It's a little different. But he says it's the best thing
+      he ever ate. Can it stay here? I even made a sign.
+  reviewLines: []
+  inventionName: The Mina
+  inventionTestFlavor: {fileID: 11400000, guid: 849978bed9f964021a4ea156828dbbbb,
+    type: 2}

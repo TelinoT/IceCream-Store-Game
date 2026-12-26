@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class TaskManager : MonoBehaviour
@@ -109,23 +110,51 @@ public class TaskManager : MonoBehaviour
             shuffledPool[randomIndex] = temp;
         }
 
-        for (int i = 0; i < Mathf.Min(amount, shuffledPool.Count); i++)
+        // Never two of the same kind on one day, or the same one two days in a row
+        foreach (TaskData task in shuffledPool)
         {
-            newTasks.Add(new ActiveTask(shuffledPool[i]));
+            if (newTasks.Count >= amount) break;
+            if (todayTasks.Exists(t => t.data == task)) continue;
+            if (!newTasks.Exists(t => t.data.goalType == task.goalType)) newTasks.Add(new ActiveTask(task));
         }
 
         return newTasks;
     }
 
-    // Don't ask for sprinkles before the player owns a topping that counts towards that task
+    // Don't ask for something the player can't sell yet
     private bool CanBeDone(TaskData task)
     {
-        if (task.goalType != TaskGoalType.AddSprinkles) return true;
+        int level = LevelManager.Instance.GetLevel(EconomyManager.Instance.xp);
+        if (level < task.minLevel || (task.maxLevel > 0 && level > task.maxLevel)) return false;
 
         CustomerSpawner spawner = FindFirstObjectByType<CustomerSpawner>();
-        return spawner != null && spawner.availableToppings.Exists(t =>
-            (t.interactionType == ToppingInteraction.Shaker || t.interactionType == ToppingInteraction.HoldToGrow) &&
-            (string.IsNullOrEmpty(t.unlockID) || UpgradeManager.Instance.GetUpgradeLevel(t.unlockID) >= 1));
+        if (spawner == null) return false;
+
+        switch (task.goalType)
+        {
+            case TaskGoalType.AddSprinkles:
+                return spawner.availableToppings.Exists(t => IsUnlocked(t) &&
+                    (t.interactionType == ToppingInteraction.Shaker || t.interactionType == ToppingInteraction.HoldToGrow));
+            case TaskGoalType.ServeToppings:
+                return spawner.availableToppings.Exists(IsUnlocked);
+            case TaskGoalType.ServeIngredient:
+                return IsUnlocked(task.ingredient);
+            case TaskGoalType.ServeTripleScoops:
+                return UpgradeManager.Instance.GetCurrentStatValueByID("flavor_craze") >= 10f; // Too rare without the perk
+            default:
+                return true;
+        }
+    }
+
+    private bool IsUnlocked(IceCreamIngredient ingredient)
+    {
+        return string.IsNullOrEmpty(ingredient.unlockID) || UpgradeManager.Instance.GetUpgradeLevel(ingredient.unlockID) >= 1;
+    }
+
+    // Customers order this a bit more often, so today's tasks don't depend on luck alone
+    public bool IsWantedToday(IceCreamIngredient ingredient)
+    {
+        return todayTasks.Exists(t => !t.isCompleted && t.data.goalType == TaskGoalType.ServeIngredient && t.data.ingredient == ingredient);
     }
 
     // --- LIFETIME TASK MANAGEMENT ---
@@ -182,13 +211,14 @@ public class TaskManager : MonoBehaviour
 
     // --- PROGRESS & REWARDS ---
 
-    public void ReportProgress(TaskGoalType type, int amount)
+    // "ingredient" is only needed for tasks about one ingredient
+    public void ReportProgress(TaskGoalType type, int amount, IceCreamIngredient ingredient = null)
     {
         bool progressMade = false;
 
         foreach (ActiveTask task in todayTasks)
         {
-            if (task.data.goalType == type && !task.isCompleted)
+            if (task.data.goalType == type && !task.isCompleted && (ingredient == null || task.data.ingredient == ingredient))
             {
                 // If AddProgress returns true, the task just finished!
                 if (task.AddProgress(amount))
@@ -202,7 +232,7 @@ public class TaskManager : MonoBehaviour
 
         foreach (ActiveTask task in currentLifetimeTasks)
         {
-            if (task.data.goalType == type && !task.isCompleted)
+            if (task.data.goalType == type && !task.isCompleted && (ingredient == null || task.data.ingredient == ingredient))
             {
                 if (task.AddProgress(amount))
                 {
@@ -214,6 +244,19 @@ public class TaskManager : MonoBehaviour
         }
 
         if (progressMade) SaveTasks(); 
+    }
+
+    // Everything that has to be done in a row starts over
+    public void ReportMistake()
+    {
+        bool isChanged = false;
+        foreach (ActiveTask task in todayTasks.Concat(currentLifetimeTasks))
+        {
+            if (task.data.goalType != TaskGoalType.ServeInARow || task.isCompleted || task.currentProgress == 0) continue;
+            task.currentProgress = 0;
+            isChanged = true;
+        }
+        if (isChanged) SaveTasks();
     }
 
     public bool ClaimReward(ActiveTask task)

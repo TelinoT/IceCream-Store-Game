@@ -14,14 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ingredientName: Stracciatella
   type: 1
-  prefab: {fileID: 6115162088215403876, guid: 2c952e4c5f9524f8eb394dbc63c76829, type: 3}
-  icon: {fileID: 0}
+  prefab: {fileID: 6115162088215403876, guid: 24eed1276ddb0414e8c69fd3292866ff, type: 3}
+  icon: {fileID: 21300000, guid: 2dfbaeafa000b418188a8fa717a82e21, type: 3}
   paletteUV: {x: 0.12490785, y: 0.32488942}
   stackHeight: 0.05
   price: 4
   unlockID: unlock_flavor_stracciatella
   dialoguePrefix: some
   interactionType: 0
+  group: 1
+  bubble: {fileID: 0}
   singularName: 
   minPieces: 1
   maxPieces: 1

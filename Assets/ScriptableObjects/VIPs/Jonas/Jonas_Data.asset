@@ -20,7 +20,7 @@ MonoBehaviour:
     - Hey there! I hear you are new here. I love seeing new businesses so I wanted
       to check this place out.
     - I am quite stuck behind a desk all day so I love seeing people be a bit more
-      adventorous.
+      adventurous.
     - Honestly, I've been dreaming of starting my own thing, but the corporate paycheck
       is a heavy anchor to drop.
     optionA_Text: You should go for it!
@@ -35,6 +35,17 @@ MonoBehaviour:
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 63ed99c9379014d1db7983825c0c40b4, type: 2}
     minDayRequired: 2
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
     - Hey again! I've been back a few times now, just... watching. Don't mind me.
     - I started doing something a little crazy on my lunch breaks, running numbers.
@@ -53,6 +64,17 @@ MonoBehaviour:
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 78d47c5006b84d2bafa48aff50e823a7, type: 2}
     minDayRequired: 5
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
     - So. I did something today.
     - I handed in my two weeks' notice.
@@ -73,6 +95,17 @@ MonoBehaviour:
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 095166469c0c4ff99f7dbda8d80b8ea7, type: 2}
     minDayRequired: 10
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
     - I found a spot. A tiny, ugly little storefront two blocks from here, with a
       leaky roof and a landlord who overpriced it.
@@ -92,6 +125,17 @@ MonoBehaviour:
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: 5217d59326eb4b2b9c47a68184b066b8, type: 2}
     minDayRequired: 16
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
     - I signed the lease this morning. It's official. I own a leaky, overpriced storefront
       now.
@@ -111,6 +155,17 @@ MonoBehaviour:
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 11400000, guid: eae505c9a6ea4095b24788a7eb8ee7ed, type: 2}
     minDayRequired: 23
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
   - introLines:
     - I need you to come see something. Well, you can't, you're stuck running a shop.
       So I brought a picture instead.
@@ -128,3 +183,17 @@ MonoBehaviour:
     specificOrder: {fileID: 0}
     taskToAssign: {fileID: 0}
     minDayRequired: 30
+    visitorPrefab: {fileID: 0}
+    visitorName: 
+    companionPrefab: {fileID: 0}
+    companionEats: 0
+    servedWith: {fileID: 0}
+    optionA_Ingredient: {fileID: 0}
+    optionB_Ingredient: {fileID: 0}
+    ordersInvention: 0
+    inventionOrderLine: 
+    inventionRightLine: 
+    inventionWrongLine: 
+  reviewLines: []
+  inventionName: 
+  inventionTestFlavor: {fileID: 0}

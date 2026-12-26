@@ -15,6 +15,9 @@ MonoBehaviour:
   taskID: dailySprinkles
   taskType: 0
   goalType: 3
-  targetAmount: 4
-  coinReward: 8
-  xpReward: 0
+  targetAmount: 3
+  ingredient: {fileID: 0}
+  minLevel: 1
+  maxLevel: 0
+  coinReward: 10
+  xpReward: 5

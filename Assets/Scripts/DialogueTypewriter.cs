@@ -19,10 +19,13 @@ public class DialogueTypewriter : MonoBehaviour
     private Coroutine typingCoroutine;
     
     public bool isTyping = false;
+    
+    private float fontSize;
 
     void Awake()
     {
         textMesh = GetComponent<TextMeshProUGUI>();
+        fontSize = textMesh.fontSize;
     }
 
     // Call this from your CustomerManager when they give their order!
@@ -54,6 +57,7 @@ public class DialogueTypewriter : MonoBehaviour
         // Set the text, but hide all the characters initially
         textMesh.text = textToType;
         textMesh.maxVisibleCharacters = 0;
+        FitText(textToType);
 
         int totalVisibleCharacters = textToType.Length;
         int visibleCount = 0;
@@ -94,5 +98,16 @@ public class DialogueTypewriter : MonoBehaviour
         }
         
         isTyping = false;
+    }
+
+    // Long orders get a bit smaller so they always fit into the bubble
+    private void FitText(string text)
+    {
+        Rect bubble = textMesh.rectTransform.rect;
+        textMesh.fontSize = fontSize;
+        for (int i = 0; i < 8 && textMesh.GetPreferredValues(text, bubble.width, 0f).y > bubble.height * 0.88f; i++)
+        {
+            textMesh.fontSize *= 0.95f;
+        }
     }
 }

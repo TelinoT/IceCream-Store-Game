@@ -15,13 +15,15 @@ MonoBehaviour:
   ingredientName: Raspberry
   type: 1
   prefab: {fileID: 4380028860110113750, guid: 12cb0e374740f824781289474b09abf4, type: 3}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e8417b4c36d624dfea150d53bb037ca4, type: 3}
   paletteUV: {x: 0.94495505, y: 0.2506998}
   stackHeight: 0.05
   price: 2
-  unlockID: 
+  unlockID: unlock_flavor_raspberry
   dialoguePrefix: some
   interactionType: 0
+  group: 0
+  bubble: {fileID: 0}
   singularName: 
   minPieces: 1
   maxPieces: 1

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e9fec94392914f9cb74df5c81175953, type: 3}
+  m_Name: BiggerCounter
+  m_EditorClassIdentifier: 
+  upgradeID: counter_spots
+  displayName: Bigger Counter
+  description: One more place, so you can offer another flavor every day.
+  icon: {fileID: 21300000, guid: 44f5235a996074a3f9c16746e9e75042, type: 3}
+  category: 1
+  requiredLevel: 3
+  isOwnedFromStart: 0
+  isOneTimeUnlock: 0
+  maxLevel: 4
+  baseCost: 160
+  costMultiplier: 1.8
+  baseStatValue: 0
+  statIncreasePerLevel: 1

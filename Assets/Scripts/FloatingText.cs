@@ -80,6 +80,13 @@ public class FloatingText : MonoBehaviour
         }
     }
 
+    public void MakeSmall(float size, float distance, float time)
+    {
+        initialScale *= size;
+        floatDistance = distance;
+        lifetime = time;
+    }
+
     public void SetText(string text, Color color)
     {
         if (tmp == null) tmp = GetComponentInChildren<TextMeshProUGUI>();

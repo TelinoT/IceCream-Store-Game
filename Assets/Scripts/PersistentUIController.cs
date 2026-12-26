@@ -14,6 +14,8 @@ public class PersistentUIController : MonoBehaviour
     [Tooltip("Where it hides (e.g., Y = 150 to slide up off the top of the screen)")]
     public Vector2 hiddenPosition = new Vector2(0f, 150f);
 
+    public bool IsHidden { get; private set; } = false; // While a menu is open
+
     private Vector2 visiblePosition;
     private Coroutine currentAnim;
 
@@ -30,6 +32,7 @@ public class PersistentUIController : MonoBehaviour
 
     public void HideUI()
     {
+        IsHidden = true;
         if (uiPanel == null) return;
         if (currentAnim != null) StopCoroutine(currentAnim);
         currentAnim = StartCoroutine(SlideTo(hiddenPosition));
@@ -37,6 +40,7 @@ public class PersistentUIController : MonoBehaviour
 
     public void ShowUI()
     {
+        IsHidden = false;
         if (uiPanel == null) return;
         if (currentAnim != null) StopCoroutine(currentAnim);
         currentAnim = StartCoroutine(SlideTo(visiblePosition));

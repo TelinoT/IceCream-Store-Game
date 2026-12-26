@@ -14,14 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ingredientName: Coffee
   type: 1
-  prefab: {fileID: 3910503993437407503, guid: 8cb2a5b6f828b3b4aad6bbf1e58f45f7, type: 3}
-  icon: {fileID: 0}
+  prefab: {fileID: 3910503993437407503, guid: 80a30d7cd030c4c16bc8bd61a6547b02, type: 3}
+  icon: {fileID: 21300000, guid: c26e3a84a616347489320ae6041413fb, type: 3}
   paletteUV: {x: 0.12490785, y: 0.32488942}
   stackHeight: 0.05
   price: 2
-  unlockID: 
+  unlockID: unlock_flavor_coffee
   dialoguePrefix: some
   interactionType: 0
+  group: 2
+  bubble: {fileID: 0}
   singularName: 
   minPieces: 1
   maxPieces: 1

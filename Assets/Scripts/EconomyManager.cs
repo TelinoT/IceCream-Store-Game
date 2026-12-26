@@ -84,7 +84,7 @@ public class EconomyManager : MonoBehaviour
             displayedCoins = (int)Mathf.Lerp(startValue, coins, t);
     
             if (coinText != null) 
-                coinText.text = displayedCoins + " $$";
+                coinText.text = Money.Text(displayedCoins);
         
             // FIX: Wait for the next "Real Time" frame, not "Game Time" frame
             yield return null; 
@@ -92,7 +92,7 @@ public class EconomyManager : MonoBehaviour
 
         // Force exact value at the end
         displayedCoins = coins;
-        if (coinText != null) coinText.text = displayedCoins + " $$";
+        if (coinText != null) coinText.text = Money.Text(displayedCoins);
     }
 
     public void AddReward(int coinAmount, int xpAmount, Vector3 popupPosition, bool showPopup = true)
@@ -136,6 +136,14 @@ public class EconomyManager : MonoBehaviour
                 floatingScript.SetText(randomEmoji, new Color(1f, 0.75f, 0.2f));
             }
         }
+    }
+    
+    // A small number that pops up where the money lands
+    public void ShowAmount(int dollars, Vector3 position)
+    {
+        FloatingText popup = Instantiate(floatingTextPrefab, position, Quaternion.identity).GetComponent<FloatingText>();
+        popup.MakeSmall(0.8f, 0.14f, 1.5f);
+        popup.SetText("+" + Money.Text(dollars), new Color(1f, 0.75f, 0.2f));
     }
     
     public bool TrySpendCoins(int price)

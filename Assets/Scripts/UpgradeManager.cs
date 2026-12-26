@@ -15,7 +15,8 @@ public class UpgradeManager : MonoBehaviour
 
     public int GetUpgradeLevel(string upgradeID)
     {
-        return PlayerPrefs.GetInt("Upgrade_" + upgradeID, 0); 
+        UpgradeData data = allUpgrades.Find(u => u.upgradeID == upgradeID);
+        return PlayerPrefs.GetInt("Upgrade_" + upgradeID, data != null && data.isOwnedFromStart ? 1 : 0); 
     }
 
     public int GetNextLevelCost(UpgradeData upgrade)
@@ -58,6 +59,8 @@ public class UpgradeManager : MonoBehaviour
             IngredientDispenser[] allDispensers = FindObjectsOfType<IngredientDispenser>(true);
             foreach (IngredientDispenser dispenser in allDispensers)
             {
+                // New flavors go on the counter right away if there is a place left
+                if (dispenser.ingredient != null && dispenser.ingredient.unlockID == upgrade.upgradeID && dispenser.ingredient.type == IngredientType.Flavor) FlavorShelf.Instance.PutOut(dispenser);
                 dispenser.CheckUnlockState();
             }
             

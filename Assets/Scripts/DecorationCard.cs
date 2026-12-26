@@ -41,7 +41,7 @@ public class DecorationCard : MonoBehaviour
     private readonly List<Transform> swatches = new List<Transform>();
     private Color normalCardColor;
 
-    public void Setup(DecorationObject decoration, Action<DecorationCard, int> onSelect, Action<DecorationCard> onBuy, Action<DecorationCard> onPlace)
+    public void Setup(DecorationObject decoration, Action<DecorationCard> onTap, Action<DecorationCard, int> onSelect, Action<DecorationCard> onBuy, Action<DecorationCard> onPlace)
     {
         Decoration = decoration;
         Style = decoration.SavedStyle;
@@ -50,7 +50,7 @@ public class DecorationCard : MonoBehaviour
         nameText.text = decoration.DisplayName;
         if (decoration.uiIcon != null) iconImage.sprite = decoration.uiIcon;
 
-        cardButton.onClick.AddListener(() => onSelect(this, Style));
+        cardButton.onClick.AddListener(() => onTap(this));
         buyButton.onClick.AddListener(() => onBuy(this));
         placeButton.onClick.AddListener(() => onPlace(this));
 

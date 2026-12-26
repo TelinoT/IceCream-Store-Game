@@ -254,4 +254,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloatingText
   lifetime: 2.2
-  floatDistance: 0.85
+  floatDistance: 0.3

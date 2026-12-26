@@ -53,6 +53,8 @@ public class Buttons : MonoBehaviour
             MobileInputManager.Instance.CancelTool(false);
         }
 
+        if (CameraLean.Instance != null) CameraLean.Instance.Snap();
+
         if (!isRotated)
         {
             originalPosition = Camera.main.transform.position;

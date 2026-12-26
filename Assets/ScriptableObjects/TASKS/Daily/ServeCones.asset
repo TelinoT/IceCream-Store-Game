@@ -15,6 +15,9 @@ MonoBehaviour:
   taskID: dailyCones
   taskType: 0
   goalType: 4
-  targetAmount: 4
+  targetAmount: 3
+  ingredient: {fileID: 0}
+  minLevel: 1
+  maxLevel: 4
   coinReward: 8
-  xpReward: 0
+  xpReward: 5

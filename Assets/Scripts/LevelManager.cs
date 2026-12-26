@@ -76,6 +76,27 @@ public class LevelManager : MonoBehaviour
         UpdateUIDirectly(targetXP, true); 
     }
 
+    private void Celebrate(int level)
+    {
+        int news = UpgradeManager.Instance.allUpgrades.FindAll(u => u.requiredLevel == level).Count;
+        string text = $"Shop level {level}!";
+        if (news > 0) text += "\n" + (news == 1 ? "Something new to buy!" : $"{news} new things to buy!");
+        TaskNotificationManager.Instance.ShowNotification(text, "LevelUp", () => PurchaseEffects.Instance.Play((RectTransform)levelText.transform, levelText.transform));
+    }
+
+    public int GetLevel(int xpAmount)
+    {
+        int level = 1;
+        int required = baseXPRequired;
+        while (xpAmount >= required)
+        {
+            xpAmount -= required;
+            level++;
+            required = Mathf.RoundToInt(baseXPRequired * Mathf.Pow(xpMultiplierPerLevel, level - 1));
+        }
+        return level;
+    }
+
     // This method does the math for whatever temporary XP amount we pass into it
     private void UpdateUIDirectly(int xpAmount, bool saveRealLevel)
     {
@@ -104,8 +125,7 @@ public class LevelManager : MonoBehaviour
             // Optional: Play a level-up sound if the level just increased!
             if (currentLevel > 0 && tempLevel > currentLevel && AudioManager.Instance != null)
             {
-                AudioManager.Instance.Play("LevelUp");
-                Haptics.Success();
+                Celebrate(tempLevel);
             }
             
             currentLevel = tempLevel;

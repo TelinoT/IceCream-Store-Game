@@ -6,6 +6,9 @@ public class GuestManager : MonoBehaviour
 {
     public static GuestManager Instance;
 
+    [Tooltip("How customers walk, talk and sit")]
+    public RuntimeAnimatorController animations;
+
     [Header("The Way Through The Shop")]
     public Transform outsidePoint;
     public Transform doorPoint;
@@ -46,6 +49,26 @@ public class GuestManager : MonoBehaviour
         walker.Leave(treat, seat, Random.Range(minEatingTime, maxEatingTime));
     }
 
+    // Two people who belong together sit down at the same table and leave at the same time
+    public void SendOffTogether(CustomerWalker first, CustomerWalker second, GameObject treat, bool secondEats)
+    {
+        Transform firstSeat = null, secondSeat = null;
+        // The seats of a table are next to each other in the list
+        for (int i = 0; treat != null && i + 1 < seats.Length; i += 2)
+        {
+            if (seatedGuests.ContainsKey(seats[i]) || seatedGuests.ContainsKey(seats[i + 1])) continue;
+            firstSeat = seats[i];
+            secondSeat = seats[i + 1];
+            seatedGuests[firstSeat] = first;
+            seatedGuests[secondSeat] = second;
+            break;
+        }
+
+        float eatingTime = Random.Range(minEatingTime, maxEatingTime);
+        first.Leave(secondEats ? null : treat, firstSeat, eatingTime);
+        second.Leave(secondEats ? treat : null, secondSeat, eatingTime, 0.6f);
+    }
+
     private Transform FindFreeSeat()
     {
         List<Transform> freeSeats = new List<Transform>();
@@ -55,6 +78,9 @@ public class GuestManager : MonoBehaviour
         }
         return freeSeats.Count > 0 ? freeSeats[Random.Range(0, freeSeats.Count)] : null;
     }
+
+    // True while a guest is on the way to the door or a chair
+    public bool IsAnyoneWalking => walkers.Exists(w => !w.IsSeated);
 
     // The shop is empty at night
     public void SendEveryoneHome()
